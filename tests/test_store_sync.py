@@ -118,15 +118,20 @@ def github_with(handler: httpx.MockTransport) -> GitHubRepo:
     return GitHubRepo("owner/data", "token-for-tests", httpx.Client(transport=handler))
 
 
-def test_github_repo_reads_sha_and_raw_bytes() -> None:
+def test_github_repo_downloads_by_blob_sha_and_retries_a_dropped_connection() -> None:
+    calls = {"blob": 0}
+
     def handle(request: httpx.Request) -> httpx.Response:
         assert request.headers["Authorization"] == "Bearer token-for-tests"
-        if "raw" in request.headers["Accept"]:
+        if "/git/blobs/abc" in request.url.path:
+            calls["blob"] += 1
+            if calls["blob"] == 1:
+                raise httpx.RemoteProtocolError("peer closed connection")
             return httpx.Response(200, content=b"bytes")
         return httpx.Response(200, json={"sha": "abc"})
 
     remote = github_with(httpx.MockTransport(handle)).download("app.db")
-    assert remote is not None and (remote.content, remote.sha) == (b"bytes", "abc")
+    assert remote is not None and (remote.content, remote.sha) == (b"bytes", "abc") and calls["blob"] == 2
 
 
 def test_github_repo_treats_404_as_missing_and_409_as_conflict() -> None:
