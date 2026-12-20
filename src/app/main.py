@@ -1,4 +1,4 @@
-"""Entry point: password gate, shared frame, then the chosen screen."""
+"""Entry point: shared frame, then the chosen screen. The app is open to anyone with the link."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ from pathlib import Path
 import streamlit
 
 from app.frame import show_header
-from app.gate import signed_in
 from app.runtime import Runtime, build_runtime
 from app.screens import build_navigation
 from store.github import GitHubRepo
@@ -35,8 +34,6 @@ def get_runtime(folder: str, data_repo: str | None, token: str | None) -> Runtim
 
 def run() -> None:
     streamlit.set_page_config(page_title="Groww support and product pulse", layout="wide")
-    if not signed_in(secret("APP_PASSWORD")):
-        return
     folder = secret("DATA_DIR") or ".data"
     runtime = get_runtime(folder, secret("DATA_REPO"), secret("GITHUB_TOKEN"))
     show_header(runtime.notes, unsynced=runtime.unsynced)

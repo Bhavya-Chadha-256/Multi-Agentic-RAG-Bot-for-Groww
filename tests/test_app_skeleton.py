@@ -8,7 +8,6 @@ from fake_repo import FakeRepo
 from streamlit.testing.v1 import AppTest
 
 from app.frame import SCREENS, badge, current_week
-from app.gate import password_matches
 from app.runtime import build_runtime, heartbeat_count, write_heartbeat
 
 ENTRY = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
@@ -16,10 +15,8 @@ ENTRY = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 
 @pytest.fixture
 def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AppTest:
-    monkeypatch.setenv("APP_PASSWORD", "correct horse")
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
     monkeypatch.delenv("DATA_REPO", raising=False)
-    monkeypatch.setattr("app.gate.FAILURE_DELAY_SECONDS", 0)
     return AppTest.from_file(ENTRY, default_timeout=30)
 
 
@@ -28,37 +25,12 @@ def page_text(app: AppTest) -> str:
     return " ".join(str(part.value) for part in parts)
 
 
-def sign_in(app: AppTest, password: str) -> None:
-    app.text_input[0].set_value(password)
-    app.button[0].click().run()
-
-
-def test_nothing_loads_before_sign_in(app: AppTest) -> None:  # UI-01
+def test_the_overview_opens_with_no_sign_in(app: AppTest) -> None:  # UI-01, UI-03
     app.run()
-    assert not app.exception
-    assert "Overview" not in page_text(app) and not app.metric
-
-
-def test_wrong_password_shows_a_plain_error_and_no_content(app: AppTest) -> None:  # UI-01
-    app.run()
-    sign_in(app, "wrong")
-    assert [error.value for error in app.error] == ["That password is not right."]
-    assert not app.metric
-
-
-def test_right_password_opens_the_overview_with_its_empty_state(app: AppTest) -> None:  # UI-03
-    app.run()
-    sign_in(app, "correct horse")
     assert not app.exception
     text = page_text(app)
     assert "Overview" in text and "Nothing to show yet" in text
-    assert "Data sync is not set up" in text
-
-
-def test_missing_password_setting_keeps_everyone_out(app: AppTest, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("APP_PASSWORD")
-    app.run()
-    assert "APP_PASSWORD is not set" in page_text(app) and not app.text_input
+    assert "Data sync is not set up" in text and not app.text_input
 
 
 def test_nine_screens_in_four_groups_each_with_an_empty_state() -> None:  # UI-03
@@ -68,8 +40,7 @@ def test_nine_screens_in_four_groups_each_with_an_empty_state() -> None:  # UI-0
     assert len({screen.path for screen in SCREENS}) == 9
 
 
-def test_password_check_and_badges() -> None:
-    assert password_matches("abc", "abc") and not password_matches("abc", "abd")
+def test_badges() -> None:
     assert badge("approved").startswith(":green[") and badge("failed").startswith(":red[")
     assert badge("superseded").startswith(":gray[") and badge("pending").startswith(":orange[")
 

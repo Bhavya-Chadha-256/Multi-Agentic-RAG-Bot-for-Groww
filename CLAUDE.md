@@ -100,7 +100,7 @@ The exact test, lint and run commands are in the analyser's section at the botto
 - **Prompts:** one versioned file per agent in `prompts/`, under 300 tokens. The version is stored on every draft and eval run.
 - **Config, not code:** sources, topics, the topic-to-source map, models, thresholds and limits live in `config/`.
 - **Test data:** all synthetic. No real investor question, name or number.
-- **Secrets:** in Streamlit secrets and GitHub Actions secrets, never in a repo. `MCP_AUTH_TOKEN` and `APP_PASSWORD` go to Streamlit only.
+- **Secrets:** in Streamlit secrets and GitHub Actions secrets, never in a repo. `MCP_AUTH_TOKEN` goes to Streamlit only. The app has no sign-in.
 - **File names:** the five documents keep their capitalised names. The older Milestone 3 documents with similar lowercase names live in `docs/milestone-3/` and are for reference only.
 
 ## Keeping the documents in step

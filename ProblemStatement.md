@@ -70,7 +70,7 @@ The missing piece is one place holding the official fund documents, the review d
 - Investment advice, fund comparisons, return calculations and performance figures
 - Voice, Graph RAG, fine-tuning, live A/B tests, Hindi or Hinglish replies
 - Any review source other than Play Store and App Store
-- User accounts and roles beyond a single shared app password
+- User accounts, roles and sign-in: the app is open to anyone with its link
 
 ## Starting point: existing repos
 
@@ -484,7 +484,7 @@ The app is one Streamlit multipage app with nine screens in four groups. The bri
 
 ### Frame on every screen
 
-- Password gate on first load (password in Streamlit secrets).
+- No sign-in: anyone with the link can open the app and use every screen.
 - Sidebar (st.navigation):
    - Overview
    - Daily work: Question queue, Approvals (pending count in the label, e.g. “Approvals (3)”)
@@ -742,11 +742,10 @@ Every job also accepts a manual run (workflow_dispatch). The app’s Generate an
 
 ### Secrets
 
-These live in Streamlit secrets and GitHub Actions secrets, never in either repo. The exceptions are MCP_AUTH_TOKEN and APP_PASSWORD, which go to Streamlit only: the jobs never call the MCP server, so they are not given its token.
+These live in Streamlit secrets and GitHub Actions secrets, never in either repo. The exception is MCP_AUTH_TOKEN, which goes to Streamlit only: the jobs never call the MCP server, so they are not given its token.
 
 - GROQ_API_KEY
 - MCP_AUTH_TOKEN
-- APP_PASSWORD
 - DATA_REPO
 - GITHUB_TOKEN: a fine-grained token with contents write on the data repo and actions write on the code repo
 
@@ -800,7 +799,7 @@ The project is done when every box below is ticked on the deployed app.
 
 ### Course brief
 
-- [ ] Deployed web app, reachable by URL, behind a password
+- [ ] Deployed web app, reachable by URL by anyone, with no sign-in
 - [ ] Weekly loop runs on schedule from reviews to approval gate with no manual step
 - [ ] At most 5 themes, top 3 in the pulse; pulse within 250 words, with 3 verbatim quotes and 3 action ideas
 - [ ] Explainer: at most 6 bullets, facts only, exactly 2 official links
@@ -889,7 +888,7 @@ After the go-ahead, the agent corrects Architecture.md, Implementation.md, EdgeC
 
 | Phase | Work |
 |---|---|
-| 0. Setup | Workspace, data repo and sync, a check that the embedding model fits in Streamlit’s memory (pick a smaller one if not), Streamlit skeleton with password and nine empty screens, first deploy |
+| 0. Setup | Workspace, data repo and sync, a check that the embedding model fits in Streamlit’s memory (pick a smaller one if not), Streamlit skeleton with nine empty screens, first deploy |
 | 1. Weekly loop live | Seed the database from the existing reviews, fetch only newer ones and label them (Claude), Actions jobs, pulse template change, Weekly pulse screen, MCP draft tool, approvals model and Approvals screen |
 | 2. Corpus and RAG baseline | Sources config, copied index scripts on the new corpus, translated request pipeline, Sources screen; write the golden set |
 | 3. Agents | Orchestrator with code hints, agentic retrieval, drafter, reviewer, guardrails, Question queue screen with trace |

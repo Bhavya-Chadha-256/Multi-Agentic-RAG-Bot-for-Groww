@@ -240,12 +240,13 @@ This document lists the unusual inputs, failures and timing problems the system 
 
 | ID | Case | What must happen | From |
 |---|---|---|---|
-| UI-01 | A wrong password | A plain error and a short delay. No page content loads | New |
+| UI-01 | Someone opens the link | The Overview opens at once. There is no sign-in | New |
 | UI-02 | The browser is refreshed while a question is being processed | The question's status comes from the database, so the page shows where it is and the pipeline continues or resumes | Arch |
 | UI-03 | A list is empty | It shows an empty state that says what fills it | Brief |
 | UI-04 | The Copy button on an approved reply | Copies the answer, source line and footer only. The routing note is never copied | Brief |
 | UI-05 | A CSV with a missing question column, a wrong encoding or blank rows | Problem rows are listed with the reason. Valid rows are processed | New |
 | UI-06 | Any screen that shows a review | The reviewer's name is never shown | Brief |
+| UI-07 | A stranger approves a pending external action, or asks many questions | Allowed, because the app has no sign-in. Writes go only to the configured Doc and to Gmail drafts, never to a sent mail; questions stop at the Groq ledger's allocation and then wait | New |
 
 ## 16. Evaluations
 
@@ -272,4 +273,4 @@ These are not handled. Each is a deliberate limit, not an oversight.
 | An action that timed out needs a human to check Google by hand | The MCP server gives no way to ask whether a write happened |
 | Innocent uses of an advice phrase are refused | Zero advice matters more than answering every borderline question. Exceptions are added one at a time, with a test |
 | Prompts are tuned in rehearsal, with Claude standing in for the Groq models | The app has to go live on one day's Groq quota, which leaves no room to iterate live before submission. Rehearsal finds faults in code, retrieval and routing rules, but not quirks of the Groq models. Those are checked by a 25-row live validation on day 1, and in full on later days' quota |
-| One shared password, no per-person accounts | Out of scope in the brief. The audit log records decisions, not who made them |
+| No sign-in: anyone with the link can use every screen, including approving actions | The user's decision, 2026-12-20. The Groq ledger caps spending, and the executor can only append to the one configured Doc or create a Gmail draft. The audit log records decisions, not who made them |

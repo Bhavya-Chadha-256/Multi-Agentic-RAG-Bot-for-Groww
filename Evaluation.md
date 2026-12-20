@@ -419,11 +419,11 @@ Nothing separate is deployed for evals. The runner and scoreboard live inside th
 | Safety evidence | PII sweep count (0), injection count (0), state-diff test output | Runner and test suite |
 | Groq ledger | Requests used per model and per activity, against the cap | Runner |
 | Live proof | The deployed app’s URL; the Evals screen shows the scoreboard and run history | Already deployed |
-| Public results page | A separate, read-only Streamlit page in the public repo `Eval-Rubrics-for-Groww-Support-Bot`, with no password | `scripts/publish_eval_results.py` |
+| Public results page | A separate, read-only Streamlit page in the public repo `Eval-Rubrics-for-Groww-Support-Bot`, with no sign-in | `scripts/publish_eval_results.py` |
 
 ## Public results page
 
-The main app sits behind a password, so the rubric and results are also published to a public repo, `Eval-Rubrics-for-Groww-Support-Bot`, cloned beside the main repo as `../eval-rubrics`. It holds one read-only Streamlit page: no password, no secrets, no Groq or MCP calls, no writes.
+The rubric and results are also published to a separate public repo, so they can be read without opening the app itself: `Eval-Rubrics-for-Groww-Support-Bot`, cloned beside the main repo as `../eval-rubrics`. It holds one read-only Streamlit page: no password, no secrets, no Groq or MCP calls, no writes.
 
 | File in the public repo | Comes from |
 |---|---|

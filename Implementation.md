@@ -85,7 +85,7 @@ Follow *Workspace setup* in the problem statement: clone the three repos, point 
 - Copy the five documents into `groww-capstone/`, keeping their names: `ProblemStatement.md`, `Architecture.md`, `Implementation.md`, `EdgeCase.md` and `Evaluation.md`. The older Milestone 3 files with similar names must already be in `docs/milestone-3/`.
 - Create the private data repo `groww-capstone-data`.
 - Create the fine-grained GitHub token (contents write on the data repo, actions write on the code repo).
-- Have the Groq key, the MCP token and an app password ready.
+- Have the Groq key and the MCP token ready.
 
 ### Reuse map (no code)
 
@@ -101,7 +101,7 @@ The package names for new code are fixed in Architecture section 4; use them as 
 
 ## Phase 0: Setup
 
-**Goal:** an empty app, deployed behind a password, whose data survives a restart.
+**Goal:** an empty app, deployed and open to anyone with the link, whose data survives a restart.
 
 **Read first:** problem statement *Deployment and storage*, *Interface: Frame on every screen*; Architecture sections 3 to 5.
 
@@ -113,7 +113,7 @@ The package names for new code are fixed in Architecture section 4; use them as 
 | 0.4 | Data-repo sync: download both files on start; push `app.db` after writes (at once for decisions, at most every 10 seconds otherwise); re-download `pipeline.db` every 10 minutes or on Refresh, skipping it when the SHA is unchanged; each push names the version it expects, and a failed push is retried after a pull; an integrity check and a one-step swap for downloaded files; a schema-version check on `pipeline.db`; a banner while changes are unsynced | `store/` |
 | 0.5 | One process-wide write lock and one background pusher for `app.db` | `store/` |
 | 0.6 | Embedding check: load `jinaai/jina-embeddings-v2-small-en` through ONNX on Streamlit Community Cloud and record its memory use. If it does not fit, pick a smaller model and record the choice | `rag/` |
-| 0.7 | Streamlit skeleton: password gate, sidebar with nine pages in four groups, header strip with placeholder values, shared status badges, an empty state on every list | `app/` |
+| 0.7 | Streamlit skeleton: no sign-in, sidebar with nine pages in four groups, header strip with placeholder values, shared status badges, an empty state on every list | `app/` |
 | 0.8 | Add the secrets to Streamlit and GitHub Actions. `MCP_AUTH_TOKEN` goes to Streamlit only (Architecture section 12) | Settings |
 | 0.9 | First deploy | Streamlit Community Cloud |
 
@@ -121,7 +121,7 @@ The package names for new code are fixed in Architecture section 4; use them as 
 
 **Exit checks**
 
-- [ ] The app is reachable by URL and asks for the password
+- [ ] The app is reachable by URL and opens with no sign-in
 - [ ] All nine pages open and show their empty state
 - [ ] A test row written to `app.db` is still there after the app restarts
 - [ ] The embedding model loads in the deployed app, and its memory use is recorded
@@ -373,7 +373,7 @@ Each line of the problem statement's *Definition of done*, and the phase that de
 
 | Requirement | Phase |
 |---|---|
-| Deployed web app behind a password | 0 |
+| Deployed web app, open to anyone | 0 |
 | Weekly loop on schedule to the approval gate | 1 |
 | Themes, pulse limits, quotes, action ideas | 1 |
 | Explainer: 6 bullets, facts only, 2 official links | 4 |

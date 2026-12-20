@@ -384,7 +384,7 @@ Each page reads through `store/` and calls one package for its actions.
 | Evals | eval_runs from both files; `evals/runs/` | Re-score a cached run; start a live run within the ledger; label outputs for judge calibration |
 | Runs and cost | runs, llm_calls from both files | None |
 
-The password gate, sidebar and header strip are built once in the entry point and shared by all pages.
+The sidebar and header strip are built once in the entry point and shared by all pages. There is no sign-in: anyone with the link can open the app.
 
 ## 11. Scheduled jobs
 
@@ -405,10 +405,11 @@ The index build is not a scheduled job. It runs once in Phase 2 with the copied 
 |---|---|---|
 | `GROQ_API_KEY` | App, jobs | LLM calls |
 | `MCP_AUTH_TOKEN` | App only | The MCP server |
-| `APP_PASSWORD` | App only | The password gate |
 | `DATA_REPO`, `GITHUB_TOKEN` | App, jobs | Data-repo sync; starting jobs from the app |
 
 `MCP_AUTH_TOKEN` is not given to GitHub Actions. This backs rule 3 at the level of credentials: even faulty job code has no way to reach Google.
+
+The app is open to anyone with its link, so every visitor is trusted to approve, edit and reject. Two things limit the harm a stranger can do: the Groq ledger and budget guard cap how much quota questions can spend, and the approval executor only ever writes to the one configured Doc and creates Gmail drafts, never sends mail. Anyone can still approve a pending action; see EdgeCase UI-07.
 
 Three kinds of text are untrusted: reviews, investor questions and fetched source pages. Reviews and questions pass the scrubber or redactor before storage; source pages are official published text and are not redacted. All three pass the injection detector and reach a model only inside JSON fields. Text typed by staff (edits, edit reasons, change-log entries) is treated the same way as questions.
 
