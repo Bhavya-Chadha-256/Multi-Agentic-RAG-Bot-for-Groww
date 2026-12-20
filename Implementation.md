@@ -21,7 +21,7 @@ Update this section at the end of every session.
 | 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
 | 1. Weekly loop live | Code done; exit checks open | | All 14 tasks built and tested with stubs. The exit checks need the deployed app, the data repo, GitHub Actions and the redeployed MCP server |
 | 2. Corpus and RAG baseline | Done | 2026-12-21 | 53 sources, all indexed (4,895 chunks, 1,470 of them from the SEBI Master Circular, source 15; 10 saved by hand, the factsheet PDF read from its page, Groww help answers read from the page data). Sources 20, 24, 31 and 49 were removed: no usable text. Golden set: 200 rows, 8 weeks; 7 rows flagged for a value check. E02 retrieval: 54 of 62 (87%). Gate thresholds 0.91 / 0.78, unchanged. The index is in the private data repo, and the deployed Sources screen shows all 53 |
-| 3. Agents | In progress | | Branch `phase-3-agents` |
+| 3. Agents | Code done; one exit check open | | All 14 tasks built and tested; exit checks shown in rehearsal. Open: approve, edit and reject clicked on the deployed Queue screen |
 | 4. Connection | Not started | | |
 | 5. Additions | Not started | | |
 | 6. Evals | Not started | | |
@@ -30,15 +30,15 @@ Update this section at the end of every session.
 
 **Handoff note** (replace each session):
 
-- Last task finished: the index rebuild. The Sources screen had shown "44 of 57 sources indexed" because 13 sources had no text.
-- Fixes: `rag/index.py` reads Groww help answers from the page's `__NEXT_DATA__` JSON (`answerHtml`; `embedded_answer()`, `parse_raw()`, two tests). Source 15 now points at the SEBI Master Circular for Mutual Funds (748-page PDF, saved to `corpus/raw/15.pdf`, which is git-ignored).
-- Removed from the corpus: sources 20, 24, 31 and 49, because none has usable text. 20 is an image-only KYC infographic PDF, 24 is a glossary loaded client-side, and on 31 and 49 Groww returns no answer in the page data. IDs are not renumbered, so the list has gaps at those four numbers.
-- Results: 53 sources, all indexed, 4,895 chunks (1,470 from source 15). E02 retrieval 54 of 62 (87%), down from 55 of 62. The one new miss is E01-04: it expects source 21, and source 15 now takes ranks 1 and 2. The other seven misses are the same as before. Suggested gate thresholds are still 0.91 / 0.78.
-- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/
-- Data repo: `Bhavya-Chadha-256/groww-capstone-data` (private), cloned at `../groww-capstone-data`. It holds the rebuilt `pipeline.db` (53 sources, 4,895 chunks) and the app's `app.db`. The app's sync was checked against it on 2026-12-21: download, upload and a fresh start all work.
-- GitHub Actions on the main repo: the variable `DATA_REPO` and the secrets `DATA_REPO_TOKEN` and `GROQ_API_KEY` are set (2026-12-21). `LLM_LIVE` stays unset until day 1.
-- Next steps, for the user: reboot the app and check that Sources shows 53 sources; check that the Streamlit secrets include `DATA_REPO`, `DATA_REPO_TOKEN` and the others from the Phase 1 list.
-- Next steps, for Claude: when the deployed Sources screen shows all 53 sources, tick the Phase 0 to 2 exit checks with the user, then start Phase 3. Seven golden rows wait for a value check (`evals/golden/README.md`). E01-04 may need source 15 down-weighted or the row's expected sources widened; this is left for threshold tuning in Phase 6.
+- Last task finished: Phase 3's code (tasks 3.1 to 3.14) on branch `phase-3-agents`, merged into `main`, and a rehearsal run of the exit checks.
+- Built in Phase 3: `guard/redact.py`, `advice.py`, `hints.py`, `reply.py`; `prompts/` (orchestrator, sufficiency, replan, drafter, reviewer, each versioned and under 300 tokens); `agents/` (orchestrator, templates, planner, drafter, reviewer, pipeline, records, edits, queue, runtime, rehearsal); `rag/agentic.py` and `rag/cache.py`; `approvals/drafts.py`; the Question queue screen; "Cited by" on Sources; `config/hints.yaml` and `config/replies.yaml`; app.db migration 4 (questions, drafts, traces, edits, llm_usage).
+- Decisions: `approvals/` may not import `guard/`, so edits are checked in `agents/edits.py` and saved by `approvals/drafts.py`. The planner's two model calls are passed into `rag/agentic.py` (rag may not import agents). The refusal links the AMFI booklet (source 21). The Ask box redacts on submit and clears.
+- Rehearsal findings, fixed: (1) a fund's exit load was missed because chunks never name their fund, so chunks are now embedded with their document name (rank 768 to 1); (2) the plan now searches the fund's own documents first, then general documents on the topic, then the fund's whole scope; (3) the top 3 chunks carry the next chunk of their document; (4) chunks under 80 characters are skipped; (5) Groww fund pages still held return tables and holdings, now removed (RTE-15); (6) fund pages keep only the topics their text states. Fact in the drafter's top 3 on the tuning rows: 22 to 39 of 62. Gate thresholds 0.91 / 0.76.
+- Rehearsal of the exit checks (Claude answering for the models, 2026-12-21): a fact question gives 2 sentences, one source link and the footer; an advice question is refused with the AMFI link; an uncovered one gets the fallback naming the documents; the trace shows orchestrator, retrieval, drafter and reviewer as separate steps; a PAN appears only as `[pan]`, and a sweep of app.db finds no raw value. Estimated tokens for an answered question: 2,179 and 2,294 (target about 2,300).
+- Data repo: `pipeline.db` at 6cb339a (53 sources, 4,880 chunks, contextual embeddings; the daily job's reviews kept). `app.db` is owned by the live app.
+- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/ . With `LLM_LIVE` off, every question waits as `waiting_for_budget` (its prompts are saved for rehearsal); this is by design until day 1.
+- Exit checks still open: approve, edit and reject on the deployed Queue screen (tested in code, not yet clicked live).
+- Next steps, for Claude: after the user checks the Queue screen, tick Phase 3, then Phase 4 (connection). Seven golden rows wait for a value check (`evals/golden/README.md`).
 - Tests: all pass; `ruff check .` and `ruff format --check .` are clean.
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 

@@ -254,7 +254,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  PLAN[Default plan from the topic-to-source map] --> SEARCH[Search: cosine, filtered by source and fund, top 6]
+  PLAN[Default plan: the fund's documents on the topic, then general ones, then the fund's scope] --> SEARCH[Search: cosine, filtered by source and fund, top 6]
   SEARCH --> GATE{Relevance gate}
   GATE -->|above high threshold| OK[Pass, no LLM call]
   GATE -->|grey band| SUF[Sufficiency check: small model]
