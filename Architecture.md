@@ -2,7 +2,7 @@
 
 This document says how the system in [ProblemStatement.md](ProblemStatement.md) is put together: its parts, where each one runs, what each one may touch, and the rules that hold it together. The problem statement stays the source for *what* to build (limits, wording, screen contents, targets). This document does not repeat those; it links to them. Unusual inputs and failures are in [EdgeCase.md](EdgeCase.md), the tests that prove the system works are in [Evaluation.md](Evaluation.md), and the build order is in [Implementation.md](Implementation.md).
 
-**Names.** The package names for new code in section 4 are fixed; use them as written. Paths inside the three existing repos are the ones the problem statement gives (`src/pulse/`, `src/pulse/deliver/`, `web/queries.py`, `scripts/rag/`, `tests/stub_mcp.py`). Where the real code differs, the code is right, and the path is corrected in every document that names it.
+**Names.** The package names for new code in section 4 are fixed; use them as written. Paths inside the three existing repos were checked against the code in [docs/reuse-map.md](docs/reuse-map.md), which lists the file and function behind each requirement: for example `src/pulse/privacy/scrub.py` for the scrubber, `src/pulse/llm/client.py` for the LLM client, `src/pulse/report/validate.py` for the pulse validators and `src/pulse/web/queries.py` for the query logic. Where the code and a document differ, the code is right.
 
 ## 1. The system in one page
 
@@ -123,10 +123,12 @@ flowchart LR
 |---|---|
 | `src/pulse/` (fetch, ingest, scrub, themes, classify, quotes, compose, validate) | Kept as it is |
 | Pulse template and validators | One line added: "Repeated investor questions" |
-| `web/queries.py` (FastAPI dashboard) | Query logic ported to Streamlit pages; dashboard retired |
+| `src/pulse/web/queries.py` and `pulse_view.py` | Kept, with their tests, and called from Streamlit pages. The FastAPI app, its static files and their tests are retired |
+| `src/pulse/stages/deliver.py` (publish and draft stages) | Left in place but never run from a job; the weekly job stops at `validate`, and the approval executor does the writing |
+| `src/pulse/pipeline.py` | One change: its import of the MCP gateway moves inside the function that uses it, so jobs load no MCP code |
 | `src/pulse/deliver/` MCP gateway | Kept; called only from `approvals/` |
 | `gmail-gdocs-mcp` | One tool added: `gmail_create_draft`. `gmail_send_email` is never mapped |
-| Nutrition bot `scripts/*.py` | Copied to `scripts/rag/`; only corpus and metadata change |
+| Nutrition bot `scripts/*.py` and `migrate.py` | Copied to `scripts/rag/`; only corpus and metadata change. They build the index through ChromaDB and PyTorch on the build machine, then `migrate.py` copies it into SQLite. The deployed app never loads either |
 | Nutrition bot `lib/*.ts` (`scopeGuard`, `retriever`, `relevanceGate`, `promptBuilder`, `schema`, `groq`) | Translated to Python one-to-one in `rag/`, same names and thresholds, then extended |
 
 ## 5. Data

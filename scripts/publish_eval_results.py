@@ -131,7 +131,7 @@ def render_rubric(evals: list[dict]) -> str:
 
 def mask_pii(text: str) -> str:
     for label, pattern in PII_PATTERNS:
-        text = pattern.sub(f"[{label}]", text)
+        text = pattern.sub(f"[{label.lower()}]", text)
     return text
 
 

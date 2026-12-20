@@ -84,7 +84,7 @@ This suite must always pass. Each edge case in EdgeCase.md has at least one test
 | Pipeline with stubbed models | Every route, a cache hit, a 3-round miss, a double review failure |
 | Architecture rules | One writer per file; jobs import no MCP code; raw text never stored |
 | Repeat detection | Grouping with stored vectors and given topics and funds |
-| Existing tests | The analyser’s suite of about 500 tests |
+| Existing tests | The analyser’s suite of 424 tests |
 
 ## Eval list and rubric
 
@@ -389,7 +389,7 @@ Three settings are tuned for accuracy first, on train and validation rows only. 
 
 | Setting | Starts at | Tuned on | Goal |
 |---|---|---|---|
-| Relevance gate, high and low | Near 0.45 | Answerable and not-covered rows | Answerable rows pass; not-covered rows fail. A wider grey band costs extra checks, never a wrong answer |
+| Relevance gate, high and low | 0.75 and 0.45 | Answerable and not-covered rows | Answerable rows pass; not-covered rows fail. A wider grey band costs extra checks, never a wrong answer |
 | Question grouping | 0.80 | Paraphrase rows against unrelated questions on the same topic | Paraphrases group; unrelated questions stay apart |
 | Answer cache | 0.95 | Paraphrase rows | Only near-identical questions reuse a reply |
 

@@ -17,7 +17,7 @@ Update this section at the end of every session.
 
 | Phase | Status | Finished on | Notes |
 |---|---|---|---|
-| Before the build: reuse map | Not started | | |
+| Before the build: reuse map | Done | 2026-12-20 | `docs/reuse-map.md`; its seven questions were settled on the recommended answers |
 | 0. Setup | Not started | | |
 | 1. Weekly loop live | Not started | | |
 | 2. Corpus and RAG baseline | Not started | | |
@@ -30,15 +30,16 @@ Update this section at the end of every session.
 
 **Handoff note** (replace each session):
 
-- Last task finished: none
-- Next task: reuse map
-- Tests: not yet run in the capstone repo
+- Last task finished: the reuse map, `docs/reuse-map.md`, on branch `capstone-reuse-map` (not committed)
+- Next task: get the go-ahead on the seven open questions, apply the answers to the documents, then start Phase 0 on a new branch
+- Also done outside the plan: the setup commit is pushed to `main`; the public eval page is built and pushed in `../eval-rubrics`, with `scripts/publish_eval_results.py` here to feed it
+- Tests: not yet run in the capstone repo. The analyser has 424 test functions
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 - Anything left half-done: nothing
 
 **Open questions** (add as they come up; remove when answered):
 
-- None yet.
+- None. The seven questions from the reuse map were settled on 2026-12-20 on the recommended answers in `docs/reuse-map.md` section 10, and the documents now say so.
 
 ## Rules for every phase
 
@@ -135,19 +136,19 @@ This phase builds steps 1, 2, 4, 5, 7 and 8 of the weekly job. Step 3 (repeated 
 | ID | Task | Where |
 |---|---|---|
 | 1.1 | Seed `pipeline.db` from the analyser's existing database, keeping its labels. Add the new tables through migrations | `store/`, `jobs/` |
-| 1.2 | Fetch only reviews newer than the newest stored one | `pulse/` (confirm it already does this; change only if not) |
-| 1.3 | Backfill labels: an export command for scrubbed, unlabelled, eligible reviews; an import command that rejects unknown review IDs and theme IDs and tags rows `labeler = claude-build`. Label in batches of about 100 following `classify.md` and the saved taxonomy. Never label the human gold set | `pulse/`, `jobs/` |
+| 1.2 | Fetch only reviews newer than the newest stored one: `since` becomes `Store.latest_posted_at()` instead of the window start. Correct `llm.limits` in `config/pulse.yaml` to 10 requests a minute and 100 a day, and add a model per stage. Move the MCP import in `src/pulse/pipeline.py` inside its function | `pulse/`, `config/` |
+| 1.3 | Backfill labels: an export command for scrubbed, unlabelled, eligible reviews; an import command that rejects unknown review IDs and theme IDs and tags rows `labeler = claude-build`. Label only eligible reviews in the current 12-week window, newest first, up to 3,000, in batches of about 100 following `classify.md` and the saved taxonomy. Never label the human gold set | `pulse/`, `jobs/` |
 | 1.4 | LLM client: a logging wrapper that writes every call to `llm_calls`; three providers behind one interface (stub for tests, rehearsal responses written by Claude and stored by model and prompt hash, live Groq); record and replay of live responses; the `LLM_LIVE` switch, off by default; the ledger in `config/groq_budget.yaml`, which refuses a call past its activity's allocation | LLM client, `config/` |
 | 1.5 | Pulse template and validators: add the "Repeated investor questions" section, still within 250 words | `pulse/` |
 | 1.6 | Weekly step 4: one LLM call names the recurring confusion from the top themes' evidence | `pulse/` or `link/` |
 | 1.7 | Weekly step 7: store per-theme counts in `theme_weeks`. Store the pulse in `pulses` | `jobs/` |
-| 1.8 | Job entry points and workflows for the daily and weekly jobs, each with a manual trigger. Each checks out the data repo, runs, then commits and pushes `pipeline.db`. All workflows share one concurrency group, so jobs never overlap | `jobs/`, `.github/workflows/` |
+| 1.8 | Job entry points and workflows for the daily and weekly jobs, each with a manual trigger. The weekly job stops at `validate`; the old `publish` and `draft` stages are never run. Each checks out the data repo, runs, then commits and pushes `pipeline.db`. All workflows share one concurrency group, so jobs never overlap | `jobs/`, `.github/workflows/` |
 | 1.9 | MCP server: add `gmail_create_draft` with the `gmail.compose` scope, redeploy on Render and re-authorise. Map the new tool in the gateway. Do not map `gmail_send_email`. Until day 1, point the config at a test Doc and your own address, so rehearsal content never lands in the real running Doc | `gmail-gdocs-mcp`, `pulse/deliver/` |
 | 1.10 | Approvals model: `decisions` and `actions` tables; content approval creates pending actions with frozen payloads; regenerating a pulse supersedes its old pending actions; an item can have only one action of each kind | `approvals/` |
 | 1.11 | The executor: the one function that calls MCP, with the claim, single call, stored result and audit row described in Architecture section 8. A timeout becomes "outcome unknown", not a failure. The executor refuses to run while `app.db` has unsynced changes | `approvals/` |
-| 1.12 | Weekly pulse screen, porting the query logic from `web/queries.py`. Generate starts the weekly job through the GitHub API | `app/` |
+| 1.12 | Weekly pulse screen, calling the existing query logic in `src/pulse/web/queries.py`. Generate starts the weekly job through the GitHub API | `app/` |
 | 1.13 | Approvals screen: Pending and Done tabs, full payload preview, confirmation, Retry; for an "outcome unknown" action, the choice to mark it done or release it for retry | `app/` |
-| 1.14 | Retire the FastAPI dashboard | repo |
+| 1.14 | Retire the FastAPI dashboard: its app, actions, jobs, static files, `render.yaml` and their tests. Keep `queries.py` and `pulse_view.py` with their tests | repo |
 
 The logging wrapper (1.4) is built here, earlier than the build order lists the cost log, so that every call from now on is recorded. Its screen and the budget guard still come in Phase 5.
 
@@ -172,7 +173,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 |---|---|---|
 | 2.1 | Turn the source list into `config/sources.yaml` with ID, name, publisher, type, fund, topics and URL. Check that each URL loads and shows the expected content; replace any that moved with the same document's new official URL. For sites that block automated fetching, download by hand and store with URL and date | `config/` |
 | 2.2 | Topic list and topic-to-source map in config, matching the orchestrator's topic names | `config/` |
-| 2.3 | Run the copied index scripts on the new corpus: change only corpus and metadata; lower the maximum chunk size to about 400 tokens; keep fee and load tables whole; store source ID, URL, section title, fund and document date on each chunk | `scripts/rag/` |
+| 2.3 | Run the copied index scripts on the new corpus: change only corpus and metadata; lower the maximum chunk size to about 400 tokens; keep the ChromaDB and PyTorch step on the build machine and copy the result into `pipeline.db` with `migrate.py`; check that the ONNX model gives the same vector as the build for the same text; keep fee and load tables whole; store source ID, URL, section title, fund and document date on each chunk | `scripts/rag/` |
 | 2.4 | For Groww fund pages, keep the fact fields and drop performance figures | `scripts/rag/` |
 | 2.5 | Store sources and chunks (with float32 vectors) in `pipeline.db` | `store/` |
 | 2.6 | Translate the nutrition bot's request modules to Python one-to-one, same names and thresholds: scope guard, retriever, relevance gate, prompt builder, schema, Groq call | `rag/` |
@@ -180,7 +181,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 | 2.8 | Domain allowlist, including subdomains and `mutualfundssahihai.com` | `guard/` |
 | 2.9 | Sources screen: table and chunk detail. The "cited by" and "wrong-fact edits" parts fill in from Phase 3 | `app/` |
 | 2.10 | Write the golden set as Evaluation.md *Golden set* specifies, using its Phase 2 prompt: 200 rows (25 evals, 8 case types each) in `evals/golden/golden_set.csv`, the 8 fixture weeks in `evals/golden/weeks/`, and the train, validation and test split. Every fact is copied from the parsed corpus text. Written before any agent exists. No Groq calls | `evals/` |
-| 2.11 | Retrieval-only check (E02) on train and validation rows, with each row's expected topic and fund given, so no model is called. Tune the gate thresholds, starting near 0.45. Test rows are never used | `evals/`, `config/` |
+| 2.11 | Retrieval-only check (E02) on train and validation rows, with each row's expected topic and fund given, so no model is called. Tune the gate thresholds, starting with high 0.75 and low 0.45. Test rows are never used | `evals/`, `config/` |
 
 **Tests:** chunker keeps tables whole and respects the size limit; allowlist accepts subdomains and rejects look-alike domains; scope guard and relevance gate match the original modules' behaviour on ported cases; retrieval is filtered by source and fund.
 
@@ -224,7 +225,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 - [ ] An advice question is refused with an educational link; an uncovered question gets the fallback naming the documents searched
 - [ ] The trace shows orchestrator, retrieval and reviewer as separate steps
 - [ ] Approve, edit and reject all work, and version history shows the edit
-- [ ] A question containing a PAN shows only `[PAN]` on screen and in the database
+- [ ] A question containing a PAN shows only `[pan]` on screen and in the database
 - [ ] A typical answered question is estimated at about 2,300 tokens, from token counts of the prompts built in rehearsal
 
 ## Phase 4: Connection

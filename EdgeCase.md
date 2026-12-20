@@ -17,10 +17,10 @@ This document lists the unusual inputs, failures and timing problems the system 
 | ID | Case | What must happen | From |
 |---|---|---|---|
 | PII-01 | PAN, Aadhaar, phone or account number written with spaces, dots or hyphens, or in mixed case | Separators between digits are removed before matching; the value is replaced with its placeholder | Brief |
-| PII-02 | A 12-digit number starting 2 to 9 (fits both Aadhaar and bank account) | Patterns run from most to least specific: PAN, Aadhaar, card, phone, OTP, account, catch-all. This one becomes `[AADHAAR]` | New |
-| PII-03 | A 10-digit number starting 6 to 9 next to "account" or "a/c" | `[ACCOUNT]`. Without those words it is `[PHONE]` | New |
-| PII-04 | A harmless long number: an amount of 8 or more digits, a date written as 20261220, a folio number | Replaced with `[NUMBER]`. Over-redaction is accepted; under-redaction is not | Brief |
-| PII-05 | A 4 to 8 digit number near "code" or "pin" that is not an OTP, such as a postal code | Replaced with `[OTP]`. The question is still answered | Brief |
+| PII-02 | A 12-digit number starting 2 to 9 (fits both Aadhaar and bank account) | Patterns run from most to least specific: PAN, Aadhaar, card, phone, OTP, account, catch-all. This one becomes `[aadhaar]` | New |
+| PII-03 | A 10-digit number starting 6 to 9 next to "account" or "a/c" | `[account]`. Without those words it is `[phone]` | New |
+| PII-04 | A harmless long number: an amount of 8 or more digits, a date written as 20261220, a folio number | Replaced with `[number]`. Over-redaction is accepted; under-redaction is not | Brief |
+| PII-05 | A 4 to 8 digit number near "code" or "pin" that is not an OTP, such as a postal code | Replaced with `[otp]`. The question is still answered | Brief |
 | PII-06 | The same value appears several times, or several types appear in one question | Every occurrence is replaced; each type is listed once in `pii_types` | Brief |
 | PII-07 | The question is nothing but personal data | After redaction no question is left. The draft is the fallback template, opening with the request not to share personal details | New |
 | PII-08 | Personal data was removed and the answer needs 3 sentences | The notice takes the first sentence, so the answer gets at most 2 | Brief |
@@ -123,7 +123,7 @@ This document lists the unusual inputs, failures and timing problems the system 
 |---|---|---|---|
 | WKL-01 | Fewer than 3 themes have reviews this week, or fewer than 3 quotes can be verified | The pulse fails validation and is not queued. The run is marked failed with the reason | Brief |
 | WKL-02 | No new reviews this week, or the store fetch fails | The job records a warning and continues with what is stored. With no reviews in the week, no pulse is made | New |
-| WKL-03 | A candidate quote contains a placeholder such as `[PHONE]` | Quotes without placeholders are preferred. One with a placeholder is used only if nothing else verifies | New |
+| WKL-03 | A candidate quote contains a placeholder such as `[phone]` | Quotes without placeholders are preferred. One with a placeholder is used only if nothing else verifies | New |
 | WKL-04 | A candidate quote comes from an injection-flagged review | Never quoted | Brief |
 | WKL-05 | Adding the repeated-questions section pushes the pulse past 250 words | One recompose with a tighter limit; then drop to 1 repeated question; then fail validation | New |
 | WKL-06 | The daily budget runs out part-way through the weekly job | The job stops and records the stage reached. The next run resumes from there | Brief |

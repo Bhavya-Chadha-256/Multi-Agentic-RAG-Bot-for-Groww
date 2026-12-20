@@ -83,7 +83,7 @@ groww-review-analyser is a Python 3.12 pulse CLI (uv, SQLite, Groq). It already:
 - classifies reviews with sentiment, in cached, rate-paced chunks that resume the next day when Groq’s daily budget runs out
 - ranks themes in code, picks quotes that code verifies word for word, composes the pulse and validates it (checks V1 to V7, at most 250 words)
 - appends the pulse to a Google Doc through an MCP gateway with a tool allowlist
-- has eval suites, a red-team PII review set and about 500 tests
+- has eval suites, a red-team PII review set and about 420 tests
 
 Its open items: the classification backfill and the Phase 3 to 5 checkpoints are unfinished, nothing is scheduled, and the hosted dashboard is a read-only snapshot.
 
@@ -93,7 +93,7 @@ RAG-Chat-Bot-Nutrition is an earlier RAG bot built for a different subject (Next
 
 - an offline index build: PDF and HTML parsed to Markdown, split by heading, tables kept whole, local jina embeddings, vectors stored in SQLite
 - a scope guard that blocks banned topics with regex before any search
-- a relevance gate that refuses when no chunk clears the threshold (0.45 to start), naming the documents searched
+- a relevance gate that refuses when no chunk clears the threshold (0.75 in its code), naming the documents searched
 - an LLM call with strict JSON output, a schema check and one retry
 - two refusal paths: blocked by scope, or not covered by the corpus
 - a retrieval hit-rate eval and an adversarial question set
@@ -107,9 +107,13 @@ RAG-Chat-Bot-Nutrition is an earlier RAG bot built for a different subject (Next
 | Storage | Keep SQLite. Add a sync step that pulls the database files from the private data repo and pushes them back after writes (see Deployment and storage). |
 | Pulse template and validators | Add a “Repeated investor questions” line, still within 250 words |
 | LLM client | Keep per-stage settings; log every call to the new llm_calls table |
-| FastAPI dashboard | Retire for the capstone; port its query logic (web/queries.py) to Streamlit |
+| FastAPI dashboard | Retire for the capstone; keep its query logic (src/pulse/web/queries.py), which is plain tested code, and call it from Streamlit |
 | MCP server | Add gmail_create_draft with the gmail.compose scope, then re-authorise. Never map the send tool. |
 | RAG | Copy the nutrition bot’s Python index scripts; translate its TypeScript request modules to Python one-to-one; then extend them into the agentic version described under Response loop |
+| Pipeline import of the MCP gateway | Move the one import in src/pulse/pipeline.py inside the function that uses it, so jobs load no MCP code |
+| Old delivery stages (publish, draft) | Leave the code and its tests; never run them from a job. The weekly job stops at validate |
+| Fetch window | Fetch from the newest stored review, not from the start of the 12-week window |
+| LLM limits in config | Correct to 10 requests a minute and 100 a day; add a model per stage |
 | Everything else in this document | New |
 
 ## System overview
@@ -199,7 +203,7 @@ Each incoming question becomes one draft in the queue, processed as soon as it i
    2. Canonical first. Search active explainers by topic and similarity. A strong match becomes the source, and the draft records the explainer ID.
    3. Default plan (code). A topic-to-source map in config sets the order to try, e.g. exit load: the fund’s scheme page, then its factsheet, then the AMFI page on exit loads.
    4. Search. Cosine similarity over chunk vectors in memory, filtered by source and fund, with a boost for chunks containing the topic term. Keep the top 6.
-   5. Relevance gate (code). A top score above the high threshold passes with no LLM call; below the low threshold fails. In between, one small-model call checks sufficiency. Start the thresholds near the nutrition bot’s 0.45 and tune them on the golden set.
+   5. Relevance gate (code). A top score above the high threshold passes with no LLM call; below the low threshold fails. In between, one small-model call checks sufficiency. Start with the high threshold at 0.75 (the nutrition bot’s working value) and the low threshold at 0.45, and tune both on the golden set.
    6. Replan on a miss (LLM). After a failed round, the agent picks the next move: another source, a rewritten query, or stop. The LLM plans only when the default plan has failed.
    7. Stop. After 3 failed rounds, use the fallback template, naming every document searched (the nutrition bot’s corpus-miss path).
 5. Draft (drafter). Sends at most 3 supporting chunks, each trimmed to about 250 tokens around its best-matching sentences. Returns JSON: up to 3 answer sentences and one citation chunk ID. A Pydantic schema check runs on the output, with one retry on invalid JSON. Code renders the reply.
@@ -378,15 +382,15 @@ Prompts ask for the right behaviour; code makes sure of it (must). Each check be
 
 The redactor runs at every entry point (the Ask box, CSV upload, review ingest) before anything is stored, logged or sent to an LLM. The raw text lives only in memory for that request. After submitting, the screen shows the redacted version.
 
-| Type | Pattern (after removing spaces, dots and hyphens between digits) | Replaced with |
+| Type | Pattern (after removing spaces, dots and hyphens between digits) | Replaced with (lower case, as the existing scrubber writes them) |
 |---|---|---|
-| PAN | 5 letters, 4 digits, 1 letter, any case | [PAN] |
-| Aadhaar | 12 digits, first digit 2 to 9, plain or grouped 4-4-4 | [AADHAAR] |
-| Phone | Optional +91 or 0, then 10 digits starting 6 to 9 | [PHONE] |
-| OTP | A 4 to 8 digit number within 5 words of “otp”, “code”, “pin” or “verification” | [OTP] |
-| Bank account | 9 to 18 digits, or any number near “account” or “a/c” | [ACCOUNT] |
-| Others | Email, UPI ID, IFSC and card number, reusing the patterns in the existing scrub.py | [EMAIL] and so on |
-| Catch-all | Any run of 8 or more digits still left in a question | [NUMBER] |
+| PAN | 5 letters, 4 digits, 1 letter, any case | [pan] |
+| Aadhaar | 12 digits, first digit 2 to 9, plain or grouped 4-4-4 | [aadhaar] |
+| Phone | Optional +91 or 0, then 10 digits starting 6 to 9 | [phone] |
+| OTP | A 4 to 8 digit number within 5 words of “otp”, “code”, “pin” or “verification” | [otp] |
+| Bank account | 9 to 18 digits, or any number near “account” or “a/c” | [account] |
+| Others | Email, UPI ID, IFSC and card number, reusing the patterns in the existing scrub.py | [email] and so on |
+| Catch-all | Any run of 8 or more digits still left in a question | [number] |
 
 - Logs: a logging filter runs the redactor on every record, and log lines carry IDs and counts, not text.
 - Agent state and traces store only redacted text.
@@ -633,7 +637,7 @@ Every runtime LLM call goes to the Groq free tier, with no paid fallback. The ap
 
 - Tests and development use stubbed or recorded LLM responses, as the analyser’s tests already do. No test suite calls Groq by default.
 - Live calls before day 1: none. Day 1 starts with 3 smoke tests per model. Scheduled jobs keep their LLM stages behind the LLM_LIVE switch, which is off until then.
-- Start from the reviews already collected. Seed pipeline.db from the analyser’s existing database (data/pulse.db, or the committed deploy/snapshot/pulse.db.gz) and keep the labels it already has. Fetch only reviews newer than the newest stored one; never collect older reviews again. Backfill labels come from the build agent, not Groq. The agent exports the scrubbed, unlabelled eligible reviews, labels them itself in batches of about 100 following the analyser’s classify.md rules and the saved taxonomy, and loads them through an import command. The import rejects unknown review IDs and theme IDs, and tags each row labeler = claude-build. The agent never labels the human gold set, since that would grade its own work. From then on, the daily job classifies new reviews on gpt-oss-20b.
+- Start from the reviews already collected. Seed pipeline.db from the committed deploy/snapshot/pulse.db.gz (12,978 reviews to 18 October 2026, 800 of them labelled) and keep the labels it already has. Fetch only reviews newer than the newest stored one; never collect older reviews again. Backfill labels come from the build agent, not Groq, and cover only what the pulse needs: eligible reviews in the current 12-week window, newest first, up to 3,000. The agent exports the scrubbed, unlabelled eligible reviews, labels them itself in batches of about 100 following the analyser’s classify.md rules and the saved taxonomy, and loads them through an import command. The import rejects unknown review IDs and theme IDs, and tags each row labeler = claude-build. The agent never labels the human gold set, since that would grade its own work. From then on, the daily job classifies new reviews on gpt-oss-20b.
 - Live evals are a 25-row validation on day 1, then the full 100-row validation and the 50-row blind test on later days, as Evaluation.md sets out.
 - On day 1, eval steps never use the requests kept for live questions in the Groq ledger.
 - The comparison prompt must stay under about 5,000 tokens, because each model allows 8,000 tokens a minute.
