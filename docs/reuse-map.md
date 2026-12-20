@@ -98,7 +98,7 @@ The three repos, as cloned beside each other:
 | Pipeline glue | `lib/ragPipeline.ts` | new | Translate, then extend to rounds |
 | Retrieval hit-rate eval | `eval/run_retrieval_eval.ts`, `eval/question-bank.json` | new | The pattern is reused; the questions are nutrition-specific |
 | Agentic rounds, answer cache, explainer-first | None | new | |
-| The 53-source corpus and its config | None | new | |
+| The 52-source corpus and its config | None | new | |
 
 Only `parse_documents.py` and `build_index.py` are kept in `scripts/rag/`. The bot's other scripts (`migrate.py`, `embed_server.py`, `parse_saksham_data.py`, `generate_synthetic_corpus.py`, `seed_documents.py`, `download_corpus.py`, `generate_metadata.py`, `evaluate_chunking.py`, `verify_index.py`) were copied at setup and then removed in Phase 2: they are nutrition-specific and some carry its food data.
 

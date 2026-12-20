@@ -20,12 +20,12 @@ def source(**fields: object) -> Source:
     return Source(**(defaults | fields))
 
 
-def test_the_source_list_has_53_official_sources_with_known_topics() -> None:
+def test_the_source_list_has_52_official_sources_with_known_topics() -> None:
     import yaml
 
     topics = set(yaml.safe_load(open("config/topics.yaml"))["topics"])
     sources = load_sources()
-    removed = {20, 24, 31, 49}  # no usable text; IDs are not renumbered
+    removed = {20, 24, 31, 49, 56}  # no usable text; IDs are not renumbered
     assert [item.id for item in sources] == [n for n in range(1, 58) if n not in removed]
     assert all(item.url and item.url.startswith("https://") for item in sources)
     assert all(set(item.topics) <= topics for item in sources)

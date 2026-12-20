@@ -169,7 +169,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 ## Phase 2: Corpus and RAG baseline
 
-**Goal:** the 53 sources are indexed, a question retrieves the right source, and the golden set exists to tune against.
+**Goal:** the 52 sources are indexed, a question retrieves the right source, and the golden set exists to tune against.
 
 **Read first:** problem statement *Knowledge corpus*, *Source list*, *Starting point: existing repos*; Evaluation.md *Golden set* and *Split*.
 
@@ -191,7 +191,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 **Exit checks**
 
-- [x] All 53 sources are indexed or recorded as downloaded by hand; none is silently missing
+- [x] All 52 sources are indexed or recorded as downloaded by hand; none is silently missing
 - [x] The Sources screen lists every source with its last-checked date and chunk count
 - [x] The retrieval hit rate on the golden set is measured and recorded (target: 80% or more)
 - [x] Thresholds are set in config from that measurement

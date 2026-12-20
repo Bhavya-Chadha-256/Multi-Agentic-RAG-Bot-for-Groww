@@ -1,5 +1,5 @@
-# The official source corpus: the 53 sources in ProblemStatement.md "Source list".
-# IDs 20, 24, 31 and 49 were removed on 2026-12-21: no usable text (an image-only PDF, a page that
+# The official source corpus: the 52 sources in ProblemStatement.md "Source list".
+# IDs 20, 24, 31 and 49 were removed on 2026-12-21 and 56 on 2026-12-22: no usable text (an image-only PDF, a page that
 # loads its text in the browser, and two Groww help pages that send no answer). IDs are not renumbered.
 # id is the row number there. Golden-set rows name a source by its id, not its URL.
 # url: null means the brief gave a shortened URL; find_hint is what it gave.
@@ -375,13 +375,6 @@ sources:
     fund: none
     topics: [switch_direct]
     url: "https://groww.in/help/mutual-funds/mf-track-and-switch/can-i-redeem-from-invest-more-in-my-imported-funds-on-groww--10"
-  - id: 56
-    name: "Pricing: mutual funds"
-    publisher: "Groww"
-    type: pricing
-    fund: none
-    topics: [charges]
-    url: "https://groww.in/pricing/mutual-funds"
   - id: 57
     name: "Pricing (including direct and Prime plans)"
     publisher: "Groww"
