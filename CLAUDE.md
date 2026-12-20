@@ -17,7 +17,7 @@ A deployed Streamlit app that runs Groww's support and product feedback loop as 
 ## Current state
 
 - This repo is a clone of `groww-review-analyser` with its remote pointed at the capstone repo, `Multi-Agentic-RAG-Bot-for-Groww`, which now holds this repo's `main`. The setup commit is pushed to `main`.
-- The setup steps are done: the Milestone 3 documents are in `docs/milestone-3/`, the nutrition bot's index scripts are in `scripts/rag/`, and the five capstone documents are in the repo root. `scripts/publish_eval_results.py` publishes eval results to the public repo.
+- The setup steps are done: the Milestone 3 documents are in `docs/milestone-3/`, the nutrition bot's two index scripts (`parse_documents.py`, `build_index.py`) are in `scripts/rag/`, with none of its nutrition data, and the five capstone documents are in the repo root. `scripts/publish_eval_results.py` publishes eval results to the public repo.
 - Beside this repo sit `../gmail-gdocs-mcp` (the MCP server), `../reference/rag-nutrition` (read-only) and `../eval-rubrics` (the public, read-only eval results page; see Evaluation.md, "Public results page").
 - The five documents in this repo are the working copies. The copies in the folder above are the originals from before the clone; do not edit those.
 - Package names for new code are fixed in Architecture.md section 4. Paths inside the existing repos come from the brief; where the real code differs, the code is right, and the path is corrected in every document that names it.
@@ -60,7 +60,7 @@ Also fixed:
 |---|---|
 | `src/pulse/` (the weekly review pipeline) | Change it only where ProblemStatement.md "What changes" says |
 | `../gmail-gdocs-mcp` (the MCP server) | Add the `gmail_create_draft` tool. Nothing else |
-| `scripts/rag/` (the nutrition bot's index scripts) | Copied as they are. Change only corpus and metadata |
+| `scripts/rag/` (the nutrition bot's two index scripts) | Copied as they are. Change only corpus and metadata. Never copy the bot's other scripts or any of its nutrition documents; it is a reference for the method only |
 | `../reference/rag-nutrition/lib/` | Read-only. Translate `scopeGuard`, `retriever`, `relevanceGate`, `promptBuilder`, `schema` and `groq` to Python one-to-one, same names and thresholds, then extend. Do not copy its Next.js app |
 
 - Copy files with shell commands (`cp`, `git mv`). Never retype existing code.

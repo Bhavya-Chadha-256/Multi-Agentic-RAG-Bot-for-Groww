@@ -90,7 +90,7 @@ groww-capstone/
 │   ├── store/            new: database access, schema migrations, data-repo sync
 │   ├── jobs/             new: entry points for the four scheduled jobs
 │   └── app/              new: Streamlit entry point and nine pages
-├── scripts/rag/          nutrition bot's index scripts, copied unchanged
+├── scripts/rag/          the nutrition bot's two index scripts (parsing and chunking); no nutrition data
 ├── config/               sources.yaml, topics, models, thresholds, limits, groq_budget.yaml
 ├── prompts/              one versioned system prompt per agent
 ├── evals/                golden set, fixture weeks, runner, run cache, report
@@ -128,7 +128,7 @@ flowchart LR
 | `src/pulse/pipeline.py` | One change: its import of the MCP gateway moves inside the function that uses it, so jobs load no MCP code |
 | `src/pulse/deliver/` MCP gateway | Kept; called only from `approvals/` |
 | `gmail-gdocs-mcp` | One tool added: `gmail_create_draft`. `gmail_send_email` is never mapped |
-| Nutrition bot `scripts/*.py` and `migrate.py` | Copied to `scripts/rag/`. `rag/index.py` calls their parsing and chunking functions as they are, with three small changes made as settings or guards: the corpus folder and the 400-token chunk size come from the environment, tables are never split, and `chromadb` is imported only where it is used. Their embedding and ChromaDB step is not used: `rag/embed.py` embeds with the same Jina model through ONNX (fastembed) and writes vectors straight into `pipeline.db`, so the index and the questions use exactly the same model |
+| Nutrition bot `parse_documents.py` and `build_index.py` | Only these two scripts are copied to `scripts/rag/`; the bot's other scripts and all of its nutrition data stay in the reference repo. `rag/index.py` calls their parsing and chunking functions as they are, with three small changes made as settings or guards: the corpus folder and the 400-token chunk size come from the environment, tables are never split, and `chromadb` is imported only where it is used. Their embedding and ChromaDB step is not used: `rag/embed.py` embeds with the same Jina model through ONNX (fastembed) and writes vectors straight into `pipeline.db`, so the index and the questions use exactly the same model |
 | Nutrition bot `lib/*.ts` (`scopeGuard`, `retriever`, `relevanceGate`, `promptBuilder`, `schema`, `groq`) | Translated to Python one-to-one in `rag/`, same names and thresholds, then extended |
 
 ## 5. Data

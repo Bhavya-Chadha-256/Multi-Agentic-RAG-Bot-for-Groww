@@ -2,5 +2,8 @@
 chunk_tokens: 400        # the copied index scripts' maximum chunk size, lowered from 800
 top_k: 6
 gate:
-  high: 0.75             # at or above: pass with no LLM call (the nutrition bot's working value)
-  low: 0.45              # below: fail. Between the two is the grey band, where a small model checks
+  # Tuned on 2026-12-20 on the golden set's train and validation rows, retrieval only (no model call).
+  # Jina scores bunch up: answerable rows scored 0.815-0.918, uncovered rows 0.803-0.869, so most
+  # questions land in the grey band and the small-model sufficiency check decides.
+  high: 0.87             # at or above: pass with no LLM call (above every uncovered row's top score)
+  low: 0.80              # below: fail (below every answerable row's top score)

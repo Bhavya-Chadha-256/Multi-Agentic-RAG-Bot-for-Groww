@@ -91,7 +91,7 @@ The three repos, as cloned beside each other:
 |---|---|---|---|
 | Parse PDF and HTML to Markdown | `scripts/rag/parse_documents.py` (uses `pymupdf4llm`, `BeautifulSoup`) | keep | |
 | Chunk by heading, tables whole, local embeddings | `scripts/rag/build_index.py` (`MAX_CHUNK_SIZE = 800`, `tiktoken`, `SentenceTransformer("jinaai/jina-embeddings-v2-small-en")`) | change | Lower the chunk size to about 400. It writes to ChromaDB, not SQLite, and embeds with PyTorch |
-| Vectors into SQLite | `scripts/rag/migrate.py` (ChromaDB to SQLite) | change | Point it at `pipeline.db` and the new `chunks` columns |
+| Vectors into SQLite | The bot's `migrate.py` (ChromaDB to SQLite) | new | Not copied: `rag/index.py` writes vectors straight into `pipeline.db` |
 | Retrieve top 6 by cosine | `lib/retriever.ts` (`retrieveChunks`, k = 6, ONNX model `Xenova/jina-embeddings-v2-small-en`) | new | Translate to Python |
 | Relevance gate | `lib/relevanceGate.ts` (`relevanceGate`, `buildCorpusMissResponse`, `getSearchedDocuments`) | new | Translate. Its default threshold is 0.75, not 0.45. See open question 1 |
 | Prompt builder, schema, Groq call | `lib/promptBuilder.ts`, `lib/schema.ts`, `lib/groq.ts` (`callModel`) | new | Translate. The Groq call reuses the analyser's client instead of a second one |
@@ -100,7 +100,7 @@ The three repos, as cloned beside each other:
 | Agentic rounds, answer cache, explainer-first | None | new | |
 | The 57-source corpus and its config | None | new | |
 
-Other files copied into `scripts/rag/` and not needed: `embed_server.py`, `parse_saksham_data.py`, `generate_synthetic_corpus.py`, `seed_documents.py`, `download_corpus.py`, `generate_metadata.py`, `evaluate_chunking.py`, `verify_index.py`. The last four may be useful as patterns; the first four can be deleted.
+Only `parse_documents.py` and `build_index.py` are kept in `scripts/rag/`. The bot's other scripts (`migrate.py`, `embed_server.py`, `parse_saksham_data.py`, `generate_synthetic_corpus.py`, `seed_documents.py`, `download_corpus.py`, `generate_metadata.py`, `evaluate_chunking.py`, `verify_index.py`) were copied at setup and then removed in Phase 2: they are nutrition-specific and some carry its food data.
 
 ## 7. Interface
 
@@ -132,7 +132,7 @@ Where the code differs from what the documents assumed, the code is right.
 | `web/queries.py` | `src/pulse/web/queries.py`. `web/` holds only static files | Yes, in all five documents |
 | Port the query logic to Streamlit | It is already plain logic with tests; import it | Yes |
 | About 500 tests | Correct: 507 tests, from 424 test functions | Nothing to fix |
-| `scripts/migrate.py` among the nutrition bot's scripts | `migrate.py` sits in that repo's root | Copied to `scripts/rag/` |
+| `scripts/migrate.py` among the nutrition bot's scripts | `migrate.py` sits in that repo's root | Not needed; removed |
 | The index scripts store vectors in SQLite | They write to ChromaDB; `migrate.py` then copies to SQLite | Noted here; see open question 4 |
 | The relevance gate starts at 0.45 | The nutrition bot's architecture document says 0.45; its code, README and deployment use 0.75 | Open question 1 |
 | The existing config's limits match Groq | The config allows 1,000 requests a day; Groq allows 100 | Change listed in section 3 |

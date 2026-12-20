@@ -194,7 +194,7 @@ def embed_and_save(chunks):
     # 2. Initialize Chroma DB client
     client = chromadb.PersistentClient(path=str(BASE_DIR / "chroma_db"))
     collection = client.get_or_create_collection(
-        name="nutrition_chunks",
+        name="source_chunks",
         metadata={"hnsw:space": "cosine"},  # cosine is correct for normalized sentence embeddings
     )
     
@@ -243,7 +243,7 @@ if __name__ == "__main__":
     import chromadb
     client = chromadb.PersistentClient(path=str(BASE_DIR / "chroma_db"))
     try:
-        client.delete_collection("nutrition_chunks")
+        client.delete_collection("source_chunks")
     except Exception:
         pass
     

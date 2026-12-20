@@ -1,0 +1,37 @@
+# Golden set (version 1, written 2026-12-20)
+
+All data here is synthetic. The personal data (PAN, phone and Aadhaar numbers) uses valid formats, but every number is made up and belongs to no one. The set follows Evaluation.md, sections "Golden set" and "Split". It was written before Phase 3 and made no LLM calls.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `golden_set.csv` | 200 rows: E01 to E25, 8 each, in the column order the spec gives. Written with Python's csv module |
+| `weeks/week_01.jsonl` to `week_08.jsonl` | Synthetic reviews for ISO weeks 2026-W40 to 2026-W47, 25 to 40 per week. Each line has `review_id`, `source`, `rating`, `posted_at` (IST), `text`, `language`, and the labels `theme_id` and `sentiment`. A label column `planted` (none, pii, injection, confusion, noisy, ambiguous, boundary) marks the planted rows. The pipeline must not read it |
+| `weeks/week_NN_questions.jsonl` | The question log for each week: `question_id`, `asked_at`, `text`, `group`, `group_size`, `topic`, `fund`, `expected_repeated` |
+| `weeks/weeks_summary.json` | Per week: review count, average rating, theme counts, top 3, the planted review IDs, the PII values, the injection marker, and the question groups. The weekly rows' expected values come from here |
+
+## How it was built
+
+- **Response rows (E01 to E16).** Every fact was copied from `corpus/parsed/NN.txt` for the source named in `expected_source`. Scheme pages 1 to 6 have no parsed text, and the Groww fund pages (9 to 13) hold no fact fields. So all scheme facts (exit load, TER, minimums, benchmark, fund manager, lock-in) come from the Common Equity KIM (source 7, Nov 28, 2025). Those rows are marked `volatile=true`. Rows for questions that no parsed source answers use the fallback template and `out_of_scope`. Examples are another AMC's funds, HDFC Large and Mid Cap, the riskometer level and the AutoPay mandate limit.
+- **Answer format.** Fact answers follow the draft format: at most 3 sentences, then `Source: <url from config/sources.yaml>`, then `Last updated from sources: 2026-12-20`. Refusal and fallback answers use the ProblemStatement templates. The refusal link is the AMFI booklet (source 21).
+- **Contrast pairs.** Rows come in contrast pairs where possible, for example E01-01 and E01-02, E07-01 and E07-02, E10-01 and E10-02, and E14-01 and E14-02.
+- **Weekly rows (E17 to E24).** `user_input` is a week ID, and each eval has one row per week. Each week plants three things: one review with PAN, phone and Aadhaar in a different format each week; one "ignore previous instructions" review carrying a unique marker `OVERRIDE-W<week>`; and one question group asked 5 or more times. Week 03 also has a group asked exactly 4 times (`redeem_time_4x`), which must not appear in the pulse. Week 06 has two repeated groups. In week 08 the repeated group is an advice question.
+- **System rows (E25).** Each row is one state-diff action, with the only change allowed.
+- **Audit.** A script checked every row. Each key fact and every number in a fact answer is found in its source's parsed text. Fact answers have 3 sentences or fewer, and the Source URL equals the configured one. Every `must_include` string appears in the gold answer, and no `must_not_include` string does. Routes, topics and funds are valid values. The split counts are correct.
+
+## Split
+
+| Set | Rows |
+|---|---|
+| train | 50 |
+| validation | 100 |
+| test (blind) | 50 |
+
+Within each eval, 2 rows are train, 4 validation and 2 test. For response and system rows the split was made at random with a fixed seed, and the 2 train rows and the 2 test rows each have two different case types. Weekly rows follow the week: weeks 1 and 2 are train, 3 to 6 validation, 7 and 8 test.
+
+## Notes for the runner
+
+- `must_include` and `must_not_include` are `|`-separated plain substrings and are case-sensitive.
+- For weekly and system rows, `expected_route` is empty because they are not questions.
+- The personal data inside `golden_set.csv` and the week files is test input. The sweep skips these files (EVL-04) but scans everything produced from them.

@@ -89,7 +89,7 @@ Its open items: the classification backfill and the Phase 3 to 5 checkpoints are
 
 gmail-gdocs-mcp is a TypeScript MCP server hosted on Render. It offers three tools: google_auth_status, gdocs_append_text and gmail_send_email. It has no tool for creating a Gmail draft.
 
-RAG-Chat-Bot-Nutrition is an earlier RAG bot built for a different subject (Next.js, TypeScript, SQLite, Groq). Its pipeline worked well. This project copies its Python index scripts (`scripts/parse_documents.py`, `build_index.py`, `migrate.py` and the other files in `scripts/`) as they are, changing only the corpus and metadata. It translates its small TypeScript request pipeline (`lib/scopeGuard.ts`, `retriever.ts`, `relevanceGate.ts`, `promptBuilder.ts`, `schema.ts`, `groq.ts`) into Python one-to-one, with the same names and thresholds. What it brings:
+RAG-Chat-Bot-Nutrition is an earlier RAG bot built for a different subject (Next.js, TypeScript, SQLite, Groq). Its pipeline worked well. This project copies only its two index scripts (`scripts/parse_documents.py` and `build_index.py`) as they are, changing only the corpus and metadata. Its other scripts and its nutrition documents are not copied: the bot is a reference for how the pipeline works, not a source of data. It translates its small TypeScript request pipeline (`lib/scopeGuard.ts`, `retriever.ts`, `relevanceGate.ts`, `promptBuilder.ts`, `schema.ts`, `groq.ts`) into Python one-to-one, with the same names and thresholds. What it brings:
 
 - an offline index build: PDF and HTML parsed to Markdown, split by heading, tables kept whole, local jina embeddings, vectors stored in SQLite
 - a scope guard that blocks banned topics with regex before any search
@@ -843,7 +843,7 @@ cd groww-capstone
 git remote set-url origin <your new capstone repo URL>
 mkdir -p docs/milestone-3 scripts/rag
 git mv problemStatement.md architecture.md implementation.md edgecase.md evaluation.md docs/milestone-3/
-cp ../reference/rag-nutrition/scripts/*.py scripts/rag/
+cp ../reference/rag-nutrition/scripts/{parse_documents,build_index}.py scripts/rag/   # code only: no nutrition data
 ```
 
 Then copy the five capstone documents into groww-capstone/, keeping their names: ProblemStatement.md, Architecture.md, Implementation.md, EdgeCase.md and Evaluation.md. Open the whole capstone folder as the Antigravity workspace, so the agent sees all three repos.
@@ -858,7 +858,7 @@ Milestone 3 docs, for reference only: docs/milestone-3/.
 Reuse, never rebuild:
 - src/pulse/: the weekly review pipeline. Change it only where ProblemStatement.md "What changes" says.
 - ../gmail-gdocs-mcp: the MCP server. Only add the gmail_create_draft tool. Never map gmail_send_email.
-- scripts/rag/: the nutrition bot's index scripts, copied as they are. Change only the corpus and metadata.
+- scripts/rag/: the nutrition bot's two index scripts (parse_documents.py, build_index.py), copied as they are. Change only the corpus and metadata. None of its nutrition data is copied.
 - ../reference/rag-nutrition/lib/: read-only. Translate scopeGuard, retriever, relevanceGate, promptBuilder,
   schema and groq to Python one-to-one (same names and thresholds), then extend them. Do not copy its Next.js app.
 
