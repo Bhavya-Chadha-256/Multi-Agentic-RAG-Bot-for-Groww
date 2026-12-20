@@ -36,8 +36,8 @@ Update this section at the end of every session.
 - Results: 53 sources, all indexed, 4,895 chunks (1,470 from source 15). E02 retrieval 54 of 62 (87%), down from 55 of 62. The one new miss is E01-04: it expects source 21, and source 15 now takes ranks 1 and 2. The other seven misses are the same as before. Suggested gate thresholds are still 0.91 / 0.78.
 - Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/
 - Data repo: `Bhavya-Chadha-256/groww-capstone-data` (private), cloned at `../groww-capstone-data`. It holds the rebuilt `pipeline.db` (53 sources, 4,895 chunks) and the app's `app.db`. The app's sync was checked against it on 2026-12-21: download, upload and a fresh start all work.
-- GitHub Actions on the main repo: the variable `DATA_REPO` is set. The secrets `DATA_REPO_TOKEN` and `GROQ_API_KEY` are still pending from the user.
-- Next steps, for the user: add the two Actions secrets above; check that the Streamlit secrets include `DATA_REPO`, `DATA_REPO_TOKEN` and the others from the Phase 1 list.
+- GitHub Actions on the main repo: the variable `DATA_REPO` and the secrets `DATA_REPO_TOKEN` and `GROQ_API_KEY` are set (2026-12-21). `LLM_LIVE` stays unset until day 1.
+- Next steps, for the user: reboot the app and check that Sources shows 53 sources; check that the Streamlit secrets include `DATA_REPO`, `DATA_REPO_TOKEN` and the others from the Phase 1 list.
 - Next steps, for Claude: when the deployed Sources screen shows all 53 sources, tick the Phase 0 to 2 exit checks with the user, then start Phase 3. Seven golden rows wait for a value check (`evals/golden/README.md`). E01-04 may need source 15 down-weighted or the row's expected sources widened; this is left for threshold tuning in Phase 6.
 - Tests: all pass; `ruff check .` and `ruff format --check .` are clean.
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
