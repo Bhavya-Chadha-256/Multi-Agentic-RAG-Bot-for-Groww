@@ -160,10 +160,17 @@ def chunk_sources(parsed: list[Parsed]) -> list[dict]:
     return chunks
 
 
+def embedding_text(chunk: dict) -> str:
+    """What is embedded for a chunk: its document's name, then its text. A chunk such as "Exit Load of
+    1.00% within 1 year" never names its fund; with the name in front, "exit load of HDFC Mid Cap Fund"
+    finds it (0.78 to 0.93 on 2026-12-21). The stored text is unchanged."""
+    return f"{chunk['source'].name}\n{chunk['content']}"
+
+
 def write_index(
     conn: sqlite3.Connection, parsed: list[Parsed], missing: list[Source], chunks: list[dict]
 ) -> int:
-    vectors = embed([chunk["content"] for chunk in chunks])
+    vectors = embed([embedding_text(chunk) for chunk in chunks])
     counts: dict[int, int] = {}
     with conn:
         conn.execute("DELETE FROM chunks")

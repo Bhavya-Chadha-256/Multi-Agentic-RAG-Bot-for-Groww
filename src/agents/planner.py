@@ -27,8 +27,10 @@ class LLMPlanner:
     calls: list[str] = field(default_factory=list)
 
     def enough(self, question: str, chunks: list[RetrievedChunk]) -> bool:
-        passages = [{"id": chunk.chunk_id, "text": trim(chunk.content, question)[:SUFFICIENCY_CHARS]}
-                    for chunk in chunks]  # fmt: skip
+        passages = [
+            {"id": chunk.chunk_id, "text": trim(chunk.content, question, SUFFICIENCY_CHARS)}
+            for chunk in chunks
+        ]
         user = json.dumps({"question": question, "passages": passages}, ensure_ascii=False)
         self.calls.append("sufficiency")
         try:
@@ -42,8 +44,13 @@ class LLMPlanner:
         return out.enough
 
     def next_move(self, query: Query, tried: list[str], candidates: list[dict]) -> Move:
-        body = {"question": query.text, "topic": query.topic, "fund": query.fund, "tried": tried,
-                "candidates": candidates}  # fmt: skip
+        body = {
+            "question": query.text,
+            "topic": query.topic,
+            "fund": query.fund,
+            "tried": tried,
+            "candidates": candidates,
+        }
         self.calls.append("replan")
         try:
             out = self.llm.structured(

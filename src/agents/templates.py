@@ -31,8 +31,9 @@ class Templates:
 @cache
 def load_templates(path: Path = REPLIES) -> Templates:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return Templates(int(data["refusal_source"]), data["refusal"], data["limitation"], data["fallback"],
-                     data["notice"])  # fmt: skip
+    return Templates(
+        int(data["refusal_source"]), data["refusal"], data["limitation"], data["fallback"], data["notice"]
+    )
 
 
 def route_for(intent: str) -> str:

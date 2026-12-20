@@ -3,6 +3,7 @@
 # the "Streamlit requirements" job in .github/workflows/tests.yml checks it in a clean install.
 streamlit>=1.40
 httpx
+groq>=1.7.0
 pydantic>=2
 pyyaml
 python-dotenv

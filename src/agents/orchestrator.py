@@ -42,8 +42,12 @@ class Classification:
 
 
 def hints_payload(hints: CodeHints) -> dict:
-    return {"advice": hints.advice, "funds": list(hints.funds), "other_fund": hints.other_fund,
-            "topics": list(hints.topics)}  # fmt: skip
+    return {
+        "advice": hints.advice,
+        "funds": list(hints.funds),
+        "other_fund": hints.other_fund,
+        "topics": list(hints.topics),
+    }
 
 
 def ask_model(llm: object, question: str, hints: CodeHints) -> OrchestratorOut:

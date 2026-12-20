@@ -7,13 +7,19 @@ from rag.retriever import ChunkIndex
 from rag.sources import Source
 
 DIM = 4
+PASSAGE = "Passage {}: an exit load of 1.00% applies if units are redeemed within one year of allotment."
 
 
 def source(source_id: int, fund: str, topics: list[str]) -> Source:
     return Source(
-        id=source_id, name=f"Doc {source_id}", publisher="HDFC AMC", type="scheme_page", fund=fund,
-        topics=topics, url=f"https://www.hdfcfund.com/{source_id}",
-    )  # fmt: skip
+        id=source_id,
+        name=f"Doc {source_id}",
+        publisher="HDFC AMC",
+        type="scheme_page",
+        fund=fund,
+        topics=topics,
+        url=f"https://www.hdfcfund.com/{source_id}",
+    )
 
 
 SOURCES = [
@@ -31,11 +37,19 @@ def unit(*values: float) -> np.ndarray:
 
 def index(vectors: dict[int, np.ndarray]) -> ChunkIndex:
     rows = [
-        {"chunk_id": f"{sid:02d}-0000", "doc_id": sid, "content": f"text of {sid} exit load", "document_name":
-         f"Doc {sid}", "publisher": "HDFC AMC", "year": "2026", "section_heading": "", "source_url":
-         f"https://www.hdfcfund.com/{sid}", "fund": next(item.fund for item in SOURCES if item.id == sid)}
+        {
+            "chunk_id": f"{sid:02d}-0000",
+            "doc_id": sid,
+            "content": PASSAGE.format(sid),
+            "document_name": f"Doc {sid}",
+            "publisher": "HDFC AMC",
+            "year": "2026",
+            "section_heading": "",
+            "source_url": f"https://www.hdfcfund.com/{sid}",
+            "fund": next(item.fund for item in SOURCES if item.id == sid),
+        }
         for sid in vectors
-    ]  # fmt: skip
+    ]
     return ChunkIndex(rows, np.vstack(list(vectors.values())))
 
 
@@ -69,6 +83,8 @@ def test_rte_06_and_rte_07_fund_scopes() -> None:
 def test_the_default_plan_tries_topic_sources_first_then_the_fund_scope() -> None:
     plan = default_plan(SOURCES, "exit_load", "hdfc_mid_cap")
     assert [scope.source_ids for scope in plan] == [{1, 2}, {1, 2, 3}]
+    general = default_plan(SOURCES + [source(5, "none", ["exit_load"])], "exit_load", "hdfc_mid_cap")
+    assert [scope.source_ids for scope in general] == [{1, 2}, {1, 2, 5}, {1, 2, 3, 5}]
 
 
 def test_rag_04_a_score_at_the_high_threshold_passes_with_no_model_call() -> None:
@@ -102,8 +118,10 @@ def test_rag_05_an_invalid_or_tried_source_falls_back_to_the_default_plan() -> N
     retrieval = run({1: unit(0, 1, 0, 0)}, unit(1, 0, 0, 0), planner)
     result = retrieval.run(Query("q", "exit_load", "hdfc_mid_cap"))
     assert [item.scope for item in result.rounds] == [
-        "topic sources", "all sources for this fund", "all sources for this fund",
-    ]  # fmt: skip
+        "the fund's documents on this topic",
+        "all sources for this fund",
+        "all sources for this fund",
+    ]
     assert len(result.rounds) == 3
 
 
@@ -114,7 +132,7 @@ def test_rag_06_a_rewrite_keeps_the_source_and_fund_filters() -> None:
     )
     assert 4 not in result.searched
     assert result.rounds[1].query == "drifted to small cap"
-    assert result.rounds[1].scope == "topic sources"
+    assert result.rounds[1].scope == "the fund's documents on this topic"
 
 
 def test_a_valid_source_choice_searches_that_source_alone() -> None:

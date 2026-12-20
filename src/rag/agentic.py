@@ -34,6 +34,8 @@ MAX_ROUNDS = 3
 TOP_K = 6
 DRAFT_CHUNKS = 3
 TOPIC_BOOST = 0.02  # added for ranking only; the gate always sees the raw cosine score
+FUND_BOOST = 0.03  # ranking only: the named fund's own documents beat the multi-scheme KIM
+MIN_CHUNK_CHARS = 80  # a title or heading alone holds no fact, yet scores high
 CANDIDATE_LIMIT = 20
 
 
@@ -92,10 +94,20 @@ def fund_scope(sources: Sequence[Source], fund: str) -> frozenset[int]:
 
 
 def default_plan(sources: Sequence[Source], topic: str, fund: str) -> list[Scope]:
+    """The fund's own documents on the topic, then general documents on the topic, then the whole scope.
+
+    For "exit load of HDFC Mid Cap" that is the scheme page, KIM and factsheet first, then the AMFI and
+    SEBI pages on exit loads, then everything in scope (ProblemStatement "Default plan")."""
     scope = fund_scope(sources, fund)
     tagged = frozenset(item.id for item in sources if topic in item.topics) & scope
-    plan = [Scope("topic sources", tagged)] if tagged else []
-    return plan + [Scope("all sources for this fund", scope)]
+    own = frozenset(item.id for item in sources if item.id in tagged and item.fund != "none")
+    steps = [Scope("the fund's documents on this topic", own), Scope("topic sources", tagged),
+             Scope("all sources for this fund", scope)]  # fmt: skip
+    plan: list[Scope] = []
+    for step in steps:
+        if step.source_ids and all(step.source_ids != kept.source_ids for kept in plan):
+            plan.append(step)
+    return plan
 
 
 @dataclass(frozen=True)
@@ -107,15 +119,17 @@ class Searcher:
         """Top chunks, ranked with a small boost for the topic's words, and the best raw score."""
         fund = query.fund if query.fund not in ("none", "multiple") else None
         found = self.index.search(
-            self.embed_query(query.text), TOP_K * 3, RetrievalFilter(scope.source_ids, fund)
+            self.embed_query(query.text), TOP_K * 4, RetrievalFilter(scope.source_ids, fund)
         )
+        found = [chunk for chunk in found if len(chunk.content.strip()) >= MIN_CHUNK_CHARS]
         if not found:
             return [], 0.0
         terms = [term.lower() for term in query.topic_terms]
 
         def ranked(chunk: RetrievedChunk) -> float:
             text = chunk.content.lower()
-            return chunk.similarity_score + (TOPIC_BOOST if any(term in text for term in terms) else 0.0)
+            boost = TOPIC_BOOST if any(term in text for term in terms) else 0.0
+            return chunk.similarity_score + boost + (FUND_BOOST if fund and chunk.fund == fund else 0.0)
 
         return sorted(found, key=ranked, reverse=True)[:TOP_K], found[0].similarity_score
 

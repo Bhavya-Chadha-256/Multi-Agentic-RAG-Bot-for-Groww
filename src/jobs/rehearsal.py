@@ -12,31 +12,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import sqlite3
 from pathlib import Path
 
 from jobs.common import data_dir, open_pipeline
-from pulse.llm.providers import save_rehearsal_answer
-
-
-def pending_prompts(conn: sqlite3.Connection) -> list[dict]:
-    rows = conn.execute(
-        "SELECT prompt_hash, model, stage, request FROM llm_pending ORDER BY created_at"
-    ).fetchall()
-    return [
-        {"prompt_hash": digest, "model": model, "stage": stage, "request": json.loads(request)}
-        for digest, model, stage, request in rows
-    ]
-
-
-def import_answers(conn: sqlite3.Connection, lines: list[str]) -> int:
-    count = 0
-    for line in lines:
-        if line.strip():
-            answer = json.loads(line)
-            save_rehearsal_answer(conn, answer["prompt_hash"], answer["content"])
-            count += 1
-    return count
+from pulse.llm.providers import import_answers, pending_prompts
 
 
 def main() -> int:

@@ -34,12 +34,12 @@ def words(text: str) -> set[str]:
     return set(WORD.findall(text.lower())) - STOPWORDS
 
 
-def best_window(sentences: list[str], question: str) -> tuple[int, int]:
+def best_window(sentences: list[str], question: str, limit: int = TRIM_CHARS) -> tuple[int, int]:
     wanted = words(question)
     scores = [len(words(sentence) & wanted) for sentence in sentences]
     start = end = max(range(len(sentences)), key=scores.__getitem__)
     size = len(sentences[start])
-    while size < TRIM_CHARS and (start > 0 or end < len(sentences) - 1):
+    while size < limit and (start > 0 or end < len(sentences) - 1):
         after = end + 1 < len(sentences) and (start == 0 or scores[end + 1] >= scores[start - 1])
         if after:
             end += 1
@@ -50,12 +50,12 @@ def best_window(sentences: list[str], question: str) -> tuple[int, int]:
     return start, end
 
 
-def trim(text: str, question: str) -> str:
+def trim(text: str, question: str, limit: int = TRIM_CHARS) -> str:
     """About 250 tokens around the best-matching sentences, in their original order; tables stay whole."""
-    if len(text) <= TRIM_CHARS or is_table(text):
+    if len(text) <= limit or is_table(text):
         return text
     sentences = split_sentences(text) or [text]
-    start, end = best_window(sentences, question)
+    start, end = best_window(sentences, question, limit)
     return " ".join(sentences[start : end + 1])
 
 
@@ -76,8 +76,11 @@ def payload(request: DraftRequest) -> str:
             chunk.document_name, {"document": chunk.document_name, "date": chunk.year, "passages": []}
         )
         entry["passages"].append({"id": chunk.chunk_id, "text": text})
-    body = {"question": request.question, "max_sentences": request.max_sentences,
-            "documents": list(documents.values())}  # fmt: skip
+    body = {
+        "question": request.question,
+        "max_sentences": request.max_sentences,
+        "documents": list(documents.values()),
+    }
     if request.fix:
         body["fix"] = list(request.fix)
     return json.dumps(body, ensure_ascii=False)

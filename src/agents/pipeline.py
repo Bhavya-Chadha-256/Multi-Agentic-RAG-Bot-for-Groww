@@ -147,8 +147,9 @@ class Run:
         before, started = self.tokens(), time.monotonic()
         result = call()
         latency = round((time.monotonic() - started) * 1000)
-        return result, TraceStep(stage, "", "", self.stage_model(stage), tokens=self.tokens() - before,
-                                 latency_ms=latency)  # fmt: skip
+        return result, TraceStep(
+            stage, "", "", self.stage_model(stage), tokens=self.tokens() - before, latency_ms=latency
+        )
 
     def save(self, record: DraftRecord) -> int:
         record.flags = list(dict.fromkeys(self.flags + record.flags))
@@ -166,17 +167,24 @@ class Run:
         names = group_names(self.services.sources, source_ids or list(self.services.sources))
         text = self.services.templates.fallback.format(documents="; ".join(names))
         flags = [flag] if flag else []
-        return self.save(DraftRecord(render([text], None, self.notice), "fallback", flags,
-                                     {"documents_searched": names}))  # fmt: skip
+        return self.save(
+            DraftRecord(render([text], None, self.notice), "fallback", flags, {"documents_searched": names})
+        )
 
     def refusal(self) -> int:
         source_id = self.services.templates.refusal_source
         info = self.services.sources.get(source_id)
         citation = Citation(info.url, info.last_checked[:10]) if info else None
         body = render([self.services.templates.refusal], citation, self.notice)
-        return self.save(DraftRecord(body, "refusal", citation_url=citation.url if citation else None,
-                                     footer_date=citation.footer_date if citation else None,
-                                     source_id=source_id if info else None))  # fmt: skip
+        return self.save(
+            DraftRecord(
+                body,
+                "refusal",
+                citation_url=citation.url if citation else None,
+                footer_date=citation.footer_date if citation else None,
+                source_id=source_id if info else None,
+            )
+        )
 
     def limitation(self) -> int:
         return self.save(
@@ -220,9 +228,20 @@ def try_cache(run: Run, vector: np.ndarray, found: Classification) -> int | None
     body = strip_notice(cached.body, run.services.templates.notice)
     if run.notice:
         body = f"{run.notice} {body}"
-    return run.save(DraftRecord(body, "rag", [FLAG_CACHE], {"cached_from": cached.draft_id},
-                                cached.citation_url, cached.footer_date, cached.section, cached.source_id,
-                                cached.source_hash, cached.draft_id))  # fmt: skip
+    return run.save(
+        DraftRecord(
+            body,
+            "rag",
+            [FLAG_CACHE],
+            {"cached_from": cached.draft_id},
+            cached.citation_url,
+            cached.footer_date,
+            cached.section,
+            cached.source_id,
+            cached.source_hash,
+            cached.draft_id,
+        )
+    )
 
 
 def retrieve(run: Run, found: Classification) -> tuple[list[RetrievedChunk], list[int]]:
@@ -230,17 +249,23 @@ def retrieve(run: Run, found: Classification) -> tuple[list[RetrievedChunk], lis
     services = run.services
     terms = tuple(services.settings.hints.topic_keywords.get(found.topic, []))
     retrieval = RetrievalRun(
-        Searcher(services.index, services.embed_query), LLMPlanner(services.llm), services.settings.sources,
+        Searcher(services.index, services.embed_query),
+        LLMPlanner(services.llm),
+        services.settings.sources,
         (services.settings.rag.gate_high, services.settings.rag.gate_low),
-    )  # fmt: skip
+    )
     result = retrieval.run(Query(found.question, found.topic, found.fund, terms))
     for item in result.rounds:
         summary = f"round {item.number}: {item.scope}, top {item.top_score}, {item.band}"
         docs = group_names(services.sources, result.searched)
         summary += f", then {item.move}" if item.move else ""
         run.trace(TraceStep("retrieve", "rag", summary, docs=docs, scores=[item.top_score]))
-    run.note.update({"retrieval_rounds": len(result.rounds),
-                     "documents_searched": group_names(services.sources, result.searched)})  # fmt: skip
+    run.note.update(
+        {
+            "retrieval_rounds": len(result.rounds),
+            "documents_searched": group_names(services.sources, result.searched),
+        }
+    )
     return (result.chunks if result.passed else []), result.searched
 
 
@@ -308,9 +333,17 @@ def draft_and_review(  # craftsman-ignore: WARN-PY001 (the run plus what retriev
     run.note["reviewer"] = "passed"
     info = run.services.sources.get(result.chunk.doc_id)
     citation = citation_for(run, result.chunk)
-    return run.save(DraftRecord(body, "rag", citation_url=citation.url, footer_date=citation.footer_date,
-                                section=citation.section, source_id=result.chunk.doc_id,
-                                source_hash=info.content_hash if info else None))  # fmt: skip
+    return run.save(
+        DraftRecord(
+            body,
+            "rag",
+            citation_url=citation.url,
+            footer_date=citation.footer_date,
+            section=citation.section,
+            source_id=result.chunk.doc_id,
+            source_hash=info.content_hash if info else None,
+        )
+    )
 
 
 def answer_fact(run: Run, found: Classification) -> int:

@@ -89,9 +89,19 @@ def add_trace(conn: sqlite3.Connection, question_id: int, trace: TraceStep, now:
     conn.execute(
         "INSERT INTO traces (question_id, step, agent, model, summary, docs_searched, scores, tokens, "
         "latency_ms, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (question_id, trace.step, trace.agent, trace.model, trace.summary, json.dumps(trace.docs),
-         json.dumps(trace.scores), trace.tokens, trace.latency_ms, stamp(now)),
-    )  # fmt: skip
+        (
+            question_id,
+            trace.step,
+            trace.agent,
+            trace.model,
+            trace.summary,
+            json.dumps(trace.docs),
+            json.dumps(trace.scores),
+            trace.tokens,
+            trace.latency_ms,
+            stamp(now),
+        ),
+    )
 
 
 @dataclass
@@ -118,10 +128,23 @@ def insert_draft(conn: sqlite3.Connection, question_id: int, record: DraftRecord
         "INSERT INTO drafts (question_id, version, body, route, citation_url, footer_date, section, "
         "source_id, source_hash, routing_note, flags, cached_from, prompt_versions, status, created_at) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'needs_review', ?)",
-        (question_id, version, record.body, record.route, record.citation_url, record.footer_date,
-         record.section, record.source_id, record.source_hash, json.dumps(record.routing_note),
-         json.dumps(record.flags), record.cached_from, json.dumps(record.prompt_versions), stamp(now)),
-    )  # fmt: skip
+        (
+            question_id,
+            version,
+            record.body,
+            record.route,
+            record.citation_url,
+            record.footer_date,
+            record.section,
+            record.source_id,
+            record.source_hash,
+            json.dumps(record.routing_note),
+            json.dumps(record.flags),
+            record.cached_from,
+            json.dumps(record.prompt_versions),
+            stamp(now),
+        ),
+    )
     return int(cursor.lastrowid)
 
 
