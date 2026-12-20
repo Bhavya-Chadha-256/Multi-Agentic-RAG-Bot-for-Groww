@@ -273,6 +273,13 @@ CREATE TABLE IF NOT EXISTS explainer_drafts (
 )
 """
 
+PIPELINE_006_FRESHNESS = """
+ALTER TABLE sources ADD COLUMN raw_hash TEXT;
+ALTER TABLE sources ADD COLUMN change_streak INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE sources ADD COLUMN last_attempt TEXT;
+ALTER TABLE sources ADD COLUMN problem TEXT
+"""
+
 APP_005_EXPLAINERS = """
 CREATE TABLE IF NOT EXISTS explainers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -305,7 +312,8 @@ MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
         PIPELINE_003_LABELS,
         PIPELINE_004_CORPUS,
         PIPELINE_005_LINK,
-    ),  # fmt: skip
+        PIPELINE_006_FRESHNESS,
+    ),
 }
 
 

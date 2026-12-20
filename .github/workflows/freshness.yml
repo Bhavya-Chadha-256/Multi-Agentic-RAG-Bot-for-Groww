@@ -1,0 +1,39 @@
+# Source freshness, 07:00 IST: re-check every corpus source; re-chunk and re-embed the ones that changed.
+name: Source freshness
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+concurrency:
+  group: pipeline-db-writer   # all jobs share one group, so none ever push pipeline.db over another
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the data repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data-repo
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra corpus   # the parsers the index build uses
+      - name: Run the freshness job
+        env:
+          DATA_DIR: data-repo
+        run: uv run python -m jobs.freshness
+      - name: Push pipeline.db
+        working-directory: data-repo
+        run: |
+          git config user.name "groww-capstone-jobs"
+          git config user.email "groww-capstone-jobs@users.noreply.github.com"
+          git add pipeline.db
+          git diff --cached --quiet && exit 0
+          git commit -m "freshness: update pipeline.db"
+          for attempt in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
