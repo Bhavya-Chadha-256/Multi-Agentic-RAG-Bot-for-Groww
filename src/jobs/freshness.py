@@ -26,6 +26,10 @@ from rag.sources import USER_AGENT, Source, fetch_factsheet, fetch_source, load_
 def fetcher(client: httpx.Client, corpus: Path):  # noqa: ANN201 - returns the Tools.fetch callable
     def fetch(source: Source) -> Fetched:
         result = fetch_source(source, client, corpus)
+        if not result.ok and not (result.problem or "").startswith(
+            "HTTP 4"
+        ):  # a dropped connection: once more
+            result = fetch_source(source, client, corpus)
         if result.ok and source.type == "factsheet_index":  # the page names this month's PDF (SRC-05)
             page = corpus / "raw" / f"{source.id:02d}.{result.kind}"
             result = fetch_factsheet(page, client, corpus)

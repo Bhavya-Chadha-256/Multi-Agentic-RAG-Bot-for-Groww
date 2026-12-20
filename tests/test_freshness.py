@@ -29,8 +29,8 @@ def database(tmp_path: Path, status: str = "ok") -> sqlite3.Connection:
     )
     conn.execute(
         "INSERT INTO chunks (id, source_id, position, section, text, token_count, fund, url, embedding) "
-        "VALUES ('44-0000', 44, 0, '', 'old text', 2, 'none', 'https://groww.in/help/x', ?)",
-        (np.zeros(512, dtype=np.float32).tobytes(),),
+        "VALUES ('44-0000', 44, 0, '', ?, 2, 'none', 'https://groww.in/help/x', ?)",
+        (PAGE, np.zeros(512, dtype=np.float32).tobytes()),
     )
     conn.commit()
     return conn
@@ -63,7 +63,7 @@ def test_src_01_new_markup_with_the_same_text_is_not_a_change(tmp_path: Path) ->
     conn = database(tmp_path)
     outcomes = run_freshness(conn, [SOURCE], tools(tmp_path, Fetched(True, tmp_path / "x", "raw-2")))
     assert outcomes[0].result == "unchanged"
-    assert conn.execute("SELECT text FROM chunks").fetchone()[0] == "old text"
+    assert conn.execute("SELECT text FROM chunks").fetchone()[0] == PAGE
 
 
 def test_a_changed_source_is_rechunked_and_its_hash_moves(tmp_path: Path) -> None:
@@ -86,6 +86,7 @@ def test_a_changed_source_is_rechunked_and_its_hash_moves(tmp_path: Path) -> Non
             "Access denied. Please enable javascript.",
             "characters",
         ),  # SRC-03
+        (Fetched(True, Path("x"), "raw-2"), "A much shorter page about exit loads. " * 4, "characters"),
         (Fetched(True, Path("x"), "raw-2"), "boom", "could not parse"),  # SRC-06
     ],
 )
@@ -95,7 +96,7 @@ def test_a_failed_check_keeps_the_good_chunks(tmp_path: Path, case: tuple) -> No
     outcomes = run_freshness(conn, [SOURCE], tools(tmp_path, fetched, text))
     assert outcomes[0].result == "failed" and problem in outcomes[0].detail
     assert row(conn)[0] == "check_failed" and row(conn)[1] == "2026-12-01"
-    assert conn.execute("SELECT text FROM chunks").fetchone()[0] == "old text"
+    assert conn.execute("SELECT text FROM chunks").fetchone()[0] == PAGE
 
 
 def test_src_07_a_hand_downloaded_source_is_skipped(tmp_path: Path) -> None:
@@ -121,3 +122,13 @@ def test_src_08_a_source_removed_from_config_loses_its_chunks(tmp_path: Path) ->
     outcomes = run_freshness(conn, [], tools(tmp_path, Fetched(False)))
     assert [outcome.result for outcome in outcomes] == ["removed"]
     assert conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == 0
+
+
+def test_a_short_help_answer_that_stays_short_is_not_a_failure(tmp_path: Path) -> None:
+    conn = database(tmp_path)
+    conn.execute(
+        "UPDATE chunks SET text = ? WHERE source_id = 44", ("Short answer about withdrawals. " * 10,)
+    )
+    short = "Tap Redeem, enter the amount and confirm; money reaches your bank in 3-4 working days. " * 4
+    outcomes = run_freshness(conn, [SOURCE], tools(tmp_path, Fetched(True, tmp_path / "x", "raw-2"), short))
+    assert outcomes[0].result == "changed"
