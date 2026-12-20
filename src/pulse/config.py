@@ -25,7 +25,10 @@ from pulse.models import Language
 Share = Annotated[float, Above(0), AtMost(1)]
 """A fraction in (0, 1]. Rejects percent-style typos such as 20 for 0.20."""
 
-REQUIRED_STAGES = ("discover", "classify", "quotes", "compose", "confusion", "draft", "judge")
+REQUIRED_STAGES = (
+    "discover", "classify", "quotes", "compose", "confusion", "draft", "judge",
+    "orchestrate", "sufficiency", "replan", "review",
+)  # fmt: skip
 
 
 class StrictModel(BaseModel):

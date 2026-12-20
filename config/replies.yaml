@@ -1,0 +1,14 @@
+# Reply templates (ProblemStatement "Templates"; Implementation task 3.5). Code renders every reply.
+# The refusal's one educational link is an indexed AMFI source, so its footer has a last-checked date.
+refusal_source: 21   # AMFI, Mutual Funds Made Simple (booklet)
+refusal: >-
+  I can't give investment advice, compare funds or share return figures, but I can share facts from
+  official documents. This AMFI guide explains how mutual funds work and what to check before choosing one.
+limitation: >-
+  I can't see your account or transaction details, so I can't check this for you. Please contact Groww
+  support from the help section in the Groww app.
+fallback: >-
+  I can share only facts from official documents, and I couldn't find this in the ones I checked:
+  {documents}. Please contact Groww support in the app for help.
+notice: >-
+  Please don't share personal details such as your PAN, phone or account number here.

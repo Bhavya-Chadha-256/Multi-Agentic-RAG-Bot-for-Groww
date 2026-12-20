@@ -37,6 +37,10 @@ llm:
     compose:  { effort: high,   max_tokens: 3000 }
     confusion: { effort: medium, max_tokens: 1500 }   # weekly step 4: name the recurring confusion
     draft:    { effort: medium, max_tokens: 800 }      # the reply drafter (rag.groq.call_model)
+    orchestrate: { effort: low, max_tokens: 600, model: openai/gpt-oss-20b }   # routes every question
+    sufficiency: { effort: low, max_tokens: 400, model: openai/gpt-oss-20b }   # grey band only
+    replan:   { effort: low,    max_tokens: 400, model: openai/gpt-oss-20b }   # after a failed round only
+    review:   { effort: low,    max_tokens: 500, model: qwen/qwen3.8-27b }     # a second model family
     judge:    { effort: low,    max_tokens: 1000 }
   pricing: { input: 0.0, output: 0.0 }   # USD per million tokens; 0 on the free tier
 pulse:
