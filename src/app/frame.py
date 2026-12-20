@@ -79,14 +79,14 @@ def current_week(now: datetime | None = None) -> tuple[str, str]:
     return iso_week_label(today), format_range(monday, monday + timedelta(days=6))
 
 
-def show_header(notes: list[str], *, unsynced: bool) -> None:
+def show_header(notes: list[str], *, unsynced: bool, pending: int = 0, last_run: str = "none yet") -> None:
     week, dates = current_week()
     columns = streamlit.columns(4)
     columns[0].metric("This week", week)
     columns[0].caption(dates)
-    columns[1].metric("Pending approvals", 0)
+    columns[1].metric("Pending approvals", pending)
     columns[2].metric("Groq calls today", "none yet")
-    columns[3].metric("Last weekly run", "none yet")
+    columns[3].metric("Last weekly run", last_run)
     for note in notes:
         streamlit.warning(note)
     if unsynced:

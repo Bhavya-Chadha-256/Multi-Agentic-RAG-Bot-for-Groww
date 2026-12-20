@@ -22,7 +22,9 @@ A deployed Streamlit app that runs Groww's support and product feedback loop as 
 - The five documents in this repo are the working copies. The copies in the folder above are the originals from before the clone; do not edit those.
 - Package names for new code are fixed in Architecture.md section 4. Paths inside the existing repos come from the brief; where the real code differs, the code is right, and the path is corrected in every document that names it.
 - The reuse map is done (`docs/reuse-map.md`) and its seven questions are settled.
-- Phase 0 is in progress: the storage layer (`src/store/`), the import rules and the Streamlit skeleton (`src/app/`, started by `streamlit_app.py`) are built and tested. What remains needs the first deploy; see "Status and handoff" in Implementation.md.
+- Phase 0's code is built; its deploy checks are still open.
+- Phase 1's code is built and tested on branch `phase-1-weekly-loop`: the LLM provider layer and ledger (`src/pulse/llm/providers.py`, `config/groq_budget.yaml`), the jobs (`src/jobs/`), the approval gate (`src/approvals/`), the Weekly pulse and Approvals screens, and the workflows. Its exit checks need the deployed services; see "Status and handoff" in Implementation.md.
+- `../gmail-gdocs-mcp` has the `gmail_create_draft` tool on branch `gmail-create-draft`, not yet merged or deployed.
 
 ## How to work in a session
 
@@ -100,7 +102,7 @@ The exact test, lint and run commands are in the analyser's section at the botto
 - **Prompts:** one versioned file per agent in `prompts/`, under 300 tokens. The version is stored on every draft and eval run.
 - **Config, not code:** sources, topics, the topic-to-source map, models, thresholds and limits live in `config/`.
 - **Test data:** all synthetic. No real investor question, name or number.
-- **Secrets:** in Streamlit secrets and GitHub Actions secrets, never in a repo. `MCP_AUTH_TOKEN` goes to Streamlit only. The app has no sign-in.
+- **Secrets:** in Streamlit secrets and GitHub Actions secrets, never in a repo. `MCP_AUTH_TOKEN` goes to Streamlit only. The data-repo token is `DATA_REPO_TOKEN` (GitHub reserves `GITHUB_` names). The app has no sign-in.
 - **File names:** the five documents keep their capitalised names. The older Milestone 3 documents with similar lowercase names live in `docs/milestone-3/` and are for reference only.
 
 ## Keeping the documents in step

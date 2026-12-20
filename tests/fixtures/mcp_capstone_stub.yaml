@@ -1,0 +1,17 @@
+# The capstone's mapping (append to the running Doc, create a Gmail draft), onto tests/stub_mcp.py.
+server:
+  transport: stdio
+  command: [unused-in-tests]
+operations:
+  append_doc:
+    tool: gdocs_append_text
+    args: {document: "{doc_id}", text: "{body}"}
+    requires_id: true
+    id_regex: '"document_id":\s*"([^"]+)"'
+    url_regex: '"document_url":\s*"([^"]+)"'
+  create_draft:
+    tool: create_gmail_draft
+    args: {recipient: "{recipient}", subject: "{subject}", body: "{text}"}
+    requires_id: true
+    id_regex: '"draftId":\s*"([^"]+)"'
+allowlist: [append_doc, create_draft]

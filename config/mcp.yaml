@@ -22,4 +22,9 @@ operations:
   auth_status:
     tool: google_auth_status
     args: {}
-allowlist: [append_doc, auth_status]
+  create_draft:
+    tool: gmail_create_draft    # added for the capstone; nothing is ever sent
+    args: {to: "{recipient}", subject: "{subject}", body: "{text}"}
+    requires_id: true
+    id_regex: '"draft_id":\s*"([^"]+)"'
+allowlist: [append_doc, auth_status, create_draft]

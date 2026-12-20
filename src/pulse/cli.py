@@ -1,9 +1,7 @@
 """`pulse` command-line interface: `fetch`, `raw status`, `run`, `ingest`, `eval` and `doctor`."""
 
 import functools
-import os
 import re
-import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -17,14 +15,13 @@ from pydantic import ValidationError
 from pulse.acquire.app_store_feed import AppStoreFeedClient, FetchReport
 from pulse.acquire.play_store import PlayStoreClient
 from pulse.acquire.raw_export import raw_status, write_raw_export
-from pulse.config import DashboardSettings, Settings, load_env, load_settings
+from pulse.config import Settings, load_env, load_settings
 from pulse.deliver.mcp_client import (
     McpConfig,
     broken_gateway,
     gateway_problem,
     load_mcp_config,
     open_gateway,
-    supports,
 )
 from pulse.evals.gold import GOLD_PATH, GoldMetaError, export_gold
 from pulse.evals.runner import compare
@@ -55,6 +52,7 @@ MCP_CONFIG = Path("config/mcp.yaml")
 PLACEHOLDER = re.compile(r"^<.*>$")
 DELIVERY_FIELDS = (("create_doc", "drive_folder_id"), ("append_doc", "doc_id"), ("create_draft", "recipient"))
 EXIT_REFUSED = 2
+DELIVERY_STAGES = frozenset({"publish", "draft"})
 SUITES = ("deterministic", "classification", "pulses")
 EXIT_RUN_IN_PROGRESS = 3
 
@@ -303,7 +301,7 @@ def run_command(  # craftsman-ignore: PY003, WARN-PY001 (typer options; hint on 
     ctx: typer.Context,
     week: str | None = typer.Option(None, "--week", help="ISO week to report, e.g. 2026-W42."),
     from_stage: str | None = typer.Option(None, "--from", help=f"Resume from a stage: {', '.join(STAGES)}."),
-    until_stage: str = typer.Option("draft", "--until", help="Last stage to run."),
+    until_stage: str = typer.Option("validate", "--until", help="Last stage to run (at most validate)."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Stop after validate; publish nothing."),
     force: bool = typer.Option(False, "--force", help="Run even above the cost guard."),
     rediscover: bool = typer.Option(False, "--rediscover", help="Rediscover the theme taxonomy."),
@@ -338,6 +336,9 @@ def _execute(  # craftsman-ignore: WARN-PY001 (keyword flags forwarded from the 
     for stage in (from_stage, until_stage):
         if stage is not None and stage not in STAGES:
             typer.echo(f"unknown stage {stage!r}; stages are {', '.join(STAGES)}")
+            raise typer.Exit(EXIT_REFUSED)
+        if stage in DELIVERY_STAGES:  # capstone rule 2: only an approved action reaches Google
+            typer.echo("Delivery to Google happens only through the app's approval gate; stop at validate.")
             raise typer.Exit(EXIT_REFUSED)
     settings = _settings(ctx)
     now = now_utc()
@@ -431,102 +432,6 @@ def _run_suite(settings: Settings, suite: str, dataset: str, gold: Path) -> Path
     return run_classification_suite(
         settings, deps.llm, deps.store, dataset, gold_path=gold if dataset == "gold" else None
     )
-
-
-def delivery_readiness(settings: Settings) -> Any:
-    """The delivery half of `pulse doctor`, for the dashboard's Publish and Draft buttons (Task 7.3)."""
-    from pulse.web.pulse_view import Readiness
-
-    factory, config = _gateway()
-    checks = [_delivery_check(settings, config), _mcp_check(factory)]
-    return Readiness(
-        problems=[(check.name, check.detail) for check in checks if not check.ok],
-        draft_supported=config is not None and supports(config, "create_draft"),
-    )
-
-
-@app.command("serve")
-def serve_command(  # craftsman-ignore: PY003, WARN-PY001 (typer options; hint on closing line)
-    ctx: typer.Context,
-    port: int | None = typer.Option(
-        None, "--port", help="Port (default: dashboard.port, or $PORT with --public)."
-    ),
-    public: bool = typer.Option(
-        False, "--public", help="Read-only on all interfaces, for Render (deployment.md); needs --snapshot."
-    ),
-    snapshot: Path | None = typer.Option(
-        None, "--snapshot", help="Serve an exported snapshot (pulse snapshot)."
-    ),
-    allowed_host: list[str] = typer.Option(
-        [], "--allowed-host", help="Public hostname (default: $RENDER_EXTERNAL_HOSTNAME)."
-    ),
-) -> None:
-    """Open the dashboard: local and read-only by default; `--public --snapshot` is the hosted mode."""
-    settings = _settings(ctx)
-    try:
-        import uvicorn
-
-        from pulse.web.app import create_app
-    except ImportError:
-        typer.echo("The dashboard needs the web extra; install with: uv sync --extra web")
-        raise typer.Exit(EXIT_REFUSED) from None
-    if snapshot is not None:
-        settings = _snapshot_settings(settings, snapshot)
-    try:
-        dashboard = _dashboard_settings(settings, port, public, allowed_host)
-    except ValidationError as error:
-        typer.echo(f"cannot serve publicly: {_config_problem(error)}")
-        raise typer.Exit(EXIT_REFUSED) from None
-    settings = settings.model_copy(update={"dashboard": dashboard})
-    shown = dashboard.public_hosts[0] if dashboard.public_hosts else f"{dashboard.host}:{dashboard.port}"
-    typer.echo(f"Review Pulse dashboard: http://{shown}  (Ctrl+C to stop)")
-    # No access log and quiet server logs: query strings and review text never reach a log line (E-WEB-3).
-    uvicorn.run(
-        create_app(settings), host=dashboard.host, port=dashboard.port, access_log=False, log_level="warning"
-    )
-
-
-def _snapshot_settings(settings: Settings, snapshot: Path) -> Settings:
-    """Point the paths at an unpacked snapshot: its database in a temp folder, its run artifacts in place."""
-    from pulse.web.snapshot import unpack_snapshot
-
-    database = unpack_snapshot(snapshot, Path(tempfile.mkdtemp(prefix="pulse-snapshot-")))
-    paths = settings.paths.model_copy(update={"db": database, "runs": Path(snapshot) / "runs"})
-    return settings.model_copy(update={"paths": paths})
-
-
-def _dashboard_settings(
-    settings: Settings, port: int | None, public: bool, hosts: list[str]
-) -> DashboardSettings:
-    base = settings.dashboard.model_dump()
-    if not public:
-        return DashboardSettings.model_validate(base | {"port": port or settings.dashboard.port})
-    render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
-    public_hosts = list(hosts) or ([render_host] if render_host else [])
-    chosen_port = port or int(os.environ.get("PORT") or settings.dashboard.port)
-    return DashboardSettings.model_validate(
-        base | {"host": "0.0.0.0", "port": chosen_port, "read_only": True, "public_hosts": public_hosts}
-    )
-
-
-@app.command("snapshot")
-def snapshot_command(
-    ctx: typer.Context,
-    out: Path = typer.Option(Path("deploy/snapshot"), "--out", help="Where to write the snapshot."),
-) -> None:
-    """Export the dashboard snapshot for the hosted dashboard (deployment.md); commit and push it."""
-    from pulse.web.snapshot import export_snapshot
-
-    settings = _settings(ctx)
-    if not Path(settings.paths.db).is_file():
-        typer.echo("no database yet; run pulse ingest first")
-        raise typer.Exit(EXIT_REFUSED)
-    report = export_snapshot(settings, out)
-    typer.echo(
-        f"snapshot {out}: {report.reviews} reviews, {report.classifications} labels, "
-        f"{len(report.runs)} pulse run(s), {report.size_bytes // 1024} KB"
-    )
-    typer.echo(f"publish it: git add {out} && git commit -m 'data: refresh dashboard snapshot' && git push")
 
 
 @app.command("doctor")

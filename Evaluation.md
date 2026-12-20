@@ -20,7 +20,7 @@ The app has to be built, deployed, live and submitted on **one day’s Groq quot
 | meta-llama/llama-prompt-guard-2-86m | 10 | 100 | 15,000 | 500,000 |
 | meta-llama/llama-prompt-guard-2-22m | 10 | 100 | 15,000 | 500,000 |
 
-The first three models run the app. The two prompt-guard models give questions a second injection check from their own quota: one request per question, and one smoke test on day 1. The budget tables below cover the first three, which are the tight ones.
+The first three models run the app. The two prompt-guard models give questions a second injection check from their own quota: one request per question, and one smoke test on day 1. The allocations live in `config/groq_budget.yaml`, which the LLM client enforces. The budget tables below cover the first three, which are the tight ones.
 
 So the plan has two parts:
 
@@ -331,9 +331,10 @@ Every Groq request is drawn from one ledger, `config/groq_budget.yaml`, which ho
 |---|---|---|---|
 | Smoke tests: 3 per model, to confirm each prompt and schema works | 3 | 3 | 3 |
 | One real weekly run on real reviews, for the deployed app | 2 | 8 | 0 |
+| Daily classification of new reviews | 3 | 0 | 0 |
 | Live validation: 25 rows, one per eval, with one fixture week | 20 | 20 | 12 |
 | Targeted re-runs after fixes | 10 | 10 | 8 |
-| Kept for live questions on the deployed app | 65 | 59 | 77 |
+| Kept for live questions on the deployed app | 62 | 59 | 77 |
 | **Total** | **100** | **100** | **100** |
 
 The first priority on day 1 is that the deployed app answers real questions without trouble. An answered question costs about 2 requests on gpt-oss-20b and 1 or 2 on each of the others, so what is kept back covers roughly 30 questions. Eval activities never borrow from it. If a fault needs more than the re-run allocation, it waits for the next day’s quota.
@@ -493,9 +494,10 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 |---|---|---|---|
 | Smoke tests | / 3 | / 3 | / 3 |
 | Real weekly run | / 2 | / 8 | / 0 |
+| Daily classification | / 3 | / 0 | / 0 |
 | Live validation | / 20 | / 20 | / 12 |
 | Targeted re-runs | / 10 | / 10 | / 8 |
-| Kept for live questions | / 65 | / 59 | / 77 |
+| Kept for live questions | / 62 | / 59 | / 77 |
 
 ### Required checks
 

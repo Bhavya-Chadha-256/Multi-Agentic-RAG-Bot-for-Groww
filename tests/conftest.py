@@ -3,9 +3,7 @@
 import shutil
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from datetime import date
 from pathlib import Path
-from typing import Any
 
 import pytest
 import stub_mcp
@@ -115,30 +113,3 @@ def append_config() -> McpConfig:
 @pytest.fixture
 def append_factory(append_config: McpConfig) -> GatewayFactory:
     return stub_factory(append_config)
-
-
-# Dashboard (Phase 7): the API over the sample store in tests/web_data.py, as seen from 22 Oct 2026.
-
-DASHBOARD_TODAY = date(2026, 10, 22)
-DASHBOARD_URL = "http://127.0.0.1:8787"
-
-
-def dashboard_client(settings: Settings, **hooks: Any) -> Any:
-    """A TestClient for `create_app(settings)`; the web extra is imported only by dashboard tests.
-    Delivery readiness defaults to "ready, no draft tool", so no test reaches a real MCP server."""
-    from fastapi.testclient import TestClient
-
-    from pulse.web.app import ServerHooks, create_app
-    from pulse.web.pulse_view import Readiness
-
-    hooks = {"readiness": lambda: Readiness(problems=[], draft_supported=False)} | hooks
-    app = create_app(settings, today=DASHBOARD_TODAY, hooks=ServerHooks(**hooks))
-    return TestClient(app, base_url=DASHBOARD_URL)
-
-
-@pytest.fixture
-def web_client(tmp_settings: Settings) -> Any:
-    from web_data import write
-
-    write(Path(tmp_settings.paths.db))
-    return dashboard_client(tmp_settings)

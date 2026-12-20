@@ -107,7 +107,9 @@ async def test_unmapped_optional_field_is_not_sent(client: Client, stub_config: 
 def test_repo_config_maps_the_hosted_append_server() -> None:
     config = load_mcp_config(REPO_CONFIG)
     assert config.server.transport == "streamable_http" and config.server.auth_token_env == "MCP_AUTH_TOKEN"
-    assert set(config.allowlist) == {"append_doc", "auth_status"} == set(config.operations)
+    expected = {"append_doc", "auth_status", "create_draft"}  # capstone: the server gained a draft tool
+    assert set(config.allowlist) == expected == set(config.operations)
+    assert config.operations["create_draft"].tool == "gmail_create_draft"
     assert config.operations["append_doc"].tool == "gdocs_append_text"
     assert config.operations["append_doc"].requires_id
     assert not any(FORBIDDEN_TOOL_RE.search(spec.tool) for spec in config.operations.values())

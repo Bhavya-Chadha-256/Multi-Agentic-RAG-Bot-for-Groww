@@ -19,7 +19,7 @@ Update this section at the end of every session.
 |---|---|---|---|
 | Before the build: reuse map | Done | 2026-12-20 | `docs/reuse-map.md`; its seven questions were settled on the recommended answers |
 | 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
-| 1. Weekly loop live | Not started | | |
+| 1. Weekly loop live | Code done; exit checks open | | All 14 tasks built and tested with stubs. The exit checks need the deployed app, the data repo, GitHub Actions and the redeployed MCP server |
 | 2. Corpus and RAG baseline | Not started | | |
 | 3. Agents | Not started | | |
 | 4. Connection | Not started | | |
@@ -30,13 +30,26 @@ Update this section at the end of every session.
 
 **Handoff note** (replace each session):
 
-- Last task finished: 0.7, the Streamlit skeleton. Tasks 0.1 to 0.5 are also done
-- Next task: 0.8 and 0.9 (the user adds secrets and deploys `streamlit_app.py` on Streamlit Community Cloud), then 0.6 (load the embedding model there and record its memory use), then tick the Phase 0 exit checks on the deployed app
-- Not yet checked against the real services: `src/store/github.py` has only been tested with a mock; the first deploy is its real test, including whether a database file of several megabytes uploads through the contents API
-- Also done outside the plan: the setup commit is pushed to `main`; the public eval page is built and pushed in `../eval-rubrics`, with `scripts/publish_eval_results.py` here to feed it
-- Tests: 547 pass (507 from the analyser, 40 new). `ruff check` is clean
+- Last task finished: Phase 1's code, all 14 tasks, on branch `phase-1-weekly-loop`.
+- Built in Phase 1:
+  - `src/pulse/llm/providers.py`: every LLM call goes through it. Recorded answers replay for free; `LLM_LIVE` gates live calls; `config/groq_budget.yaml` caps each activity; every call is logged to `llm_calls`. With `LLM_LIVE` off, a prompt is saved as pending for a rehearsal answer (`python -m jobs.rehearsal export` / `import`).
+  - A model per stage; classification runs on gpt-oss-20b. Config limits are now 10 a minute, 100 a day.
+  - `src/jobs/`: `seed`, `daily`, `weekly`, `labels` (export and import of Claude's labels), `rehearsal`. Jobs load no MCP code; a test checks it in a fresh process.
+  - `src/approvals/`: decisions, actions with frozen payloads, superseding, and the executor that claims an action, makes one MCP call and records done, failed or outcome unknown.
+  - The Weekly pulse and Approvals screens; the header shows pending approvals and the last weekly run; a Refresh data button.
+  - `.github/workflows/`: daily, weekly (one concurrency group) and tests.
+  - The CLI refuses `--until publish` or `draft`, and defaults to `validate`.
+  - The FastAPI dashboard is retired; `queries.py` and `pulse_view.py` stay with their tests.
+  - `../gmail-gdocs-mcp`: `gmail_create_draft` and the `gmail.compose` scope, on branch `gmail-create-draft`, 204 tests passing.
+- Next steps, for the user:
+  1. Merge `gmail-create-draft` in the MCP repo, let Render redeploy, then re-run the server's `auth` (the new scope needs consent).
+  2. In the capstone repo on GitHub: Actions variable `DATA_REPO`, secrets `DATA_REPO_TOKEN` and `GROQ_API_KEY`. Leave `LLM_LIVE` unset.
+  3. In Streamlit secrets: `DATA_REPO`, `DATA_REPO_TOKEN`, `MCP_AUTH_TOKEN`, `DOC_ID` (a test Doc until day 1), `PULSE_RECIPIENT`, `CODE_REPO`.
+  4. Run the daily and weekly workflows once by hand. With `LLM_LIVE` off they stop at the first LLM stage and save prompts.
+- Next steps, for Claude: answer the saved prompts in rehearsal (`jobs.rehearsal`), label reviews (`jobs.labels`), then rerun the weekly workflow so a rehearsal pulse reaches the Weekly pulse screen; then tick Phase 0 and Phase 1 exit checks with the user, and start Phase 2.
+- Not checked against the real services: the GitHub contents API sync, the workflows on Actions, and the draft tool against Gmail.
+- Tests: 579 pass; `ruff check .` is clean (the copied `scripts/rag/` is excluded).
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
-- Anything left half-done: nothing
 
 **Open questions** (add as they come up; remove when answered):
 

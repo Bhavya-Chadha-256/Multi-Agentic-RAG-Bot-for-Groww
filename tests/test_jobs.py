@@ -176,5 +176,7 @@ def test_jobs_load_no_mcp_code(module: str) -> None:  # rule 3
         f"bad = sorted(m for m in sys.modules if m == 'mcp' or m.startswith({forbidden})); "
         "print(','.join(bad))"
     )
-    result = subprocess.run([sys.executable, "-c", code], cwd=REPO, capture_output=True, text=True, check=True)
+    result = subprocess.run(
+        [sys.executable, "-c", code], cwd=REPO, capture_output=True, text=True, check=True
+    )
     assert result.stdout.strip() == ""

@@ -405,7 +405,9 @@ The index build is not a scheduled job. It runs once in Phase 2 with the copied 
 |---|---|---|
 | `GROQ_API_KEY` | App, jobs | LLM calls |
 | `MCP_AUTH_TOKEN` | App only | The MCP server |
-| `DATA_REPO`, `GITHUB_TOKEN` | App, jobs | Data-repo sync; starting jobs from the app |
+| `DATA_REPO_TOKEN` | App, jobs | Data-repo sync; starting jobs from the app. Not `GITHUB_TOKEN`: GitHub reserves that prefix |
+| `DATA_REPO`, `LLM_LIVE` (Actions variables) | Jobs | Which data repo to check out; whether live Groq calls are allowed |
+| `DATA_REPO`, `CODE_REPO`, `DOC_ID`, `DOC_TITLE`, `PULSE_RECIPIENT` | App | Data repo, the repo whose workflows Generate starts, and where an approved pulse goes |
 
 `MCP_AUTH_TOKEN` is not given to GitHub Actions. This backs rule 3 at the level of credentials: even faulty job code has no way to reach Google.
 

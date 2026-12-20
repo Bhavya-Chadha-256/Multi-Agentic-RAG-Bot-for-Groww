@@ -1,4 +1,4 @@
-"""The nine screens. In Phase 0 each shows its empty state; Overview also checks storage."""
+"""The nine screens. Weekly pulse and Approvals are built; the rest show their empty state."""
 
 from __future__ import annotations
 
@@ -6,8 +6,11 @@ from collections.abc import Callable
 
 import streamlit
 
+from app import approvals_page, pulse_page
 from app.frame import SCREENS, Screen, badge
 from app.runtime import Runtime, heartbeat_count, write_heartbeat
+
+Secret = Callable[[str], str | None]
 
 
 def show_storage_check(runtime: Runtime) -> None:
@@ -22,8 +25,14 @@ def show_storage_check(runtime: Runtime) -> None:
             streamlit.rerun()
 
 
-def make_screen(screen: Screen, runtime: Runtime) -> Callable[[], None]:
+def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[], None]:
     def show() -> None:
+        if screen.path == "pulse":
+            pulse_page.show(runtime, secret)
+            return
+        if screen.path == "approvals":
+            approvals_page.show(runtime, runtime.gateway_factory)
+            return
         streamlit.title(screen.title)
         streamlit.info(screen.empty)
         if screen.path == "overview":
@@ -33,13 +42,14 @@ def make_screen(screen: Screen, runtime: Runtime) -> Callable[[], None]:
     return show
 
 
-def build_navigation(runtime: Runtime) -> dict[str, list]:
-    """Group the nine screens for the sidebar."""
+def build_navigation(runtime: Runtime, secret: Secret, pending: int = 0) -> dict[str, list]:
+    """Group the nine screens for the sidebar. The Approvals label carries the pending count."""
     groups: dict[str, list] = {}
     for screen in SCREENS:
+        title = f"{screen.title} ({pending})" if screen.path == "approvals" and pending else screen.title
         page = streamlit.Page(
-            make_screen(screen, runtime),
-            title=screen.title,
+            make_screen(screen, runtime, secret),
+            title=title,
             url_path=screen.path,
             default=screen.path == "overview",
         )

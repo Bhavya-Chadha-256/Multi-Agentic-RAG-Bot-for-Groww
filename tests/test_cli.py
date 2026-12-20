@@ -224,3 +224,11 @@ def test_eval_runs_deterministic_and_pulses_suites(
     assert first.exit_code == 0 and second.exit_code == 0, first.output + second.output
     assert ran == ["deterministic", "pulses"] and built == [True]
     assert "det" in first.output and "pul" in second.output
+
+
+@pytest.mark.parametrize("stage", ["publish", "draft"])
+def test_the_cli_never_delivers_to_google(  # craftsman-ignore: PY003 (hint on closing line)
+    tmp_settings: Settings, tmp_path: Path, stage: str
+) -> None:  # capstone rule 2
+    result = invoke(tmp_settings, tmp_path, "run", "--week", "2026-W42", "--until", stage)
+    assert result.exit_code == 2 and "approval gate" in result.output

@@ -1,0 +1,48 @@
+# Weekly loop, Monday 08:00 IST: the week that just ended, from reviews to the approval gate.
+name: Weekly loop
+on:
+  schedule:
+    - cron: "30 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "ISO week, such as 2026-W51 (default: the last complete week)"
+        required: false
+        default: ""
+concurrency:
+  group: pipeline-db-writer
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the data repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data-repo
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Run the weekly job
+        env:
+          DATA_DIR: data-repo
+          LLM_LIVE: ${{ vars.LLM_LIVE }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          WEEK: ${{ inputs.week }}
+        run: |
+          if [ -n "$WEEK" ]; then uv run python -m jobs.weekly --week "$WEEK"; else uv run python -m jobs.weekly; fi
+      - name: Push pipeline.db
+        working-directory: data-repo
+        run: |
+          git config user.name "groww-capstone-jobs"
+          git config user.email "groww-capstone-jobs@users.noreply.github.com"
+          git add pipeline.db
+          git diff --cached --quiet && exit 0
+          git commit -m "weekly: update pipeline.db"
+          for attempt in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1

@@ -746,8 +746,9 @@ These live in Streamlit secrets and GitHub Actions secrets, never in either repo
 
 - GROQ_API_KEY
 - MCP_AUTH_TOKEN
-- DATA_REPO
-- GITHUB_TOKEN: a fine-grained token with contents write on the data repo and actions write on the code repo
+- DATA_REPO_TOKEN: a fine-grained token with contents write on the data repo and actions write on the code repo. GitHub reserves secret names that start with GITHUB_, so it is not called GITHUB_TOKEN
+
+These are settings, not secrets: DATA_REPO (owner/name of the data repo) and LLM_LIVE (off until day 1) as GitHub Actions variables; DATA_REPO, CODE_REPO, DOC_ID, DOC_TITLE and PULSE_RECIPIENT in Streamlit secrets.
 
 ### MCP calls
 

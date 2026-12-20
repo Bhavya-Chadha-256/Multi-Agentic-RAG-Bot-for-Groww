@@ -19,10 +19,6 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
 eval = ["scikit-learn"]
-web = [
-    "fastapi>=0.159.1",
-    "uvicorn>=0.54.0",
-]
 app = ["streamlit>=1.40"]
 
 [project.scripts]
@@ -44,6 +40,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 110
+extend-exclude = ["scripts/rag"]  # the nutrition bot's index scripts, copied as they are
 target-version = "py312"
 
 [tool.ruff.lint]

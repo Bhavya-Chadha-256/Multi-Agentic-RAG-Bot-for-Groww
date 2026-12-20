@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -18,6 +19,7 @@ class Runtime:
     sync: DataSync | None = None
     pusher: Pusher | None = None
     notes: list[str] = field(default_factory=list)
+    gateway_factory: Callable | None = None
 
     @property
     def unsynced(self) -> bool:
