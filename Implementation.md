@@ -20,8 +20,8 @@ Update this section at the end of every session.
 | Before the build: reuse map | Done | 2026-12-20 | `docs/reuse-map.md`; its seven questions were settled on the recommended answers |
 | 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
 | 1. Weekly loop live | Code done; exit checks open | | All 14 tasks built and tested with stubs. The exit checks need the deployed app, the data repo, GitHub Actions and the redeployed MCP server |
-| 2. Corpus and RAG baseline | Code done; exit checks open | | 53 sources, all indexed (4,895 chunks, 1,470 of them from the SEBI Master Circular, source 15; 10 saved by hand, the factsheet PDF read from its page, Groww help answers read from the page data). Sources 20, 24, 31 and 49 were removed: no usable text. Golden set: 200 rows, 8 weeks; 7 rows flagged for a value check. E02 retrieval: 54 of 62 (87%). Gate thresholds 0.91 / 0.78, unchanged. The index is in the private data repo. Open: the deployed app showing it |
-| 3. Agents | Not started | | |
+| 2. Corpus and RAG baseline | Done | 2026-12-21 | 53 sources, all indexed (4,895 chunks, 1,470 of them from the SEBI Master Circular, source 15; 10 saved by hand, the factsheet PDF read from its page, Groww help answers read from the page data). Sources 20, 24, 31 and 49 were removed: no usable text. Golden set: 200 rows, 8 weeks; 7 rows flagged for a value check. E02 retrieval: 54 of 62 (87%). Gate thresholds 0.91 / 0.78, unchanged. The index is in the private data repo, and the deployed Sources screen shows all 53 |
+| 3. Agents | In progress | | Branch `phase-3-agents` |
 | 4. Connection | Not started | | |
 | 5. Additions | Not started | | |
 | 6. Evals | Not started | | |
@@ -192,10 +192,10 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 **Exit checks**
 
-- [ ] All 53 sources are indexed or recorded as downloaded by hand; none is silently missing
-- [ ] The Sources screen lists every source with its last-checked date and chunk count
-- [ ] The retrieval hit rate on the golden set is measured and recorded (target: 80% or more)
-- [ ] Thresholds are set in config from that measurement
+- [x] All 53 sources are indexed or recorded as downloaded by hand; none is silently missing
+- [x] The Sources screen lists every source with its last-checked date and chunk count
+- [x] The retrieval hit rate on the golden set is measured and recorded (target: 80% or more)
+- [x] Thresholds are set in config from that measurement
 
 ## Phase 3: Agents
 

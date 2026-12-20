@@ -46,7 +46,7 @@ sources:
     publisher: "HDFC AMC"
     type: factsheet_index
     fund: multiple
-    topics: [fund_manager, benchmark, category]
+    topics: [fund_manager, benchmark, category, cut_off_nav]
     url: "https://www.hdfcfund.com/mutual-funds/factsheets"
     url_note: "the page moved here; saved by hand on 2026-12-21 because the site blocks automated downloads"
   - id: 7
@@ -54,7 +54,7 @@ sources:
     publisher: "HDFC AMC"
     type: kim
     fund: multiple
-    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer, lock_in, category]
+    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer, lock_in, category, cut_off_nav]
     url: "https://files.hdfcfund.com/s3fs-public/2025-11/Common%20Equity%20KIM%20dated%20November%2028,%202025.pdf"
     url_note: "found from HDFC's file naming for earlier Common Equity KIMs; checked on 2026-12-20"
     find_hint: "files.hdfcfund.com/.../Common Equity KIM dated November 28, 2025.pdf"
@@ -63,7 +63,7 @@ sources:
     publisher: "HDFC AMC"
     type: sai
     fund: none
-    topics: [kyc, withdrawals, nominee]
+    topics: [kyc, withdrawals, nominee, sip_changes]
     url: "https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf"
     find_hint: "files.hdfcfund.com/.../SAI with updated Addendum dated July 27, 2026.pdf"
   - id: 9
@@ -198,7 +198,7 @@ sources:
     publisher: "Groww"
     type: explainer
     fund: none
-    topics: [taxation]
+    topics: [taxation, lock_in]
     url: "https://groww.in/blog/taxation-on-mutual-funds-2018-complete-guide"
   - id: 29
     name: "SEBI revises mutual fund cut-off timings"

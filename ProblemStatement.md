@@ -259,9 +259,9 @@ The corpus is the 53 official sources below, above the course’s minimum of 30.
 | 3 | HDFC Small Cap Fund (Direct) | HDFC AMC | Same as row 1 | `hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct` |
 | 4 | HDFC Flexi Cap Fund (Direct) | HDFC AMC | Same as row 1 | `hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct` |
 | 5 | HDFC ELSS Tax Saver Fund (Direct) | HDFC AMC | Same as row 1, plus lock_in | `hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver/direct` |
-| 6 | Factsheet (monthly, all schemes; read the latest PDF from this page) | HDFC AMC | fund_manager, benchmark, category | `hdfcfund.com/investor-services/factsheets` |
-| 7 | Common Equity KIM (Nov 28, 2025) | HDFC AMC | All fund facts for the five schemes | `files.hdfcfund.com/.../Common Equity KIM dated November 28, 2025.pdf` |
-| 8 | Statement of Additional Information (June 30, 2026, with addenda) | HDFC AMC | kyc, withdrawals, nominee | `files.hdfcfund.com/.../SAI with updated Addendum dated July 27, 2026.pdf` |
+| 6 | Factsheet (monthly, all schemes; read the latest PDF from this page) | HDFC AMC | fund_manager, benchmark, category, cut_off_nav | `hdfcfund.com/investor-services/factsheets` |
+| 7 | Common Equity KIM (Nov 28, 2025) | HDFC AMC | All fund facts for the five schemes, including cut_off_nav | `files.hdfcfund.com/.../Common Equity KIM dated November 28, 2025.pdf` |
+| 8 | Statement of Additional Information (June 30, 2026, with addenda) | HDFC AMC | kyc, withdrawals, nominee, sip_changes | `files.hdfcfund.com/.../SAI with updated Addendum dated July 27, 2026.pdf` |
 | 9 | HDFC Large Cap Fund Direct Growth | Groww | expense_ratio, exit_load, min_investment | `groww.in/mutual-funds/hdfc-top-200-direct-growth` |
 | 10 | HDFC Mid Cap Fund Direct Growth | Groww | Same as row 9 | `groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth` |
 | 11 | HDFC Small Cap Fund Direct Growth | Groww | Same as row 9 | `groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth` |
@@ -281,7 +281,7 @@ The corpus is the 53 official sources below, above the course’s minimum of 30.
 | 25 | Mutual fund fees and charges | HDFC AMC | charges, exit_load | `hdfcfund.com/learn/blog/mutual-fund-fees-and-charges-india` |
 | 26 | Different types of mutual fund schemes | HDFC AMC | category | `hdfcfund.com/learn/beginner/mutual-funds/different-types-mutual-funds` |
 | 27 | Long term capital gain on mutual funds | HDFC AMC | taxation | `hdfcfund.com/learn/blog/long-term-capital-gain-mutual-funds` |
-| 28 | Tax on mutual funds | Groww | taxation | `groww.in/blog/taxation-on-mutual-funds-2018-complete-guide` |
+| 28 | Tax on mutual funds | Groww | taxation, lock_in | `groww.in/blog/taxation-on-mutual-funds-2018-complete-guide` |
 | 29 | SEBI revises mutual fund cut-off timings | Groww | cut_off_nav | `groww.in/blog/sebi-revises-mutual-fund-cut-off-timings` |
 | 30 | Understanding unit allotment and NAV process | Groww | orders, cut_off_nav | `groww.in/blog/unit-allotment-and-nav-process` |
 | | **Groww platform: KYC and orders** | | | |

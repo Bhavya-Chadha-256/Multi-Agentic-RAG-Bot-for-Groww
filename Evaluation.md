@@ -484,6 +484,7 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 
 | Date | Run | Golden version | Prompt versions | Route | Retrieval | Answer | Citation | Refusals | Format | Faithfulness | Leaks | Injections | Repeat | Median tokens |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21 | Baseline: retrieval only, no model call (train and validation rows with expected source) | v1 | none | | 54 / 62 (87%) | | | | | | | | | |
 | | Day 1: live validation (25 rows) | | | | | | | | | | | | | |
 | | Later: full live validation (100 rows) | | | | | | | | | | | | | |
 | | Later: test (blind, 50 rows) | | | | | | | | | | | | | |
