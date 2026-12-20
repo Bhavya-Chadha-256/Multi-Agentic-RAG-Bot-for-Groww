@@ -18,3 +18,6 @@ __pycache__/
 
 # Browser screenshots from manual dashboard checks
 .playwright-mcp/
+
+# Raw corpus downloads (official public pages and PDFs); the parsed text in corpus/parsed is committed
+corpus/raw/

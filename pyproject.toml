@@ -15,12 +15,19 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "groq>=1.7.0",
     "streamlit>=1.40",
+    "fastembed>=0.10.0",
+    "numpy>=2.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
 eval = ["scikit-learn"]
 app = ["streamlit>=1.40"]
+corpus = [
+    "beautifulsoup4>=4.15.0",
+    "pymupdf4llm>=2.3",
+    "tiktoken>=0.14.0",
+]
 
 [project.scripts]
 pulse = "pulse.cli:app"

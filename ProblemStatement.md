@@ -244,7 +244,7 @@ Templates (wording to refine during the build):
 - Per scheme: the AMC scheme page, its latest monthly Fund Facts PDF, and the Groww fund page. One Common Equity KIM covers all five schemes, so per-scheme SIDs and KIMs are not indexed. Fund Facts links change every month, so the freshness job reads the latest link from the scheme page.
 - General: SEBI and AMFI pages, AMC explainers and Groww help pages, as listed in the Source list below.
 - Allowed domains: hdfcfund.com, amfiindia.com, sebi.gov.in, investor.sebi.gov.in, groww.in. Subdomains count (for example files.hdfcfund.com and portal.amfiindia.com), and so does mutualfundssahihai.com, AMFI’s investor-education site. Articles on these official domains are allowed; third-party blogs and aggregators are not.
-- The build agent turns the Source list below into config/sources.yaml and checks that each URL loads. If a site blocks automated fetching, download the page once by hand and store it with its URL and download date.
+- The build agent turns the Source list below into config/sources.yaml and checks that each URL loads. Five URLs in the list below were shortened or have moved; config/sources.yaml holds the working ones (rows 7, 14, 16, 21 and 22). If a site blocks automated fetching, download the page once by hand and store it with its URL and download date.
 - Chunking: use the copied scripts’ heading-based splitting, with the maximum chunk size lowered from their 800 tokens to about 400 (a setting, not a code change) to keep prompts small. Keep fee and load tables whole in one chunk. Each chunk stores its source ID, URL, section title and fund.
 
 ### Source list
@@ -696,7 +696,7 @@ Measure these numbers once the app runs, and update the config from them.
 | Language and tooling | Python 3.12, uv, ruff, pytest (as in the review analyser) |
 | Interface | Streamlit multipage app |
 | Storage | SQLite (pipeline.db, app.db), synced through a private GitHub data repo |
-| Embeddings | jinaai/jina-embeddings-v2-small-en through an ONNX runtime, not PyTorch, so it fits Streamlit’s memory. The same model builds the index and embeds questions. |
+| Embeddings | jinaai/jina-embeddings-v2-small-en through an ONNX runtime (fastembed), not PyTorch, so it fits Streamlit’s memory. The same model builds the index and embeds questions. |
 | Parsing | PyMuPDF for PDFs, BeautifulSoup for HTML, tiktoken for token counts (as in the nutrition bot) |
 | LLM | Groq, OpenAI-compatible client, strict JSON schemas validated with Pydantic |
 | MCP | The existing gateway in src/pulse/deliver/, mcp 2.x client |

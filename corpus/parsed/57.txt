@@ -1,0 +1,14 @@
+# Zero Hidden Charges
+
+ | Equity
+Intraday | Delivery
+STT (Securities Transaction Tax) | 0.025%SELL | 0.1%BUYSELL
+Stamp Duty | 0.003%BUY | 0.015%BUY
+Exchange Transaction charge | NSE: 0.00307%BSE: 0.00375%BUYSELL | NSE: 0.00307%BSE: 0.00375%BUYSELL
+SEBI Turnover charge | 0.0001%BUYSELL | 0.0001%BUYSELL
+DP charges (per sell transaction) | ₹0BUYSELL | Depository: ₹3.5 (male)and ₹3.25 (female)Groww: ₹16.5(₹0 for < 100debit value)SELL
+Investor Protection Fund Trust charge | NSE: 0.0001%BUYSELL | NSE: 0.0001%BUYSELL
+
+### About Groww
+
+Issued in the interest of Investors

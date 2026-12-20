@@ -20,7 +20,7 @@ Update this section at the end of every session.
 | Before the build: reuse map | Done | 2026-12-20 | `docs/reuse-map.md`; its seven questions were settled on the recommended answers |
 | 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
 | 1. Weekly loop live | Code done; exit checks open | | All 14 tasks built and tested with stubs. The exit checks need the deployed app, the data repo, GitHub Actions and the redeployed MCP server |
-| 2. Corpus and RAG baseline | Not started | | |
+| 2. Corpus and RAG baseline | In progress | | 46 of 57 sources fetched; 11 on hdfcfund.com need downloading by hand |
 | 3. Agents | Not started | | |
 | 4. Connection | Not started | | |
 | 5. Additions | Not started | | |
@@ -187,7 +187,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 |---|---|---|
 | 2.1 | Turn the source list into `config/sources.yaml` with ID, name, publisher, type, fund, topics and URL. Check that each URL loads and shows the expected content; replace any that moved with the same document's new official URL. For sites that block automated fetching, download by hand and store with URL and date | `config/` |
 | 2.2 | Topic list and topic-to-source map in config, matching the orchestrator's topic names | `config/` |
-| 2.3 | Run the copied index scripts on the new corpus: change only corpus and metadata; lower the maximum chunk size to about 400 tokens; keep the ChromaDB and PyTorch step on the build machine and copy the result into `pipeline.db` with `migrate.py`; check that the ONNX model gives the same vector as the build for the same text; keep fee and load tables whole; store source ID, URL, section title, fund and document date on each chunk | `scripts/rag/` |
+| 2.3 | Build the index: `rag/index.py` calls the copied scripts' parsing and chunking functions (about 400 tokens a chunk, tables kept whole), embeds with the Jina model through ONNX (`rag/embed.py`, the same code the app uses for questions), and stores source ID, URL, section title, fund and document date on each chunk. Run with `python -m jobs.index` | `scripts/rag/`, `rag/` |
 | 2.4 | For Groww fund pages, keep the fact fields and drop performance figures | `scripts/rag/` |
 | 2.5 | Store sources and chunks (with float32 vectors) in `pipeline.db` | `store/` |
 | 2.6 | Translate the nutrition bot's request modules to Python one-to-one, same names and thresholds: scope guard, retriever, relevance gate, prompt builder, schema, Groq call | `rag/` |

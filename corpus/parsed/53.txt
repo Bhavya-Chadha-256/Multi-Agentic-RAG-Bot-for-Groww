@@ -1,0 +1,11 @@
+# Customer Support
+
+# How can I switch from regular fund to direct fund on Groww?
+
+- Go to the home screen and go to 'Mutual Fund' tab.Tap on 'Explore'.
+- Scroll down to 'Quick Access' and tap on 'Import Funds'.
+- Enter the OTP sent to you by MF Central. Your mutual funds will be imported, and the dashboard will update automatically within 10-15 minutes.
+- On your mutual fund dashboard, tap on any fund tagged as 'External' and 'Regular'.
+- Tap on 'Switch' to see all your external regular funds.
+- Select the funds you want to switch and tap on 'Select Direct Fund'.
+- Tap on 'Confirm Switch' to complete the process.

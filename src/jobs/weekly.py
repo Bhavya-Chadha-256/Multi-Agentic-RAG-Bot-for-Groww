@@ -156,7 +156,11 @@ def finish_week(
 
 
 def run_weekly(  # craftsman-ignore: WARN-PY001 (settings, model and date are injected for tests)
-    folder: Path, week: str | None = None, *, settings: Settings | None = None, model: object = None,
+    folder: Path,
+    week: str | None = None,
+    *,
+    settings: Settings | None = None,
+    model: object = None,
     today: date | None = None,
 ) -> str:
     settings = settings or job_settings(folder)

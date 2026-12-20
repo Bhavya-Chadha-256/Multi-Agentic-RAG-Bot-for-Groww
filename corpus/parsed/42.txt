@@ -1,0 +1,8 @@
+# Customer Support
+
+# How do monthly installments get paid automatically?
+
+- Go to the 'Profile' section in the Groww app.
+- Select 'Bank and AutoPay.'
+- Choose your bank account for AutoPay.
+- Click on 'Set Up AutoPay' and follow the instructions. Keep your net banking or debit card details ready.

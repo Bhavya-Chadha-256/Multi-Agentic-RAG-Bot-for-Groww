@@ -1,0 +1,6 @@
+# Retrieval settings (Implementation tasks 2.3, 2.11). Tuned on train and validation rows only.
+chunk_tokens: 400        # the copied index scripts' maximum chunk size, lowered from 800
+top_k: 6
+gate:
+  high: 0.75             # at or above: pass with no LLM call (the nutrition bot's working value)
+  low: 0.45              # below: fail. Between the two is the grey band, where a small model checks

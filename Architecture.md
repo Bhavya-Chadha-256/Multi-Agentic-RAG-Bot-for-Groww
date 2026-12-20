@@ -128,7 +128,7 @@ flowchart LR
 | `src/pulse/pipeline.py` | One change: its import of the MCP gateway moves inside the function that uses it, so jobs load no MCP code |
 | `src/pulse/deliver/` MCP gateway | Kept; called only from `approvals/` |
 | `gmail-gdocs-mcp` | One tool added: `gmail_create_draft`. `gmail_send_email` is never mapped |
-| Nutrition bot `scripts/*.py` and `migrate.py` | Copied to `scripts/rag/`; only corpus and metadata change. They build the index through ChromaDB and PyTorch on the build machine, then `migrate.py` copies it into SQLite. The deployed app never loads either |
+| Nutrition bot `scripts/*.py` and `migrate.py` | Copied to `scripts/rag/`. `rag/index.py` calls their parsing and chunking functions as they are, with three small changes made as settings or guards: the corpus folder and the 400-token chunk size come from the environment, tables are never split, and `chromadb` is imported only where it is used. Their embedding and ChromaDB step is not used: `rag/embed.py` embeds with the same Jina model through ONNX (fastembed) and writes vectors straight into `pipeline.db`, so the index and the questions use exactly the same model |
 | Nutrition bot `lib/*.ts` (`scopeGuard`, `retriever`, `relevanceGate`, `promptBuilder`, `schema`, `groq`) | Translated to Python one-to-one in `rag/`, same names and thresholds, then extended |
 
 ## 5. Data

@@ -9,8 +9,10 @@ except ImportError:
     print("Please install pymupdf4llm: python3 -m pip install pymupdf4llm")
     exit(1)
 
-RAW_DIR = Path(__file__).resolve().parent.parent / "corpus" / "raw"
-PARSED_DIR = Path(__file__).resolve().parent.parent / "corpus" / "parsed"
+# Capstone: the corpus folder is a setting (CORPUS_DIR); the code below is unchanged.
+CORPUS_DIR = Path(os.environ.get("CORPUS_DIR", Path(__file__).resolve().parent.parent / "corpus"))
+RAW_DIR = CORPUS_DIR / "raw"
+PARSED_DIR = CORPUS_DIR / "parsed"
 PARSED_DIR.mkdir(parents=True, exist_ok=True)
 
 # Sections to exclude (e.g., tables of contents, references, etc.)

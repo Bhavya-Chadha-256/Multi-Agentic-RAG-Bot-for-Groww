@@ -138,9 +138,41 @@ CREATE TABLE IF NOT EXISTS label_sources (
 )
 """
 
+PIPELINE_004_CORPUS = """
+CREATE TABLE IF NOT EXISTS sources (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    publisher TEXT NOT NULL,
+    type TEXT NOT NULL,
+    fund TEXT NOT NULL,
+    topics TEXT NOT NULL,
+    url TEXT,
+    domain TEXT NOT NULL,
+    status TEXT NOT NULL,
+    last_checked TEXT,
+    content_hash TEXT,
+    changed_at TEXT,
+    doc_date TEXT,
+    chunk_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS chunks (
+    id TEXT PRIMARY KEY,
+    source_id INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    section TEXT NOT NULL,
+    text TEXT NOT NULL,
+    token_count INTEGER NOT NULL,
+    fund TEXT NOT NULL,
+    url TEXT NOT NULL,
+    doc_date TEXT,
+    embedding BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chunks_source ON chunks (source_id)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
     DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS),
-    DbFile.PIPELINE: (LLM_CALLS, PIPELINE_002_WEEKLY, PIPELINE_003_LABELS),
+    DbFile.PIPELINE: (LLM_CALLS, PIPELINE_002_WEEKLY, PIPELINE_003_LABELS, PIPELINE_004_CORPUS),
 }
 
 

@@ -1,0 +1,6 @@
+# Customer Support
+
+# Which account will my money be redeemed to?
+
+- SOA (Physical) Format:The redemption amount is credited to the bank account linked with the folio.
+- Demat Format:The redemption amount is credited to the bank account linked with the demat account.

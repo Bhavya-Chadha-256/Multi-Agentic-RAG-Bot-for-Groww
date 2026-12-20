@@ -140,7 +140,7 @@ Where the code differs from what the documents assumed, the code is right.
 
 ## 10. Open questions
 
-Each was settled on the recommended answer on 2026-12-20, and the five documents were updated to match.
+Each was settled on the recommended answer on 2026-12-20, and the five documents were updated to match. Question 4 was revisited in Phase 2; see its note.
 
 1. **Which relevance threshold do we start from, 0.45 or 0.75?** The two numbers in the nutrition bot disagree. *Recommended:* start at 0.75, the value its working code used, with the low threshold at 0.45, and tune both on the golden set. The grey band between them is where the sufficiency check runs.
 
@@ -148,7 +148,7 @@ Each was settled on the recommended answer on 2026-12-20, and the five documents
 
 3. **May I change one import in `src/pulse/pipeline.py`?** It imports the MCP gateway at the top of the file, so any job that uses the pipeline also loads MCP code, and the "jobs import no MCP code" test would fail. *Recommended:* move that one import inside the function that uses it. It is a two-line change to working code, which the rules otherwise forbid.
 
-4. **Does the index build keep ChromaDB as a middle step?** The copied scripts need `chromadb` and `sentence-transformers` (PyTorch). *Recommended:* yes, keep them as they are, on the build machine only. The index is built once, offline; the deployed app only reads SQLite and embeds questions with ONNX. Phase 2 checks that the two give the same vector for the same text.
+4. **Does the index build keep ChromaDB as a middle step?** *Settled in Phase 2, changing the first answer:* no. The copied parsing and chunking functions are used as they are; their ChromaDB and PyTorch embedding step is replaced by the same Jina model through ONNX (fastembed), writing straight into `pipeline.db`. This makes the index and the questions use exactly the same model and avoids installing PyTorch and ChromaDB.
 
 5. **How many reviews should I label?** The seed has 12,978 reviews and 800 labels, and it ends on 18 October; about two months of newer reviews must also be fetched. Labelling everything is well over a hundred batches of 100. *Recommended:* label only what the pulse needs: eligible reviews (8 words or more, English or Hinglish) inside the current 12-week window, newest first, and stop at 3,000. The trend comparison then covers the last three months only.
 

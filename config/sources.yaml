@@ -1,0 +1,413 @@
+# The official source corpus: the 57 sources in ProblemStatement.md "Source list".
+# id is the row number there. Golden-set rows name a source by its id, not its URL.
+# url: null means the brief gave a shortened URL; find_hint is what it gave.
+# Topics use the orchestrator's topic names (config/topics.yaml), so this is also the topic-to-source map.
+sources:
+  - id: 1
+    name: "HDFC Large Cap Fund (Direct)"
+    publisher: "HDFC AMC"
+    type: scheme_page
+    fund: hdfc_large_cap
+    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct"
+  - id: 2
+    name: "HDFC Mid Cap Fund (Direct)"
+    publisher: "HDFC AMC"
+    type: scheme_page
+    fund: hdfc_mid_cap
+    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct"
+  - id: 3
+    name: "HDFC Small Cap Fund (Direct)"
+    publisher: "HDFC AMC"
+    type: scheme_page
+    fund: hdfc_small_cap
+    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct"
+  - id: 4
+    name: "HDFC Flexi Cap Fund (Direct)"
+    publisher: "HDFC AMC"
+    type: scheme_page
+    fund: hdfc_flexi_cap
+    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct"
+  - id: 5
+    name: "HDFC ELSS Tax Saver Fund (Direct)"
+    publisher: "HDFC AMC"
+    type: scheme_page
+    fund: hdfc_elss
+    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer, lock_in]
+    url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver/direct"
+  - id: 6
+    name: "Factsheet (monthly, all schemes)"
+    publisher: "HDFC AMC"
+    type: factsheet_index
+    fund: multiple
+    topics: [fund_manager, benchmark, category]
+    url: "https://www.hdfcfund.com/investor-services/factsheets"
+  - id: 7
+    name: "Common Equity KIM (Nov 28, 2025)"
+    publisher: "HDFC AMC"
+    type: kim
+    fund: multiple
+    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer, lock_in, category]
+    url: "https://files.hdfcfund.com/s3fs-public/2025-11/Common%20Equity%20KIM%20dated%20November%2028,%202025.pdf"
+    url_note: "found from HDFC's file naming for earlier Common Equity KIMs; checked on 2026-12-20"
+    find_hint: "files.hdfcfund.com/.../Common Equity KIM dated November 28, 2025.pdf"
+  - id: 8
+    name: "Statement of Additional Information (June 30, 2026, with addenda)"
+    publisher: "HDFC AMC"
+    type: sai
+    fund: none
+    topics: [kyc, withdrawals, nominee]
+    url: "https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf"
+    find_hint: "files.hdfcfund.com/.../SAI with updated Addendum dated July 27, 2026.pdf"
+  - id: 9
+    name: "HDFC Large Cap Fund Direct Growth"
+    publisher: "Groww"
+    type: groww_fund_page
+    fund: hdfc_large_cap
+    topics: [expense_ratio, exit_load, min_investment]
+    url: "https://groww.in/mutual-funds/hdfc-top-200-direct-growth"
+  - id: 10
+    name: "HDFC Mid Cap Fund Direct Growth"
+    publisher: "Groww"
+    type: groww_fund_page
+    fund: hdfc_mid_cap
+    topics: [expense_ratio, exit_load, min_investment]
+    url: "https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth"
+  - id: 11
+    name: "HDFC Small Cap Fund Direct Growth"
+    publisher: "Groww"
+    type: groww_fund_page
+    fund: hdfc_small_cap
+    topics: [expense_ratio, exit_load, min_investment]
+    url: "https://groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth"
+  - id: 12
+    name: "HDFC Flexi Cap Direct Plan Growth"
+    publisher: "Groww"
+    type: groww_fund_page
+    fund: hdfc_flexi_cap
+    topics: [expense_ratio, exit_load, min_investment]
+    url: "https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth"
+  - id: 13
+    name: "HDFC ELSS Tax Saver Fund Direct Plan Growth"
+    publisher: "Groww"
+    type: groww_fund_page
+    fund: hdfc_elss
+    topics: [expense_ratio, exit_load, min_investment, lock_in]
+    url: "https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth"
+  - id: 14
+    name: "SEBI (Mutual Funds) Regulations, 2026"
+    publisher: "SEBI"
+    type: regulation
+    fund: none
+    topics: [charges, category]
+    url: "https://www.sebi.gov.in/sebi_data/attachdocs/jul-2026/1783933012694.pdf"
+    url_note: "the consolidated regulations as amended up to July 7, 2026; the HTML page in the brief was shortened"
+    find_hint: "sebi.gov.in/legal/regulations/jan-2026/...mutual-funds-regulations-2026_99173.html"
+  - id: 15
+    name: "Master Circular for Mutual Funds (Mar 20, 2026)"
+    publisher: "SEBI"
+    type: circular
+    fund: none
+    topics: [charges, exit_load, withdrawals, riskometer, cut_off_nav]
+    url: "https://www.sebi.gov.in/legal/master-circulars/mar-2026/master-circular-for-mutual-funds_100491.html"
+  - id: 16
+    name: "Categorization and Rationalization of MF Schemes (Feb 26, 2026)"
+    publisher: "SEBI"
+    type: circular
+    fund: none
+    topics: [category]
+    url: "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2026/1772079826878.pdf"
+    url_note: "the circular's PDF; the HTML page in the brief was shortened"
+    find_hint: "sebi.gov.in/legal/circulars/feb-2026/...99983.html"
+  - id: 17
+    name: "Investor Charter for Mutual Funds"
+    publisher: "SEBI"
+    type: investor_charter
+    fund: none
+    topics: [other]
+    url: "https://investor.sebi.gov.in/pdf/investor-charter/mf_amc_amfi.pdf"
+  - id: 18
+    name: "KYC guide and status checks"
+    publisher: "AMFI"
+    type: amfi
+    fund: none
+    topics: [kyc]
+    url: "https://www.amfiindia.com/kyc"
+  - id: 19
+    name: "Know Your Customer"
+    publisher: "AMFI"
+    type: amfi
+    fund: none
+    topics: [kyc]
+    url: "https://www.amfiindia.com/investor/knowYourCustomer"
+  - id: 20
+    name: "KYC infographic"
+    publisher: "AMFI"
+    type: amfi
+    fund: none
+    topics: [kyc]
+    url: "https://www.amfiindia.com/Themes/Theme1/downloads/KYC-Infographic.pdf"
+  - id: 21
+    name: "Mutual Funds Made Simple (booklet)"
+    publisher: "AMFI"
+    type: amfi
+    fund: none
+    topics: [expense_ratio, exit_load, other]
+    url: "https://www.amfiindia.com/uploads/AMFI_Understanding_Mutual_Funds_IAP_Booklet_Final_Website_version_860a5b77aa.pdf"
+    find_hint: "amfiindia.com/uploads/AMFI_Understanding_Mutual_Funds_IAP_Booklet...pdf"
+  - id: 22
+    name: "Types of mutual fund schemes"
+    publisher: "AMFI"
+    type: amfi
+    fund: none
+    topics: [category]
+    url: "https://www.amfiindia.com/investor/knowledge-center-info?zoneName=TypesOfMutualFundSchemes"
+    url_note: "the URL in the brief returns 404; this is the same page's new address, checked on 2026-12-20"
+  - id: 23
+    name: "Your Questions"
+    publisher: "AMFI (Mutual Funds Sahi Hai)"
+    type: amfi
+    fund: none
+    topics: [kyc, sip_changes, exit_load]
+    url: "https://www.mutualfundssahihai.com/en/your-questions"
+  - id: 24
+    name: "Glossary of Mutual Fund Terms"
+    publisher: "AMFI (Mutual Funds Sahi Hai)"
+    type: amfi
+    fund: none
+    topics: [expense_ratio, exit_load]
+    url: "https://www.mutualfundssahihai.com/en/glossary?page=1"
+  - id: 25
+    name: "Mutual fund fees and charges"
+    publisher: "HDFC AMC"
+    type: explainer
+    fund: none
+    topics: [charges, exit_load]
+    url: "https://www.hdfcfund.com/learn/blog/mutual-fund-fees-and-charges-india"
+  - id: 26
+    name: "Different types of mutual fund schemes"
+    publisher: "HDFC AMC"
+    type: explainer
+    fund: none
+    topics: [category]
+    url: "https://www.hdfcfund.com/learn/beginner/mutual-funds/different-types-mutual-funds"
+  - id: 27
+    name: "Long term capital gain on mutual funds"
+    publisher: "HDFC AMC"
+    type: explainer
+    fund: none
+    topics: [taxation]
+    url: "https://www.hdfcfund.com/learn/blog/long-term-capital-gain-mutual-funds"
+  - id: 28
+    name: "Tax on mutual funds"
+    publisher: "Groww"
+    type: explainer
+    fund: none
+    topics: [taxation]
+    url: "https://groww.in/blog/taxation-on-mutual-funds-2018-complete-guide"
+  - id: 29
+    name: "SEBI revises mutual fund cut-off timings"
+    publisher: "Groww"
+    type: explainer
+    fund: none
+    topics: [cut_off_nav]
+    url: "https://groww.in/blog/sebi-revises-mutual-fund-cut-off-timings"
+  - id: 30
+    name: "Understanding unit allotment and NAV process"
+    publisher: "Groww"
+    type: explainer
+    fund: none
+    topics: [orders, cut_off_nav]
+    url: "https://groww.in/blog/unit-allotment-and-nav-process"
+  - id: 31
+    name: "How can I get my full KYC done?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [kyc]
+    url: "https://groww.in/help/my-account/ma-kyc/how-can-i-get-my-full-kyc-done"
+  - id: 32
+    name: "Why do I need to reverify my KYC?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [kyc]
+    url: "https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63"
+  - id: 33
+    name: "How many days does it take for units to be allocated?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [orders]
+    url: "https://groww.in/help/mutual-funds/order/how-many-days-does-it-take-for-the-units-to-be-allocated--61"
+  - id: 34
+    name: "Why did my order fail?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [orders]
+    url: "https://groww.in/help/mutual-funds/order/why-did-my-order-fail--83"
+  - id: 35
+    name: "My order failed, what should I do now?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [orders]
+    url: "https://groww.in/help/payments/payments/my-refund-failed-what-to-do-now"
+  - id: 36
+    name: "My SIP was not deducted on the date I chose"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [sip_changes]
+    url: "https://groww.in/help/mutual-funds/order/my-sip-was-not-deducted-on-the-date-i-chose--60"
+  - id: 37
+    name: "Why did my installment fail?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [sip_changes, autopay]
+    url: "https://groww.in/help/mutual-funds/order/why-did-my-installment-fail--25"
+  - id: 38
+    name: "How can I change my SIP date or amount?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [sip_changes]
+    url: "https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount"
+  - id: 39
+    name: "Can I pause my SIP for next month?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [sip_changes]
+    url: "https://groww.in/help/mutual-funds/order/can-i-pause-sip-for-next-month"
+  - id: 40
+    name: "How do I cancel my SIP?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [sip_changes]
+    url: "https://groww.in/help/mutual-funds/mf-sip/how-to-cancel-my-sip"
+  - id: 41
+    name: "Can I change the step-up amount after placing the request?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [sip_changes]
+    url: "https://groww.in/help/mutual-funds/discoverable/can-i-change-step-up-amount-after-placing-the-request--97"
+  - id: 42
+    name: "How do monthly instalments get paid automatically?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [autopay]
+    url: "https://groww.in/help/mutual-funds/mf-sip/how-do-monthly-installments-get-paid-automatically"
+  - id: 43
+    name: "What does AutoPay/Mandate limit mean?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [autopay]
+    url: "https://groww.in/help/my-account/ma-bank-accounts/what-does-autopay-mandate-limit-mean--49"
+  - id: 44
+    name: "How do I withdraw or redeem from a mutual fund?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [withdrawals, lock_in]
+    url: "https://groww.in/help/mutual-funds/order/how-to-withdraw-redeem-4"
+  - id: 45
+    name: "Are there any charges for withdrawing/redeeming?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [withdrawals, charges]
+    url: "https://groww.in/help/mutual-funds/order/are-there-any-charges-for-withdrawing-redeeming"
+  - id: 46
+    name: "Which account will my money be redeemed to?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [withdrawals]
+    url: "https://groww.in/help/my-account/ma-bank-accounts/which-account-will-my-money-be-redeemed-to-2"
+  - id: 47
+    name: "Why did my redeem order fail?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [withdrawals]
+    url: "https://groww.in/help/payments/payments/why-did-my-redeem-order-fail--42"
+  - id: 48
+    name: "Download account statement"
+    publisher: "HDFC AMC"
+    type: statements
+    fund: none
+    topics: [statements]
+    url: "https://www.hdfcfund.com/services/consolidated-account-statement"
+  - id: 49
+    name: "How to download the capital gains report"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [tax_reports]
+    url: "https://groww.in/help/mutual-funds/mf-others/how-to-download-capital-gain-report--50"
+  - id: 50
+    name: "What is a mutual funds ELSS report?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [tax_reports]
+    url: "https://groww.in/help/mutual-funds/order/how-to-download-tax-statement--for-elss--77"
+  - id: 51
+    name: "How do I add a nominee on Groww?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [nominee]
+    url: "https://groww.in/help/complete-setup/completesetupfaq/how-to-add-nominee-on-groww--43"
+  - id: 52
+    name: "KYC and redressal of complaints"
+    publisher: "HDFC AMC"
+    type: help
+    fund: none
+    topics: [kyc, other]
+    url: "https://www.hdfcfund.com/services/kyc-redressal-complaints"
+  - id: 53
+    name: "How can I switch from regular fund to direct fund on Groww?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [switch_direct]
+    url: "https://groww.in/help/mutual-funds/switch-to-direct/how-can-i-switch-from-regular-fund-to-direct-fund-on-groww--30"
+  - id: 54
+    name: "What are the charges to switch from regular to direct?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [switch_direct, charges]
+    url: "https://groww.in/help/mutual-funds/switch-to-direct/what-are-the-charges-to-switch-from-regular-to-direct-84"
+  - id: 55
+    name: "Can I redeem or invest more in my imported funds?"
+    publisher: "Groww Help"
+    type: help
+    fund: none
+    topics: [switch_direct]
+    url: "https://groww.in/help/mutual-funds/mf-track-and-switch/can-i-redeem-from-invest-more-in-my-imported-funds-on-groww--10"
+  - id: 56
+    name: "Pricing: mutual funds"
+    publisher: "Groww"
+    type: pricing
+    fund: none
+    topics: [charges]
+    url: "https://groww.in/pricing/mutual-funds"
+  - id: 57
+    name: "Pricing (including direct and Prime plans)"
+    publisher: "Groww"
+    type: pricing
+    fund: none
+    topics: [charges]
+    url: "https://groww.in/pricing"
