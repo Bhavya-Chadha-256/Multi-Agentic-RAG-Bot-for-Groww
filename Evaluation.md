@@ -521,8 +521,8 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 
 | Setting or metric | Old value | New value | Reason |
 |---|---|---|---|
-| Gate threshold, high | | | |
-| Gate threshold, low | | | |
+| Gate threshold, high | 0.75 | 0.87 | Tuned 2026-12-20, retrieval only, train and validation rows: above every uncovered row's top score (max 0.869) |
+| Gate threshold, low | 0.45 | 0.80 | Below every answerable row's top score (min 0.815). Most questions fall in the grey band |
 | Grouping threshold | | | |
 | Answer cache threshold | | | |
 

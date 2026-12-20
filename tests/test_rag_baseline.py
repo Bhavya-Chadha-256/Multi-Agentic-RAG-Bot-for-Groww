@@ -146,6 +146,6 @@ def test_rag_settings_load() -> None:
     assert (settings.top_k, settings.chunk_tokens, settings.gate_high, settings.gate_low) == (
         6,
         400,
-        0.75,
-        0.45,
+        0.87,
+        0.80,
     )

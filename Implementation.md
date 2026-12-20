@@ -20,7 +20,7 @@ Update this section at the end of every session.
 | Before the build: reuse map | Done | 2026-12-20 | `docs/reuse-map.md`; its seven questions were settled on the recommended answers |
 | 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
 | 1. Weekly loop live | Code done; exit checks open | | All 14 tasks built and tested with stubs. The exit checks need the deployed app, the data repo, GitHub Actions and the redeployed MCP server |
-| 2. Corpus and RAG baseline | In progress | | 46 of 57 sources fetched; 11 on hdfcfund.com need downloading by hand |
+| 2. Corpus and RAG baseline | In progress | | 46 of 57 sources indexed (2,364 chunks); 11 on hdfcfund.com wait to be downloaded by hand. Golden set written (200 rows, 8 weeks). E02 retrieval: 54 of 62 (87%). Gate thresholds tuned to 0.87 / 0.80 |
 | 3. Agents | Not started | | |
 | 4. Connection | Not started | | |
 | 5. Additions | Not started | | |

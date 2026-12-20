@@ -60,7 +60,7 @@ Also fixed:
 |---|---|
 | `src/pulse/` (the weekly review pipeline) | Change it only where ProblemStatement.md "What changes" says |
 | `../gmail-gdocs-mcp` (the MCP server) | Add the `gmail_create_draft` tool. Nothing else |
-| `scripts/rag/` (the nutrition bot's two index scripts) | Copied as they are. Change only corpus and metadata. Never copy the bot's other scripts or any of its nutrition documents; it is a reference for the method only |
+| `scripts/rag/` (the nutrition bot's two index scripts) | Copied as they are. Change only corpus and metadata. Never copy the bot's other scripts or any of its nutrition documents; it is a reference for the method only. Its food corpus, search index and database were deleted from the local `../reference/rag-nutrition` copy on 2026-12-20 at the user's request; never restore or commit those deletions there |
 | `../reference/rag-nutrition/lib/` | Read-only. Translate `scopeGuard`, `retriever`, `relevanceGate`, `promptBuilder`, `schema` and `groq` to Python one-to-one, same names and thresholds, then extend. Do not copy its Next.js app |
 
 - Copy files with shell commands (`cp`, `git mv`). Never retype existing code.
