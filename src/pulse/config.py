@@ -27,7 +27,7 @@ Share = Annotated[float, Above(0), AtMost(1)]
 
 REQUIRED_STAGES = (
     "discover", "classify", "quotes", "compose", "confusion", "draft", "judge",
-    "orchestrate", "sufficiency", "replan", "review", "explainer",
+    "orchestrate", "sufficiency", "replan", "review", "explainer", "comparison",
 )  # fmt: skip
 
 

@@ -7,15 +7,17 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import streamlit
 
 from agents.queue import cited_by
+from agents.style import wrong_fact_edits
 from app.data import app_conn, has_table, pipeline_conn
 from app.frame import badge
 from app.runtime import Runtime
-from rag.retriever import ChunkIndex
+from rag.retriever import ChunkIndex, flagged_chunks
 
 STATUS_WORDS = {
     "ok": "OK",
@@ -23,7 +25,9 @@ STATUS_WORDS = {
     "missing": "not downloaded yet",
     "check_failed": "check failed",
     "changed": "changed",
+    "noisy": "noisy: changes every day",
 }
+STALE_DAYS = 7  # EdgeCase SRC-09
 STATUS_BADGE = {
     "ok": "pass",
     "manual": "approved",
@@ -109,7 +113,43 @@ def show(runtime: Runtime) -> None:
     )
     if choice is not None:
         show_detail(conn, choice)
+    show_needs_checking(runtime, conn, rows)
     conn.close()
+
+
+def show_needs_checking(runtime: Runtime, conn: sqlite3.Connection, rows: list[dict]) -> None:
+    """Stale sources (SRC-09), chunks left out of retrieval (INJ-05) and wrong-fact edits (task 5.5)."""
+    cutoff = (datetime.now(UTC) - timedelta(days=STALE_DAYS)).date().isoformat()
+    stale = [
+        row
+        for row in rows
+        if row["Last checked"] and row["Last checked"] < cutoff and row["Status"] != "downloaded by hand"
+    ]
+    if stale:
+        streamlit.warning(
+            f"Not checked successfully for over {STALE_DAYS} days: "
+            + ", ".join(f"#{row['#']}" for row in stale)
+        )
+    flagged = flagged_chunks(conn)
+    with streamlit.expander(f"Chunks left out of retrieval ({len(flagged)})"):
+        if not flagged:
+            streamlit.caption("None. A chunk with instruction-like text would be listed here.")
+        for chunk_id, hits in flagged:
+            streamlit.markdown(f"`{chunk_id}`: {hits}")
+    app = app_conn(runtime.folder)
+    try:
+        edits = wrong_fact_edits(app) if has_table(app, "edits") else []
+    finally:
+        app.close()
+    with streamlit.expander(f"Edits marked wrong fact ({len(edits)})"):
+        if not edits:
+            streamlit.caption(
+                "None. When an edit is saved with the reason 'Wrong fact', check its source here."
+            )
+        for item in edits:
+            where = f"Draft {item['draft_id']} · {item['topic']} · source #{item['source_id']}"
+            streamlit.markdown(f"{where} · {item['at'][:10]}")
+            streamlit.code(f"Before:\n{item['before']}\n\nAfter:\n{item['after']}", language=None)
 
 
 def show_detail(conn: sqlite3.Connection, source_id: int) -> None:

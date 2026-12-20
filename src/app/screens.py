@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import streamlit
 
-from app import approvals_page, explainers_page, pulse_page, queue_page, sources_page
+from app import approvals_page, cost_page, explainers_page, pulse_page, queue_page, sources_page, trends_page
 from app.frame import SCREENS, Screen, badge
 from app.runtime import Runtime, heartbeat_count, write_heartbeat
 
@@ -25,6 +25,17 @@ def show_storage_check(runtime: Runtime) -> None:
             streamlit.rerun()
 
 
+def show_budget_warning(runtime: Runtime) -> None:
+    """At 80% of a model's daily requests, warn; nothing is blocked (EdgeCase LLM-04)."""
+    for item in cost_page.usage_now(runtime.folder):
+        if item.level == "full":
+            streamlit.error(
+                f"{item.model}: today's {item.request_limit} requests are used. New questions wait."
+            )
+        elif item.level == "warning":
+            streamlit.warning(f"{item.model}: {item.requests} of {item.request_limit} requests used today.")
+
+
 def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[], None]:
     def show() -> None:
         if screen.path == "pulse":
@@ -32,6 +43,12 @@ def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[]
             return
         if screen.path == "approvals":
             approvals_page.show(runtime, runtime.gateway_factory)
+            return
+        if screen.path == "trends":
+            trends_page.show(runtime)
+            return
+        if screen.path == "runs":
+            cost_page.show(runtime)
             return
         if screen.path == "explainers":
             explainers_page.show(runtime, secret)
@@ -45,6 +62,7 @@ def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[]
         streamlit.title(screen.title)
         streamlit.info(screen.empty)
         if screen.path == "overview":
+            show_budget_warning(runtime)
             show_storage_check(runtime)
 
     show.__name__ = f"show_{screen.path}"

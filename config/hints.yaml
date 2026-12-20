@@ -41,6 +41,11 @@ topic_keywords:
 # Below this orchestrator confidence the draft carries "Low confidence routing" (EdgeCase RTE-11).
 low_confidence: 0.6
 
+# The second injection check on questions (ProblemStatement "Prompt-injection guard"). The 22m model is used
+# when the 86m one has no allocation left. A probability at or above the threshold flags the question.
+prompt_guard_models: [meta-llama/llama-prompt-guard-2-86m, meta-llama/llama-prompt-guard-2-22m]
+prompt_guard_threshold: 0.5
+
 # Advice phrases that are safe in a specific wording. Add one only together with a golden case that
 # proves it is safe (EdgeCase RTE-03).
 advice_exceptions: []

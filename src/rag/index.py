@@ -37,9 +37,9 @@ NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.DOT
 DATE_IN_NAME = re.compile(r"\(([A-Z][a-z]{2,8} \d{1,2}, \d{4})")
 
 
-def load_script(name: str) -> ModuleType:
+def load_script(name: str, corpus: Path = CORPUS) -> ModuleType:
     """Import one of the copied scripts by path, with the capstone's corpus folder and chunk size."""
-    os.environ["CORPUS_DIR"] = str(CORPUS)
+    os.environ["CORPUS_DIR"] = str(corpus)
     os.environ["MAX_CHUNK_SIZE"] = str(CHUNK_TOKENS)
     spec = importlib.util.spec_from_file_location(f"nutrition_{name}", SCRIPTS / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
@@ -161,8 +161,8 @@ def _mtime(path: Path) -> str:
     return datetime.fromtimestamp(path.stat().st_mtime, UTC).isoformat(timespec="seconds")
 
 
-def chunk_sources(parsed: list[Parsed]) -> list[dict]:
-    builder = load_script("build_index")
+def chunk_sources(parsed: list[Parsed], corpus: Path = CORPUS) -> list[dict]:
+    builder = load_script("build_index", corpus)
     chunks = []
     for item in parsed:
         meta = {
@@ -184,40 +184,49 @@ def embedding_text(chunk: dict) -> str:
     return f"{chunk['source'].name}\n{chunk['content']}"
 
 
+def insert_chunks(conn: sqlite3.Connection, chunks: list[dict], vectors: object) -> dict[int, int]:
+    """Insert chunks with their vectors; returns the number of chunks per source. Shared with freshness."""
+    counts: dict[int, int] = {}
+    for chunk, vector in zip(chunks, vectors, strict=True):
+        source: Source = chunk["source"]
+        counts[source.id] = counts.get(source.id, 0) + 1
+        conn.execute(
+            "INSERT INTO chunks (id, source_id, position, section, text, token_count, fund, url, doc_date, "
+            "embedding) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                f"{source.id:02d}-{chunk['chunk_index']:04d}",
+                source.id,
+                chunk["chunk_index"],
+                chunk["section_heading"],
+                chunk["content"],
+                chunk["token_count"],
+                source.fund,
+                source.url,
+                doc_date(source),
+                to_blob(vector),
+            ),
+        )
+    return counts
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def write_index(
     conn: sqlite3.Connection, parsed: list[Parsed], missing: list[Source], chunks: list[dict]
 ) -> int:
     vectors = embed([embedding_text(chunk) for chunk in chunks])
-    counts: dict[int, int] = {}
     with conn:
         conn.execute("DELETE FROM chunks")
-        for chunk, vector in zip(chunks, vectors, strict=True):
-            source: Source = chunk["source"]
-            counts[source.id] = counts.get(source.id, 0) + 1
-            conn.execute(
-                "INSERT INTO chunks (id, source_id, position, section, text, token_count, fund, url, "
-                "doc_date, "
-                "embedding) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    f"{source.id:02d}-{chunk['chunk_index']:04d}",
-                    source.id,
-                    chunk["chunk_index"],
-                    chunk["section_heading"],
-                    chunk["content"],
-                    chunk["token_count"],
-                    source.fund,
-                    source.url,
-                    doc_date(source),
-                    to_blob(vector),
-                ),
-            )
+        counts = insert_chunks(conn, chunks, vectors)
         for item in parsed:
             _upsert_source(
                 conn,
                 item.source,
                 item.status,
                 item.checked,
-                hashlib.sha256(item.text.encode("utf-8")).hexdigest(),
+                text_hash(item.text),
                 counts.get(item.source.id, 0),
             )
         for source in missing:

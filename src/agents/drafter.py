@@ -66,6 +66,7 @@ class DraftRequest:
     max_sentences: int
     full: bool = False
     fix: tuple[str, ...] = ()
+    style: tuple[str, ...] = ()
 
 
 def payload(request: DraftRequest) -> str:
@@ -83,6 +84,8 @@ def payload(request: DraftRequest) -> str:
     }
     if request.fix:
         body["fix"] = list(request.fix)
+    if request.style:
+        body["style_examples"] = list(request.style)
     return json.dumps(body, ensure_ascii=False)
 
 

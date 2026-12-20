@@ -23,6 +23,8 @@ class AgentSettings:
     rag: RagSettings
     sources: tuple[Source, ...]
     explainer_match: float = 0.80
+    guard_models: tuple[str, ...] = ()
+    guard_threshold: float = 0.5
 
     def source(self, source_id: int) -> Source | None:
         return next((item for item in self.sources if item.id == source_id), None)
@@ -40,4 +42,6 @@ def load_agent_settings(folder: Path = CONFIG) -> AgentSettings:
         load_rag_settings(folder / "rag.yaml"),
         tuple(load_sources(folder / "sources.yaml")),
         float(yaml.safe_load((folder / "link.yaml").read_text(encoding="utf-8"))["explainers"]["match"]),
+        tuple(hints.get("prompt_guard_models", [])),
+        float(hints.get("prompt_guard_threshold", 0.5)),
     )

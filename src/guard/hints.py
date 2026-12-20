@@ -28,6 +28,7 @@ class CodeHints:
     funds: tuple[str, ...]
     other_fund: bool
     topics: tuple[str, ...]
+    injection: bool = False
 
     @property
     def fund(self) -> str:

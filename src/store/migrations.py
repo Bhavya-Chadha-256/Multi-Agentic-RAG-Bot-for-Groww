@@ -273,6 +273,13 @@ CREATE TABLE IF NOT EXISTS explainer_drafts (
 )
 """
 
+PIPELINE_006_FRESHNESS = """
+ALTER TABLE sources ADD COLUMN raw_hash TEXT;
+ALTER TABLE sources ADD COLUMN change_streak INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE sources ADD COLUMN last_attempt TEXT;
+ALTER TABLE sources ADD COLUMN problem TEXT
+"""
+
 APP_005_EXPLAINERS = """
 CREATE TABLE IF NOT EXISTS explainers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -297,15 +304,38 @@ CREATE TABLE IF NOT EXISTS explainers (
 )
 """
 
+APP_006_INSIGHTS = """
+CREATE TABLE IF NOT EXISTS comparisons (
+    key TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    result TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS change_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    day TEXT NOT NULL,
+    title TEXT NOT NULL,
+    theme_id TEXT,
+    created_at TEXT NOT NULL
+)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
-    DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS, APP_004_QUESTIONS, APP_005_EXPLAINERS),
+    DbFile.APP: (
+        APP_001_HEARTBEATS,
+        APP_002_APPROVALS,
+        LLM_CALLS,
+        APP_004_QUESTIONS,
+        APP_005_EXPLAINERS,
+        APP_006_INSIGHTS,
+    ),
     DbFile.PIPELINE: (
         LLM_CALLS,
         PIPELINE_002_WEEKLY,
         PIPELINE_003_LABELS,
         PIPELINE_004_CORPUS,
         PIPELINE_005_LINK,
-    ),  # fmt: skip
+        PIPELINE_006_FRESHNESS,
+    ),
 }
 
 

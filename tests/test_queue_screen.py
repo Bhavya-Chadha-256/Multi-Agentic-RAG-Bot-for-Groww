@@ -71,7 +71,8 @@ def test_a_question_is_stored_redacted_and_waits_while_live_calls_are_off(
     text, status = conn.execute("SELECT text, status FROM questions").fetchone()
     assert "ABCDE1234F" not in text and "[pan]" in text
     assert status == "waiting_for_budget"
-    assert conn.execute("SELECT COUNT(*) FROM llm_pending").fetchone()[0] == 1
+    stages = {row[0] for row in conn.execute("SELECT stage FROM llm_pending")}
+    assert stages == {"prompt_guard", "orchestrate"}  # saved for a rehearsal answer
 
 
 class Upload:

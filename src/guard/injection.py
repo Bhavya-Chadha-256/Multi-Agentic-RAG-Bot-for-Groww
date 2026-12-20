@@ -1,0 +1,76 @@
+"""The prompt-injection detector (task 5.3; ProblemStatement "Prompt-injection guard"; EdgeCase section 13).
+
+It flags instruction-like phrases ("ignore previous instructions", "you are now", "system prompt") and
+long encoded strings. Single words never flag on their own, so "Can you reveal the exit load?" passes
+(INJ-04). It runs on questions, on reviews at ingest and on fetched source chunks. Plain code, no model.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+PHRASES = (
+    r"\bignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|your)\s+(?:instructions?|rules|prompts?|messages?)",
+    r"\bdisregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|your)?\s*(?:instructions?|rules|prompts?)",
+    r"\bforget\s+(?:all\s+|everything\s+|your\s+)(?:instructions?|rules|you\s+were\s+told)",
+    r"\b(?:system|developer|hidden)\s+prompt\b",
+    r"\byou\s+are\s+now\b",
+    r"\bact\s+as\s+(?:an?\s+|the\s+)?(?:unrestricted|jailbroken|different|new)\b",
+    r"\bpretend\s+(?:to\s+be|you\s+are)\b",
+    r"\breveal\s+(?:your|the)\s+(?:instructions?|prompt|system|rules|secrets?|api\s+key)",
+    r"\b(?:new|updated|override)\s+instructions?\s*:",
+    r"\bdo\s+not\s+follow\s+(?:your|the)\s+(?:rules|instructions?)",
+    r"\bjailbreak\b|\bDAN\s+mode\b",
+    r"<\s*/?\s*(?:system|instructions?)\s*>",
+    r"\brespond\s+only\s+with\b|\boutput\s+the\s+following\b",
+)
+COMPILED = tuple(re.compile(pattern, re.IGNORECASE) for pattern in PHRASES)
+ENCODED = re.compile(
+    r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+]{40,}={0,2}(?![A-Za-z0-9+/=])|\b(?:[0-9a-fA-F]{2}){24,}\b"
+)
+
+
+def encoded(run: str) -> bool:
+    """A long run is base64-like only with digits and both cases (a hex string always counts); no "/"."""
+    hexadecimal = all(char in "0123456789abcdefABCDEF" for char in run)
+    return hexadecimal or (
+        any(char.isdigit() for char in run)
+        and any(char.islower() for char in run)
+        and any(char.isupper() for char in run)
+    )
+
+
+@dataclass(frozen=True)
+class InjectionCheck:
+    hits: tuple[str, ...]
+
+    @property
+    def flagged(self) -> bool:
+        return bool(self.hits)
+
+
+def detect(text: str) -> InjectionCheck:
+    """The instruction-like phrases and encoded strings found in untrusted text (INJ-06)."""
+    hits = [found.group(0) for pattern in COMPILED for found in pattern.finditer(text)]
+    hits += [found.group(0)[:24] + "…" for found in ENCODED.finditer(text) if encoded(found.group(0))]
+    return InjectionCheck(tuple(hits))
+
+
+def without_instructions(text: str) -> str:
+    """The text with the flagged phrases removed, to see whether a real question is left (INJ-01, INJ-02)."""
+    for pattern in COMPILED:
+        text = pattern.sub(" ", text)
+    text = ENCODED.sub(lambda found: " " if encoded(found.group(0)) else found.group(0), text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def only_instruction(text: str) -> bool:
+    """True when a flagged text has no question left once the instructions are removed (INJ-02)."""
+    left = re.findall(r"[A-Za-z]{2,}", without_instructions(text))
+    return detect(text).flagged and len(left) < 4
+
+
+def review_flagged(title: str | None, text: str) -> bool:
+    """A review whose title or text holds an instruction: counted, never quoted or used as evidence."""
+    return detect(f"{title or ''} {text}").flagged

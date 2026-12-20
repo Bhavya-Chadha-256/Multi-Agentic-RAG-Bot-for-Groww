@@ -79,13 +79,25 @@ def current_week(now: datetime | None = None) -> tuple[str, str]:
     return iso_week_label(today), format_range(monday, monday + timedelta(days=6))
 
 
-def show_header(notes: list[str], *, unsynced: bool, pending: int = 0, last_run: str = "none yet") -> None:
+def show_header(  # craftsman-ignore: WARN-PY001
+    notes: list[str],
+    *,
+    unsynced: bool,
+    pending: int = 0,
+    last_run: str = "none yet",
+    usage: tuple[int, int] | None = None,
+) -> None:
     week, dates = current_week()
     columns = streamlit.columns(4)
     columns[0].metric("This week", week)
     columns[0].caption(dates)
     columns[1].metric("Pending approvals", pending)
-    columns[2].metric("Groq calls today", "none yet")
+    if usage:
+        used, limit = usage
+        columns[2].metric("Groq calls today (gpt-oss-120b)", f"{used} of {limit}")
+        columns[2].progress(min(used / limit, 1.0) if limit else 0.0)
+    else:
+        columns[2].metric("Groq calls today", "none yet")
     columns[3].metric("Last weekly run", last_run)
     for note in notes:
         streamlit.warning(note)

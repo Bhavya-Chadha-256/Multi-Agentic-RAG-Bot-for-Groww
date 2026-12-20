@@ -9,6 +9,7 @@ from pathlib import Path
 
 import streamlit
 
+from app.cost_page import main_usage
 from app.data import count_waiting_actions, last_weekly_run
 from app.explainers_page import copy_new_drafts
 from app.frame import show_header
@@ -76,7 +77,12 @@ def run() -> None:
     refresh_pipeline(runtime, force=force)
     copy_new_drafts(runtime)
     pending = count_waiting_actions(runtime.folder)
+    main = main_usage(runtime.folder)
     show_header(
-        runtime.notes, unsynced=runtime.unsynced, pending=pending, last_run=last_weekly_run(runtime.folder)
+        runtime.notes,
+        unsynced=runtime.unsynced,
+        pending=pending,
+        last_run=last_weekly_run(runtime.folder),
+        usage=(main.requests, main.request_limit),
     )
     streamlit.navigation(build_navigation(runtime, secret, pending)).run()

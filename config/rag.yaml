@@ -1,6 +1,9 @@
 # Retrieval settings (Implementation tasks 2.3, 2.11). Tuned on train and validation rows only.
 chunk_tokens: 400        # the copied index scripts' maximum chunk size, lowered from 800
 top_k: 6
+# Chunks the injection detector flags are left out of retrieval and listed on the Sources screen. A chunk
+# returns only when its ID is listed here (EdgeCase INJ-05).
+allowed_chunks: []
 gate:
   # Re-tuned on 2026-12-21 after chunks were embedded with their document name and return tables were
   # removed. Measured on the agent's first search step (train and validation rows, no model call):

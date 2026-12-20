@@ -17,7 +17,7 @@ import json
 import sqlite3
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -27,12 +27,15 @@ from agents import records
 from agents.drafter import Draft, DraftRequest, draft
 from agents.orchestrator import Asked, Classification, classify
 from agents.planner import LLMPlanner
+from agents.prompt_guard import guard_flags
 from agents.prompts import prompt_versions
 from agents.records import AppStore, DraftRecord, TraceStep
 from agents.reviewer import review
 from agents.settings import AgentSettings
+from agents.style import style_examples
 from agents.templates import Citation, Templates, render, route_for, strip_notice
 from guard.hints import code_hints
+from guard.injection import detect, only_instruction
 from guard.redact import Redaction, redact
 from pulse.llm.schema import DailyBudgetExhausted, LLMSchemaError
 from rag.agentic import Query, RetrievalRun, Searcher
@@ -46,6 +49,7 @@ FLAG_PII = "Flagged: personal data removed"
 FLAG_UNVERIFIED = "Could not verify"
 FLAG_CACHE = "Answer reused from an approved reply"
 FLAG_EXPLAINER = "Explainer reused: {title}"
+FLAG_INJECTION = "Flagged: possible prompt injection"
 
 
 class QuestionRejected(ValueError):
@@ -197,9 +201,26 @@ class Run:
         )
 
 
-def classify_question(run: Run) -> Classification:
+def check_injection(run: Run) -> bool:
+    """The code detector, then the prompt-guard model; either can flag (EdgeCase INJ-09, INJ-10)."""
+    text, settings = run.question["text"], run.services.settings
+    code = detect(text)
+    client = getattr(run.services.llm, "client", None)
+    model = guard_flags(client, text, settings.guard_models, settings.guard_threshold)
+    words = {True: "flagged", False: "clear", None: "did not run"}
+    run.trace(
+        TraceStep("injection", "guard", f"code check {words[code.flagged]}; guard model {words[model]}")
+    )
+    flagged = code.flagged or bool(model)
+    if flagged:
+        run.flags.append(FLAG_INJECTION)
+        run.note["injection"] = {"code": list(code.hits), "model": words[model]}
+    return flagged
+
+
+def classify_question(run: Run, injection: bool = False) -> Classification:
     run.status("classifying", "Classifying")
-    hints = code_hints(run.question["text"], run.services.settings.hints)
+    hints = replace(code_hints(run.question["text"], run.services.settings.hints), injection=injection)
     result, step = run.timed(
         "orchestrate",
         lambda: classify(
@@ -329,10 +350,12 @@ def ask_drafter(run: Run, request: DraftRequest) -> Draft:
 
 def first_draft(run: Run, question: str, chunks: list[RetrievedChunk]) -> tuple[Draft, DraftRequest]:
     """Trimmed chunks first; if the fact is not in them, the full chunks (RAG-03)."""
-    request = DraftRequest(question, chunks, 2 if run.notice else 3)
+    topic = run.note.get("topic", "")
+    style = tuple(run.services.store.read(lambda conn: style_examples(conn, topic)))
+    request = DraftRequest(question, chunks, 2 if run.notice else 3, style=style)
     result = ask_drafter(run, request)
     if not result.sentences:
-        request = DraftRequest(question, chunks, request.max_sentences, full=True)
+        request = DraftRequest(question, chunks, request.max_sentences, full=True, style=style)
         result = ask_drafter(run, request)
     return result, request
 
@@ -365,7 +388,9 @@ def draft_and_review(  # craftsman-ignore: WARN-PY001 (the run plus what retriev
         body, issues = checked(run, result)
         if issues:  # one rewrite with the issues (DRF-01, DRF-02, DRF-08)
             run.status("drafting", "Rewriting")
-            fix = DraftRequest(question, chunks, request.max_sentences, request.full, tuple(issues))
+            fix = DraftRequest(
+                question, chunks, request.max_sentences, request.full, tuple(issues), request.style
+            )
             result = ask_drafter(run, fix)
             run.status("reviewing", "Reviewing")
             body, issues = checked(run, result)
@@ -417,7 +442,11 @@ def route_question(run: Run) -> int:
     if Redaction(run.question["text"], ()).empty:  # PII-07: nothing left but placeholders
         run.note.update({"route": "fallback", "pii_types": json.loads(run.question["pii_types"])})
         return run.fallback([])
-    found = classify_question(run)
+    injection = check_injection(run)
+    if injection and only_instruction(run.question["text"]):  # INJ-02: nothing to answer
+        run.note.update({"route": "injection", "pii_types": json.loads(run.question["pii_types"])})
+        return run.fallback([])
+    found = classify_question(run, injection)
     vector = embed_question(run, found)
     route = route_for(found.intent)
     if route == "refusal":
