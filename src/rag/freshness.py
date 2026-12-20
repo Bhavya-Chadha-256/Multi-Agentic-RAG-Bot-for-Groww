@@ -30,7 +30,8 @@ from rag.index import (
 )
 from rag.sources import Source
 
-MIN_TEXT_CHARS = 500
+MIN_TEXT_CHARS = 100  # an absolute floor; short help answers are legitimately 300-500 characters
+MIN_SHARE_OF_BEFORE = 0.3  # a page that shrinks to under 30% of its indexed text is suspect
 NOISY_STREAK = 3
 BLOCK_WORDS = re.compile(
     r"access denied|captcha|enable javascript|sign in to continue|request blocked|forbidden", re.IGNORECASE
@@ -64,11 +65,13 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def sanity_problem(text: str) -> str:
-    """A block page or a nearly empty page is not a new version of the source (SRC-03)."""
-    if len(text.strip()) < MIN_TEXT_CHARS:
-        return f"only {len(text.strip())} characters of text"
-    if BLOCK_WORDS.search(text[:2000]) and len(text) < 5 * MIN_TEXT_CHARS:
+def sanity_problem(text: str, before: int) -> str:
+    """A block page or a nearly empty page is not a new version of the source (SRC-03). `before` is the
+    length of the text indexed for the source now."""
+    size = len(text.strip())
+    if size < MIN_TEXT_CHARS or (before and size < MIN_SHARE_OF_BEFORE * before):
+        return f"only {size} characters of text (indexed now: {before})"
+    if BLOCK_WORDS.search(text[:2000]) and size < 2_500:
         return "looks like a block page"
     return ""
 
@@ -148,7 +151,10 @@ def check_source(conn: sqlite3.Connection, source: Source, tools: Tools) -> Outc
     except Exception as error:  # noqa: BLE001 - an unparseable file keeps the old chunks (SRC-06)
         return mark_failed(conn, source, f"could not parse: {type(error).__name__}")
     text = drop_performance(text) if source.type in FUND_PAGE_TYPES else text
-    problem = sanity_problem(text)
+    before = conn.execute(
+        "SELECT COALESCE(SUM(LENGTH(text)), 0) FROM chunks WHERE source_id = ?", (source.id,)
+    )
+    problem = sanity_problem(text, before.fetchone()[0])
     if problem:
         return mark_failed(conn, source, problem)
     if text_hash(text) == row[2]:
