@@ -1,3 +1,127 @@
+# Groww support and product pulse (capstone)
+
+A deployed Streamlit app that runs Groww's support and product feedback loop as one system. A weekly loop turns Play Store reviews into a pulse and a factual explainer. A response loop turns investor questions about five HDFC mutual funds into cited, compliance-checked reply drafts. The loops feed each other, and nothing reaches Google Docs or Gmail until a human approves that exact action.
+
+## Where things are
+
+| Document | Read it for |
+|---|---|
+| [ProblemStatement.md](ProblemStatement.md) | What to build: limits, wording, screens, sources, targets. The source of truth for requirements |
+| [Architecture.md](Architecture.md) | How it fits together: parts, packages, data files, the approval gate, the eight rules |
+| [Implementation.md](Implementation.md) | The build plan: eight phases, tasks, exit checks. **Start every session at its "Status and handoff" section** |
+| [EdgeCase.md](EdgeCase.md) | Unusual cases with IDs, and what must happen in each |
+| [Evaluation.md](Evaluation.md) | The single source of truth for evaluation: 25 evals, the 200-row golden set, judge prompts, the day 1 Groq budget, the results record |
+
+`../Context Document/Problem Statement` is a copy of ProblemStatement.md, kept for sharing. Never edit the copy.
+
+## Current state
+
+- This repo is a clone of `groww-review-analyser` with its remote pointed at the capstone repo, `Multi-Agentic-RAG-Bot-for-Groww`, which is still empty. Nothing has been committed or pushed since the clone.
+- The setup steps are done: the Milestone 3 documents are in `docs/milestone-3/`, the nutrition bot's index scripts are in `scripts/rag/`, and the five capstone documents are in the repo root. The only capstone code so far is `scripts/publish_eval_results.py`, which publishes eval results to the public repo.
+- Beside this repo sit `../gmail-gdocs-mcp` (the MCP server), `../reference/rag-nutrition` (read-only) and `../eval-rubrics` (the public, read-only eval results page; see Evaluation.md, "Public results page").
+- The five documents in this repo are the working copies. The copies in the folder above are the originals from before the clone; do not edit those.
+- Package names for new code are fixed in Architecture.md section 4. Paths inside the existing repos come from the brief; where the real code differs, the code is right, and the path is corrected in every document that names it.
+- The next step is the reuse map (Implementation.md, "Before the build"). No code before that and the user's go-ahead.
+
+## How to work in a session
+
+1. Read "Status and handoff" in Implementation.md. Do not re-read whole documents; open only the sections the current phase lists under "Read first".
+2. Work on one phase per session, tasks in order.
+3. Run the test suite after each task. Fix only what breaks.
+4. A phase is done only when its exit checks pass. Then update the status table and the handoff note.
+5. If a task is wrong or impossible, record it under "Open questions" and stop.
+
+## Rules that must never break
+
+These are the eight rules in Architecture.md section 2. Each is enforced by code and has a test.
+
+1. **One writer per database file.** Scheduled jobs write `pipeline.db`; the app writes `app.db`. Neither writes the other's file.
+2. **Only approved actions reach Google.** One function in `approvals/` calls MCP. It takes an action ID and refuses unless that action is approved and has not run.
+3. **Jobs cannot reach Google.** Job code imports no MCP code and is given no MCP token.
+4. **Personal data is removed first.** The redactor runs at every entry point before anything is stored, logged or sent to a model.
+5. **Code overrides the LLM, never the reverse.** If code flags advice, the question is advice.
+6. **The LLM writes no numbers.** Counts, shares, dates and word counts come from code.
+7. **Untrusted text is data.** Reviews, questions, fetched pages and staff-typed text enter prompts only inside JSON fields.
+8. **Failed output never looks passing.** It is rewritten once or flagged.
+
+Also fixed:
+
+- Never map or call `gmail_send_email`. The app creates Gmail drafts only, and never sends a reply to an investor.
+- No investment advice, fund comparisons, return figures or performance data, anywhere.
+- Only official sources on the allowed domains (hdfcfund.com, amfiindia.com, sebi.gov.in, investor.sebi.gov.in, groww.in, their subdomains, and mutualfundssahihai.com).
+- When two rules could apply, the stricter one wins: redact more, refuse sooner, and do not write to Google when unsure.
+
+## Reuse, never rebuild
+
+| Existing code | What to do |
+|---|---|
+| `src/pulse/` (the weekly review pipeline) | Change it only where ProblemStatement.md "What changes" says |
+| `../gmail-gdocs-mcp` (the MCP server) | Add the `gmail_create_draft` tool. Nothing else |
+| `scripts/rag/` (the nutrition bot's index scripts) | Copied as they are. Change only corpus and metadata |
+| `../reference/rag-nutrition/lib/` | Read-only. Translate `scopeGuard`, `retriever`, `relevanceGate`, `promptBuilder`, `schema` and `groq` to Python one-to-one, same names and thresholds, then extend. Do not copy its Next.js app |
+
+- Copy files with shell commands (`cp`, `git mv`). Never retype existing code.
+- Never rewrite a working module or a passing test.
+- Read READMEs, architecture docs and grep results first. Open a source file only to change it.
+
+## One day's Groq quota
+
+The app must be built, deployed, live and submitted on **one day's Groq quota: 100 requests per model**. After submission each day brings a fresh quota. This is the tightest constraint in the project.
+
+- Make no Groq call before day 1 in Phase 7. `LLM_LIVE` stays off until then.
+- Use Claude instead: write each model's JSON output for the exact prompt in rehearsal runs, label reviews through the import command, write the golden set, and judge eval outputs.
+- Never report a rehearsal score as the app's score. Label it as rehearsal.
+- On day 1, follow the order in Evaluation.md ("Day 1, in order") and stay inside each activity's allocation in `config/groq_budget.yaml`. Show the ledger after each step.
+- The first priority on day 1 is that the deployed app answers real questions without trouble. Eval steps never use the requests kept for live questions.
+- If a step would exceed its allocation, stop and report. A fault that needs more requests waits for the next day's quota.
+- The full live validation and the blind test run after submission. The blind test runs once, after prompts, thresholds and models are frozen.
+
+## LLM and token rules
+
+- Runtime LLM is the Groq free tier only, one account, one key, no paid fallback. Each model allows 100 requests a day; requests, not tokens, are the tight limit.
+- Models: `openai/gpt-oss-120b` (drafter, pulse, explainer, comparison), `openai/gpt-oss-20b` (orchestrator, sufficiency check, replanning, daily classification), `qwen/qwen3.8-27b` (reviewer). The eval judge is Claude, not a Groq model. Questions get a second injection check from `meta-llama/llama-prompt-guard-2-86m`, which has its own daily quota. Embeddings run locally: `jinaai/jina-embeddings-v2-small-en` through ONNX.
+- Code before any LLM call. Call a model only when code is unsure. Small models for small jobs.
+- Every new LLM call needs a token estimate and must follow the low-token rules in ProblemStatement.md.
+- Accuracy is never traded for tokens. When the budget runs out, questions wait; they are never answered with fewer steps.
+- Tests use stubbed responses. No test calls Groq.
+- Backfill review labels are written by Claude through the import command, not by Groq. Never label the human gold set.
+
+## Stack
+
+Python 3.12, uv, ruff, pytest. Streamlit multipage app on Streamlit Community Cloud. SQLite (`pipeline.db`, `app.db`) synced through a private GitHub data repo. GitHub Actions for the four scheduled jobs. The existing MCP server on Render. Pydantic for strict JSON output.
+
+Take the exact test, lint and run commands from the analyser's existing `CLAUDE.md` once the repo is cloned; do not guess them.
+
+## Conventions
+
+- **Tests:** every guard in `guard/` is a plain function with its own unit tests. Every case in EdgeCase.md gets at least one test, named with its case ID (for example `PII-03`).
+- **Time:** weeks are ISO year plus week number, worked out in IST in code, never from the server's clock.
+- **Prompts:** one versioned file per agent in `prompts/`, under 300 tokens. The version is stored on every draft and eval run.
+- **Config, not code:** sources, topics, the topic-to-source map, models, thresholds and limits live in `config/`.
+- **Test data:** all synthetic. No real investor question, name or number.
+- **Secrets:** in Streamlit secrets and GitHub Actions secrets, never in a repo. `MCP_AUTH_TOKEN` and `APP_PASSWORD` go to Streamlit only.
+- **File names:** the five documents keep their capitalised names. The older Milestone 3 documents with similar lowercase names live in `docs/milestone-3/` and are for reference only.
+
+## Keeping the documents in step
+
+- The five documents must agree. A change to behaviour is made in every document it touches, in the same session.
+- ProblemStatement.md wins on requirements. Architecture.md wins on structure. If they conflict, fix the conflict; do not work around it.
+- New documents describe only new parts and link to `docs/milestone-3/` for reused ones.
+- Evaluation.md wins on evaluation, including over the Evaluations section of ProblemStatement.md.
+- Record eval results in Evaluation.md under "Results record". Add rows; do not overwrite earlier ones.
+
+## Working with the user
+
+- When a document is inconsistent or a design choice is open, decide it, apply it everywhere it matters, and report the decision and the reason. Do not stop to ask.
+- The exceptions are the go-ahead after the reuse map, and anything a task in Implementation.md says to confirm first.
+- Report plainly what was done, what was not verified, and any known weakness.
+
+---
+
+# Conventions inherited from groww-review-analyser
+
+Everything below is the analyser's original guidance. It stays in force wherever the capstone rules above do not say otherwise.
+
 # CLAUDE.md — Groww Weekly Review Pulse
 
 Python CLI (`pulse`) that turns public Groww app-store reviews into a ≤250-word weekly pulse, published to Google Docs plus a Gmail draft through MCP.
