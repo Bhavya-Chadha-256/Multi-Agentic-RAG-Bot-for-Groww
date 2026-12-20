@@ -69,6 +69,16 @@ class ChunkIndex:
     def __len__(self) -> int:
         return len(self.rows)
 
+    def following(self, chunk_id: str) -> dict | None:
+        """The next chunk of the same document, or None. Chunk IDs are '<source>-<position>'."""
+        if not hasattr(self, "_positions"):
+            self._positions = {row["chunk_id"]: number for number, row in enumerate(self.rows)}
+        number = self._positions.get(chunk_id)
+        if number is None or number + 1 >= len(self.rows):
+            return None
+        after = self.rows[number + 1]
+        return after if after["doc_id"] == self.rows[number]["doc_id"] else None
+
     def mask(self, where: RetrievalFilter | None) -> np.ndarray:
         keep = np.ones(len(self.rows), dtype=bool)
         if where and where.source_ids is not None:

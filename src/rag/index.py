@@ -47,9 +47,26 @@ def load_script(name: str) -> ModuleType:
     return module
 
 
+SIGNED_PERCENT = re.compile(r"(?<![\w.])[+\-−]\s?\d+(?:\.\d+)?\s?%")
+PERIOD_HEADER = re.compile(r"\|\s*(?:1|3|5|10)\s*Y\s*\|", re.IGNORECASE)
+LONE_PERCENT = re.compile(r"^\W*\d+(?:\.\d+)?\s?%\W*$")
+HOLDING_ROW = re.compile(r"\|\s*(?:Equity|Debt|Repo|Cash|Others?)\s*\|\s*\d+(?:\.\d+)?\s?%", re.IGNORECASE)
+
+
 def drop_performance(text: str) -> str:
-    """Remove lines about returns, ratings or rankings; keep the fact fields."""
-    return "\n".join(line for line in text.split("\n") if not PERFORMANCE.search(line))
+    """Remove lines about returns, ratings or rankings; keep the fact fields.
+
+    Also drops table rows of returns, which name no "return": a row with a signed percentage such as
+    "+12.21%", period headers such as "| 1Y | 3Y |", a percentage alone on a line, and portfolio holding
+    rows (EdgeCase RTE-15: performance is never indexed; holdings answer no topic)."""
+    return "\n".join(
+        line
+        for line in text.split("\n")
+        if not any(
+            pattern.search(line)
+            for pattern in (PERFORMANCE, SIGNED_PERCENT, PERIOD_HEADER, LONE_PERCENT, HOLDING_ROW)
+        )
+    )
 
 
 def doc_date(source: Source) -> str | None:

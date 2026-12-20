@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 
+from agents.drafter import trim
 from agents.prompts import load_agent_prompt
 from agents.schemas import ReviewOut
 from guard.reply import Supporting, check_reply
@@ -31,7 +32,9 @@ def code_review(body: str, chunk: RetrievedChunk) -> Verdict:
 
 def model_review(llm: object, sentences: list[str], chunk: RetrievedChunk) -> Verdict:
     system = load_agent_prompt("reviewer").text
-    user = json.dumps({"answer": " ".join(sentences), "passage": chunk.content}, ensure_ascii=False)
+    answer = " ".join(sentences)
+    passage = trim(chunk.content, answer)  # about 250 tokens around the answer's words keeps it near 700
+    user = json.dumps({"answer": answer, "passage": passage}, ensure_ascii=False)
     try:
         out = llm.structured(LLMRequest("review", system, user, ReviewOut))
     except LLMSchemaError:

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from rag.agentic import Move, Query, RetrievalRun, Searcher, default_plan, fund_scope
+from rag.agentic import Move, Query, RetrievalRun, Scope, Searcher, default_plan, fund_scope
 from rag.retriever import ChunkIndex
 from rag.sources import Source
 
@@ -141,3 +141,30 @@ def test_a_valid_source_choice_searches_that_source_alone() -> None:
         Query("q", "exit_load", "hdfc_mid_cap")
     )
     assert result.passed and result.rounds[1].scope == "source 3"
+
+
+def test_a_top_chunk_carries_the_next_chunk_of_its_document() -> None:
+    rows = [
+        {
+            "chunk_id": cid,
+            "doc_id": doc,
+            "content": text,
+            "document_name": "Doc",
+            "publisher": "HDFC AMC",
+            "year": "2026",
+            "section_heading": "",
+            "source_url": "https://www.hdfcfund.com/x",
+            "fund": "multiple",
+        }
+        for cid, doc, text in [
+            ("06-0111", 6, PASSAGE.format("HDFC Mid Cap Fund page")),
+            ("06-0112", 6, "Benchmark: NIFTY Midcap 150 Index (TRI)."),
+            ("07-0000", 7, PASSAGE.format("another document")),
+        ]
+    ]
+    index = ChunkIndex(rows, np.vstack([unit(1, 0, 0, 0), unit(0, 1, 0, 0), unit(0, 0, 1, 0)]))
+    chunks, _ = Searcher(index, lambda text: unit(1, 0, 0, 0)).search(
+        Query("benchmark?", "benchmark", "multiple"), Scope("test", frozenset({6, 7}))
+    )
+    assert "NIFTY Midcap 150" in chunks[0].content
+    assert index.following("06-0112") is None

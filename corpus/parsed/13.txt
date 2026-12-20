@@ -1,74 +1,10 @@
 
-1 year | ₹60,000 | ₹64,133 |  | +6.89%
-3 years | ₹1,80,000 | ₹2,00,160 |  | +11.20%
-5 years | ₹3,00,000 | ₹4,20,949 |  | +40.32%
-10 years | ₹6,00,000 | ₹13,18,578 |  | +119.76%
 
 ## Holdings (62)
 
 Name | Sector | Instruments | Assets
-ICICI Bank Ltd | Financial | Equity | 10.20%
-HDFC Bank Ltd | Financial | Equity | 8.62%
-Axis Bank Ltd | Financial | Equity | 5.86%
-Kotak Mahindra Bank Ltd | Financial | Equity | 5.31%
-State Bank of India | Financial | Equity | 4.84%
-Bharti Airtel Ltd | Technology | Equity | 4.83%
-Maruti Suzuki India Ltd | Consumer Discretionary | Equity | 4.53%
-HCL Technologies Ltd | Technology | Equity | 3.04%
-SBI Life Insurance Company Ltd | Financial | Equity | 2.84%
-Reliance Industries Ltd | Energy & Utilities | Equity | 2.73%
-Zomato Ltd | Technology | Equity | 2.55%
-Hyundai Motor India Ltd. | Consumer Discretionary | Equity | 2.36%
-Apollo Hospitals Enterprise Ltd | Healthcare | Equity | 1.68%
-Bajaj Auto Ltd | Consumer Discretionary | Equity | 1.61%
-Britannia Industries Ltd | Consumer Staples | Equity | 1.60%
-Larsen & Toubro Ltd | Industrials | Equity | 1.57%
-Tata Steel Ltd | Materials | Equity | 1.48%
-JSW Steel Ltd | Materials | Equity | 1.46%
-Bosch Ltd | Consumer Discretionary | Equity | 1.42%
-Interglobe Aviation Ltd | Industrials | Equity | 1.37%
-Dr. Lal Pathlabs Ltd | Healthcare | Equity | 1.36%
-Karur Vysya Bank Ltd | Financial | Equity | 1.25%
-Hindustan Aeronautics Ltd | Industrials | Equity | 1.17%
-Jubilant FoodWorks Ltd | Consumer Discretionary | Equity | 1.13%
-Tech Mahindra Ltd | Technology | Equity | 1.13%
-Metropolis Healthcare Ltd | Healthcare | Equity | 1.12%
-Alkem Laboratories Ltd | Healthcare | Equity | 1.10%
-ICICI Lombard General Insurance Company Ltd | Financial | Equity | 1.07%
-Cipla Ltd | Healthcare | Equity | 1.07%
-Mphasis Ltd | Technology | Equity | 1.02%
-Infosys Ltd | Technology | Equity | 1.02%
-Star Health & Allied Insurance Co. Ltd | Financial | Equity | 1.02%
-Cummins India Ltd | Industrials | Equity | 1.02%
-IIFL Wealth Management Ltd | Financial | Equity | 1.00%
-United Spirits Ltd | Consumer Staples | Equity | 0.99%
-JSW Energy Ltd | Energy & Utilities | Equity | 0.92%
-Hindustan Unilever Ltd | Consumer Staples | Equity | 0.92%
-Power Grid Corporation of India Ltd | Energy & Utilities | Equity | 0.90%
-Lupin Ltd | Healthcare | Equity | 0.88%
-ICICI Prudential Asset Management Company Ltd. | Financial | Equity | 0.87%
-PB Fintech Ltd | Financial | Equity | 0.87%
-Eicher Motors Ltd | Consumer Discretionary | Equity | 0.86%
-Godrej Consumer Products Ltd | Consumer Staples | Equity | 0.79%
-Mahindra & Mahindra Ltd | Consumer Discretionary | Equity | 0.73%
-Chalet Hotels Ltd | Consumer Discretionary | Equity | 0.73%
-Bharat Electronics Ltd | Industrials | Equity | 0.72%
-Havells India Ltd | Consumer Discretionary | Equity | 0.71%
-Birla Corporation Ltd | Materials | Equity | 0.49%
-Suven Pharmaceuticals Ltd | Healthcare | Equity | 0.42%
-The Ramco Cements Ltd | Materials | Equity | 0.39%
-LG Electronics India Ltd. | Consumer Discretionary | Equity | 0.37%
 GOVERNMENT OF INDIA 31719 GOI 20JU27 7.38 FV RS 100 | Entities | GOI Securities | 0.30%
-ABB India Ltd | Industrials | Equity | 0.29%
-Cyient Ltd | Technology | Equity | 0.26%
-TeamLease Services Ltd | Industrials | Equity | 0.25%
-Rubicon Research Ltd. | Healthcare | Equity | 0.25%
-Hitachi Energy India Ltd | Industrials | Equity | 0.19%
-Repo | Unspecified | Repo | 0.18%
-Tata Motors Ltd | Industrials | Equity | 0.15%
 Net Current Assets | Unspecified | Net Current Assets | 0.07%
-JK Lakshmi Cement Ltd | Materials | Equity | 0.07%
-SBI Funds Management Ltd | Financial | Equity | 0.05%
 
 ### Minimum investments
 
@@ -76,8 +12,6 @@ SBI Funds Management Ltd | Financial | Equity | 0.05%
 
 
 
-Name | 3Y | 5Y | 10Y | All
-Category average (Equity ELSS) | +10.1% | +12.4% | +14.8% | +17.3%
 Rank (Equity ELSS) | 9 | 3 | 19 | --
 
 ## Understand terms

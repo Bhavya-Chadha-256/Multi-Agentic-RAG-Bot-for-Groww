@@ -21,7 +21,7 @@ The model calls are passed in (`Planner`), because rag/ may not import agents/.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Protocol
 
 import numpy as np
@@ -131,7 +131,16 @@ class Searcher:
             boost = TOPIC_BOOST if any(term in text for term in terms) else 0.0
             return chunk.similarity_score + boost + (FUND_BOOST if fund and chunk.fund == fund else 0.0)
 
-        return sorted(found, key=ranked, reverse=True)[:TOP_K], found[0].similarity_score
+        top = sorted(found, key=ranked, reverse=True)[:TOP_K]
+        return [self.with_next(chunk) for chunk in top[:DRAFT_CHUNKS]] + top[DRAFT_CHUNKS:], found[
+            0
+        ].similarity_score
+
+    def with_next(self, chunk: RetrievedChunk) -> RetrievedChunk:
+        """The chunk with the next one of its document appended: a fact often sits just past a heading
+        (the factsheet's "HDFC Mid Cap Fund" page start, then its benchmark). Trimming keeps it short."""
+        after = self.index.following(chunk.chunk_id)
+        return replace(chunk, content=f"{chunk.content}\n{after['content']}") if after else chunk
 
 
 @dataclass

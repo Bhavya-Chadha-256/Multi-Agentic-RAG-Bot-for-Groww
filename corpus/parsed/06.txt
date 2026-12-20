@@ -282,7 +282,6 @@ Going forward, trade deficit is likely to remain contained on back of healthy me
 |NONG net imports|38|47|9.0|
 |Invisibles surplus/(deficit)|81.8|69.5|-12.3|
 |**Current Account Deficit(CAD)**|**6.2**|**19.2**|13.0|
-|_As % of GDP_|_-0.7%_|_-2.0%_|-1.4%|
 |Capital Account surplus/(deficit)|-3.7|93.3|97.0|
 |FDI|3.4|6.1|2.7|
 |FPI|-9.6|0.3|9.9|
@@ -4808,7 +4807,6 @@ CATEGORY OF SCHEME MULTI ASSET ALLOCATION FUND
 |**Date Of Inception / Allot**<br>August 17,2005|**ment**|
 |---|---|
 |**#Benchmark Name**||
-|65% Nifty 50 TRI + 22.5% Nifty Comp<br>Index +10% Domestic Price of Gold<br>Domestic Price of Silver|osite Debt<br>+ 2.5%|
 |**NAV**<br> **(As On NOVEMBER 30, 2026)**|**NAV Per**<br>**Unit(₹)**|
 |Regular Plan-Growth Option|77.396|
 |Regular Plan - IDCW Option|17.614|
@@ -5373,7 +5371,6 @@ CATEGORY OF FOF Hybrid FOF
 |**Date Of Inception / Allotment**<br>May 05, 2021|
 |---|
 |**#Benchmark Name**|
-|50% NIFTY 50 TRI + 40% NIFTY Composite<br>Debt Index + 10% Gold derived as per<br>regulatorynorms|
 |**NAV**<br> **(As On NOVEMBER 30, 2026)**<br>**NAV Per**<br>**Unit(₹)**|
 |Regular Plan-Growth Option<br>19.901|
 |Regular Plan-IDCW Option<br>19.901|
@@ -9692,7 +9689,6 @@ CATEGORY OF FOF Hybrid FOF (Domestic)
 |**Date Of Inception / Allot**<br>February 06, 2012|**ment**|
 |---|---|
 |**#Benchmark Name**||
-|40% NIFTY 50 Arbitrage Index (TRI<br>NIFTY Composite Debt Inde|) + 60%<br>x|
 |**NAV**<br> **(As On NOVEMBER 30, 2026)**|**NAV Per**<br>**Unit(₹)**|
 |Regular Plan-Growth Option|41.6915|
 |Regular Plan - IDCW Option|36.5335|

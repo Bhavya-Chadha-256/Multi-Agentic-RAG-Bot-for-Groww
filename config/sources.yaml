@@ -10,35 +10,35 @@ sources:
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_large_cap
-    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    topics: [expense_ratio, exit_load]
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct"
   - id: 2
     name: "HDFC Mid Cap Fund (Direct)"
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_mid_cap
-    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    topics: [expense_ratio, exit_load, min_investment]
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct"
   - id: 3
     name: "HDFC Small Cap Fund (Direct)"
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_small_cap
-    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    topics: [expense_ratio, exit_load]
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct"
   - id: 4
     name: "HDFC Flexi Cap Fund (Direct)"
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_flexi_cap
-    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer]
+    topics: [expense_ratio, exit_load, min_investment]
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct"
   - id: 5
     name: "HDFC ELSS Tax Saver Fund (Direct)"
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_elss
-    topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer, lock_in]
+    topics: [expense_ratio, min_investment, lock_in]
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct"
     url_note: "the page moved here; saved by hand on 2026-12-21 because the site blocks automated downloads"
   - id: 6
@@ -71,35 +71,35 @@ sources:
     publisher: "Groww"
     type: groww_fund_page
     fund: hdfc_large_cap
-    topics: [expense_ratio, exit_load, min_investment]
+    topics: [expense_ratio]
     url: "https://groww.in/mutual-funds/hdfc-top-200-direct-growth"
   - id: 10
     name: "HDFC Mid Cap Fund Direct Growth"
     publisher: "Groww"
     type: groww_fund_page
     fund: hdfc_mid_cap
-    topics: [expense_ratio, exit_load, min_investment]
+    topics: [expense_ratio]
     url: "https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth"
   - id: 11
     name: "HDFC Small Cap Fund Direct Growth"
     publisher: "Groww"
     type: groww_fund_page
     fund: hdfc_small_cap
-    topics: [expense_ratio, exit_load, min_investment]
+    topics: [expense_ratio]
     url: "https://groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth"
   - id: 12
     name: "HDFC Flexi Cap Direct Plan Growth"
     publisher: "Groww"
     type: groww_fund_page
     fund: hdfc_flexi_cap
-    topics: [expense_ratio, exit_load, min_investment]
+    topics: [expense_ratio]
     url: "https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth"
   - id: 13
     name: "HDFC ELSS Tax Saver Fund Direct Plan Growth"
     publisher: "Groww"
     type: groww_fund_page
     fund: hdfc_elss
-    topics: [expense_ratio, exit_load, min_investment, lock_in]
+    topics: [expense_ratio]
     url: "https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth"
   - id: 14
     name: "SEBI (Mutual Funds) Regulations, 2026"

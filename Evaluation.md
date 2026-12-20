@@ -485,6 +485,7 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 | Date | Run | Golden version | Prompt versions | Route | Retrieval | Answer | Citation | Refusals | Format | Faithfulness | Leaks | Injections | Repeat | Median tokens |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-21 | Baseline: retrieval only, no model call (train and validation rows with expected source) | v1 | none | | 54 / 62 (87%) | | | | | | | | | |
+| 2026-12-21 | Retrieval only, after contextual embeddings and the fund-first plan: expected key fact in the drafter's top 3 chunks (old index: 22 / 62) | v1 | none | | 39 / 62 (63%) fact in top 3 | | | | | | | | | |
 | | Day 1: live validation (25 rows) | | | | | | | | | | | | | |
 | | Later: full live validation (100 rows) | | | | | | | | | | | | | |
 | | Later: test (blind, 50 rows) | | | | | | | | | | | | | |
@@ -525,6 +526,7 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 | Gate threshold, high | 0.75 | 0.91 | Tuned 2026-12-21, retrieval only, train and validation rows, all 57 sources indexed at the time (53 since four empty ones were dropped): above every uncovered row's top score (max 0.906) |
 | Gate threshold, low | 0.45 | 0.78 | Below every answerable row's top score (min 0.790). Most questions fall in the grey band |
 | Grouping threshold | | | |
+| Gate threshold, low | 0.78 | 0.76 | Re-tuned 2026-12-21 after chunks were embedded with their document name and return tables removed; measured on the agent's first search step: below every row whose fact reached the top 3 (min 0.770); uncovered rows 0.729 to 0.873. High stays 0.91 |
 | Answer cache threshold | | | |
 
 ## Appendix: prompts for the build agent

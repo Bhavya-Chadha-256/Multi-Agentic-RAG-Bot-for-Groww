@@ -249,24 +249,24 @@ Templates (wording to refine during the build):
 
 ### Source list
 
-The corpus is the 53 official sources below, above the course’s minimum of 30. Numbers 20, 24, 31 and 49 were dropped on 2026-12-21 because they have no usable text (an image-only PDF, a glossary that loads its text in the browser, and two Groww help pages that send no answer); the other numbers are kept so citations and the golden set still match. Rows are grouped by what they answer. The Topics column uses the orchestrator’s topic names, so the table is also the starting topic-to-source map. Per-scheme SIDs and KIMs are not indexed separately: the Common Equity KIM (row 7) covers all five schemes, and each scheme page links to the full documents. Before indexing, the build agent checks that each URL still loads and shows the expected content, and replaces any that moved with the same document’s new official URL.
+The corpus is the 53 official sources below, above the course’s minimum of 30. Numbers 20, 24, 31 and 49 were dropped on 2026-12-21 because they have no usable text (an image-only PDF, a glossary that loads its text in the browser, and two Groww help pages that send no answer); the other numbers are kept so citations and the golden set still match. Rows are grouped by what they answer. The Topics column uses the orchestrator’s topic names, so the table is also the starting topic-to-source map. On 2026-12-21 each fund page kept only the topics its text states (the scheme pages show no fund manager or benchmark index, and the Groww fund pages only the expense ratio); the KIM and the factsheet cover the rest. Per-scheme SIDs and KIMs are not indexed separately: the Common Equity KIM (row 7) covers all five schemes, and each scheme page links to the full documents. Before indexing, the build agent checks that each URL still loads and shows the expected content, and replaces any that moved with the same document’s new official URL.
 
 | # | Source | Publisher | Topics | URL |
 |---|---|---|---|---|
 | | **Fund facts** | | | |
-| 1 | HDFC Large Cap Fund (Direct) | HDFC AMC | expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer | `hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct` |
-| 2 | HDFC Mid Cap Fund (Direct) | HDFC AMC | Same as row 1 | `hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct` |
-| 3 | HDFC Small Cap Fund (Direct) | HDFC AMC | Same as row 1 | `hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct` |
-| 4 | HDFC Flexi Cap Fund (Direct) | HDFC AMC | Same as row 1 | `hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct` |
-| 5 | HDFC ELSS Tax Saver Fund (Direct) | HDFC AMC | Same as row 1, plus lock_in | `hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver/direct` |
+| 1 | HDFC Large Cap Fund (Direct) | HDFC AMC | expense_ratio, exit_load | `hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct` |
+| 2 | HDFC Mid Cap Fund (Direct) | HDFC AMC | expense_ratio, exit_load, min_investment | `hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct` |
+| 3 | HDFC Small Cap Fund (Direct) | HDFC AMC | expense_ratio, exit_load | `hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct` |
+| 4 | HDFC Flexi Cap Fund (Direct) | HDFC AMC | expense_ratio, exit_load, min_investment | `hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct` |
+| 5 | HDFC ELSS Tax Saver Fund (Direct) | HDFC AMC | expense_ratio, min_investment, lock_in | `hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver/direct` |
 | 6 | Factsheet (monthly, all schemes; read the latest PDF from this page) | HDFC AMC | fund_manager, benchmark, category, cut_off_nav | `hdfcfund.com/investor-services/factsheets` |
 | 7 | Common Equity KIM (Nov 28, 2025) | HDFC AMC | All fund facts for the five schemes, including cut_off_nav | `files.hdfcfund.com/.../Common Equity KIM dated November 28, 2025.pdf` |
 | 8 | Statement of Additional Information (June 30, 2026, with addenda) | HDFC AMC | kyc, withdrawals, nominee, sip_changes | `files.hdfcfund.com/.../SAI with updated Addendum dated July 27, 2026.pdf` |
-| 9 | HDFC Large Cap Fund Direct Growth | Groww | expense_ratio, exit_load, min_investment | `groww.in/mutual-funds/hdfc-top-200-direct-growth` |
-| 10 | HDFC Mid Cap Fund Direct Growth | Groww | Same as row 9 | `groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth` |
-| 11 | HDFC Small Cap Fund Direct Growth | Groww | Same as row 9 | `groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth` |
-| 12 | HDFC Flexi Cap Direct Plan Growth | Groww | Same as row 9 | `groww.in/mutual-funds/hdfc-equity-fund-direct-growth` |
-| 13 | HDFC ELSS Tax Saver Fund Direct Plan Growth | Groww | Same as row 9, plus lock_in | `groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth` |
+| 9 | HDFC Large Cap Fund Direct Growth | Groww | expense_ratio | `groww.in/mutual-funds/hdfc-top-200-direct-growth` |
+| 10 | HDFC Mid Cap Fund Direct Growth | Groww | expense_ratio | `groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth` |
+| 11 | HDFC Small Cap Fund Direct Growth | Groww | expense_ratio | `groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth` |
+| 12 | HDFC Flexi Cap Direct Plan Growth | Groww | expense_ratio | `groww.in/mutual-funds/hdfc-equity-fund-direct-growth` |
+| 13 | HDFC ELSS Tax Saver Fund Direct Plan Growth | Groww | expense_ratio | `groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth` |
 | | **Regulators and AMFI** | | | |
 | 14 | SEBI (Mutual Funds) Regulations, 2026 | SEBI | charges, category | `sebi.gov.in/legal/regulations/jan-2026/...mutual-funds-regulations-2026_99173.html` |
 | 15 | Master Circular for Mutual Funds (Mar 20, 2026) | SEBI | charges, exit_load, withdrawals, riskometer, cut_off_nav | `sebi.gov.in/legal/master-circulars/mar-2026/master-circular-for-mutual-funds_100491.html` |

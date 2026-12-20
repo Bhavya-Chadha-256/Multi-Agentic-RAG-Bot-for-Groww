@@ -59,6 +59,20 @@ def test_fund_pages_lose_return_and_rating_lines_but_keep_facts() -> None:  # ta
     assert "returns" not in kept and "Rating" not in kept
 
 
+def test_rte_15_return_tables_without_the_word_return_are_dropped() -> None:
+    page = (
+        "| Name | 1Y | 3Y | Fund Size(Cr)\n"
+        " | Invesco India Large Cap Fund Direct Growth | +12.21% | +13.90% | 2,355\n"
+        "Category average (Equity Large Cap) | +9.4% | +11.5%\n"
+        "Expense ratio 1.01%\nExit load 1.00% within 1 year\n"
+        "13.33%\nICICI Bank Ltd | Financial | Equity | 10.36%"
+    )
+    kept = drop_performance(page)
+    assert "+12.21%" not in kept and "+9.4%" not in kept and "1Y" not in kept
+    assert "13.33%" not in kept and "ICICI" not in kept
+    assert "Expense ratio 1.01%" in kept and "Exit load 1.00%" in kept
+
+
 def test_document_dates_come_from_the_source_name() -> None:
     assert doc_date(source(name="Master Circular for Mutual Funds (Mar 20, 2026)")) == "2026-03-20"
     assert doc_date(source(name="SAI (June 30, 2026, with addenda)")) == "2026-06-30"
