@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --extra dev --extra eval --extra app
+      - run: uv sync --frozen --extra dev --extra eval --extra app --extra corpus  # corpus: the index tests
       - run: uv run ruff check .
       - run: uv run pytest -q
         env:
