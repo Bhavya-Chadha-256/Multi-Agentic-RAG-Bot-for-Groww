@@ -5,7 +5,13 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-FOOD = re.compile(r"\b(food|nutrition|nutrient|dietary|diet|calorie|vitamin|saksham|fssai|recipe)\b", re.I)
+# Markers of the nutrition bot's documents. Plain "food" is allowed: HDFC's market commentary discusses
+# food prices, which is finance content.
+FOOD = re.compile(
+    r"\b(nutrition|nutrient|dietary|calorie|vitamin|saksham|fssai|foodsafety\.gov|food safety|"
+    r"food poisoning|eatwell|healthy diet|recipe)\b",
+    re.I,
+)
 DATA_FOLDERS = ("corpus/parsed", "config", "evals", "deploy", "tests/fixtures")
 
 

@@ -98,3 +98,16 @@ def test_a_good_page_is_saved_with_its_hash() -> None:
     result = fetch_with(lambda request: httpx.Response(200, text="<p>" + "facts " * 1000 + "</p>"))
     assert result.ok and result.kind == "html" and len(result.sha256) == 64
     assert (pytest.tmp_corpus / "raw" / "99.html").exists()
+
+
+def test_the_latest_factsheet_is_read_from_the_page_and_index_factsheets_are_skipped() -> None:
+    from rag.sources import latest_factsheet_url
+
+    page = (
+        '<a href="https://files.hdfcfund.com/s3fs-public/2026-12/HDFC%20MF%20Index%20Solutions%20Factsheet%20-'
+        '%2030th%20November%202026.pdf">Index</a>'
+        '<a href="https://files.hdfcfund.com/s3fs-public/2026-12/HDFC%20MF%20Factsheet%20-%2030th%20November'
+        '%202026.pdf?VersionId=abc">Factsheet</a>'
+    )
+    assert latest_factsheet_url(page).endswith("November%202026.pdf?VersionId=abc")
+    assert latest_factsheet_url("<p>no links</p>") is None

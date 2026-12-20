@@ -14,6 +14,8 @@ import numpy as np
 
 MODEL = "jinaai/jina-embeddings-v2-small-en"
 DIMENSIONS = 512
+EMBED_CHARS = 2000  # about 500 tokens: a chunk is embedded from its start; its full text is still stored
+BATCH = 8
 
 
 @lru_cache(maxsize=1)
@@ -28,8 +30,8 @@ def embed(texts: Sequence[str]) -> np.ndarray:
     if not texts:
         return np.zeros((0, DIMENSIONS), dtype=np.float32)
     order = sorted(range(len(texts)), key=lambda index: len(texts[index]))  # similar lengths batch together
-    batch = [texts[index] for index in order]
-    embedded = np.array(list(_model().embed(batch, batch_size=16)), dtype=np.float32)
+    batch = [texts[index][:EMBED_CHARS] for index in order]
+    embedded = np.array(list(_model().embed(batch, batch_size=BATCH)), dtype=np.float32)
     vectors = np.empty_like(embedded)
     vectors[order] = embedded
     norms = np.linalg.norm(vectors, axis=1, keepdims=True)

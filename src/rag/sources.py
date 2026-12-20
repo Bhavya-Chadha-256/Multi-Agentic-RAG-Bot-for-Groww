@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -116,3 +117,46 @@ def fetch_all(sources: list[Source], corpus: Path = CORPUS) -> list[FetchResult]
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps([result.__dict__ for result in results], indent=2), encoding="utf-8")
     return results
+
+
+FACTSHEET_LINK = re.compile(
+    r"https://files\.hdfcfund\.com/[^\"' >]*HDFC%20MF%20Factsheet%20-[^\"' >]*\.pdf(?:\?[^\"' >]*)?"
+)
+
+
+def latest_factsheet_url(page_html: str) -> str | None:
+    """The monthly Fund Facts PDF linked from the factsheet page (ProblemStatement "Knowledge corpus":
+    the link changes every month, so it is read from the page each time). Index factsheets are skipped."""
+    links = [link for link in FACTSHEET_LINK.findall(page_html) if "Index%20Solutions" not in link]
+    return links[0] if links else None
+
+
+def fetch_factsheet(page: Path, client: httpx.Client, corpus: Path = CORPUS) -> FetchResult:
+    """Fetch the PDF the factsheet page links to, and save it as the factsheet source's raw file."""
+    url = latest_factsheet_url(page.read_text(encoding="utf-8", errors="ignore"))
+    factsheet = next(source for source in load_sources() if source.type == "factsheet_index")
+    if url is None:
+        return FetchResult(
+            factsheet.id,
+            None,
+            False,
+            None,
+            "",
+            0,
+            None,
+            "no factsheet link on the page",
+            datetime.now(UTC).isoformat(timespec="seconds"),
+        )
+    return fetch_source(
+        Source(
+            factsheet.id,
+            factsheet.name,
+            factsheet.publisher,
+            factsheet.type,
+            factsheet.fund,
+            factsheet.topics,
+            url,
+        ),
+        client,
+        corpus,
+    )

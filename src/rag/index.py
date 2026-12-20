@@ -27,7 +27,7 @@ from rag.sources import CORPUS, Source, load_sources
 REPO = Path(__file__).resolve().parents[2]
 SCRIPTS = REPO / "scripts" / "rag"
 CHUNK_TOKENS = 400
-FUND_PAGE_TYPES = frozenset({"scheme_page", "groww_fund_page"})
+FUND_PAGE_TYPES = frozenset({"scheme_page", "groww_fund_page", "factsheet_index"})
 PERFORMANCE = re.compile(
     r"\b(returns?|cagr|annuali[sz]ed|xirr|since inception|\d+\s*(?:y|yr|yrs|year|years)\b.*%|"
     r"rating|ranked?|calculator|past performance|top holdings|sip returns)\b",

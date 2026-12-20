@@ -56,14 +56,14 @@
   },
   {
     "source_id": 6,
-    "url": "https://www.hdfcfund.com/investor-services/factsheets",
-    "ok": false,
-    "status": 403,
-    "kind": "",
-    "size": 0,
-    "sha256": null,
-    "problem": "HTTP 403",
-    "fetched_at": "2026-12-20T16:42:55+00:00"
+    "url": "https://files.hdfcfund.com/s3fs-public/2026-12/HDFC%20MF%20Factsheet%20-%2030th%20November%202026.pdf?VersionId=_mVjpVHsBOiJstcOHYZp9tzhdzrVDbEn",
+    "ok": true,
+    "status": 200,
+    "kind": "pdf",
+    "size": 16888537,
+    "sha256": "72e419e95fe2edd04332de74906d4dc375e4bed8f29e3680f04d73a46eeeaaf0",
+    "problem": null,
+    "fetched_at": "2026-12-20T17:53:28+00:00"
   },
   {
     "source_id": 7,

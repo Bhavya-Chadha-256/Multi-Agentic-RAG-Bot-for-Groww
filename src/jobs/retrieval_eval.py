@@ -17,7 +17,7 @@ def main() -> int:
     results = score_rows(ChunkIndex.from_db(store.conn), tuning_rows())
     hits, total = hit_rate(results)
     misses = [
-        {"test_id": r.test_id, "expected": r.expected_source, "got": r.top_sources}
+        {"test_id": r.test_id, "expected": sorted(r.expected_sources), "got": r.top_sources}
         for r in results
         if r.expected_source is not None and not r.hit
     ]

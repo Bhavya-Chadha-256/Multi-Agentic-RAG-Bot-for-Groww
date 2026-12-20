@@ -37,14 +37,16 @@ sources:
     type: scheme_page
     fund: hdfc_elss
     topics: [expense_ratio, exit_load, min_investment, benchmark, fund_manager, riskometer, lock_in]
-    url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver/direct"
+    url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct"
+    url_note: "the page moved here; saved by hand on 2026-12-21 because the site blocks automated downloads"
   - id: 6
     name: "Factsheet (monthly, all schemes)"
     publisher: "HDFC AMC"
     type: factsheet_index
     fund: multiple
     topics: [fund_manager, benchmark, category]
-    url: "https://www.hdfcfund.com/investor-services/factsheets"
+    url: "https://www.hdfcfund.com/mutual-funds/factsheets"
+    url_note: "the page moved here; saved by hand on 2026-12-21 because the site blocks automated downloads"
   - id: 7
     name: "Common Equity KIM (Nov 28, 2025)"
     publisher: "HDFC AMC"
@@ -193,7 +195,8 @@ sources:
     type: explainer
     fund: none
     topics: [category]
-    url: "https://www.hdfcfund.com/learn/beginner/mutual-funds/different-types-mutual-funds"
+    url: "https://www.hdfcfund.com/learn/blog/different-types-mutual-funds"
+    url_note: "the page moved here; saved by hand on 2026-12-21 because the site blocks automated downloads"
   - id: 27
     name: "Long term capital gain on mutual funds"
     publisher: "HDFC AMC"

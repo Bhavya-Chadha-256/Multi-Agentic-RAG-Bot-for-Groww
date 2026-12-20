@@ -24,13 +24,17 @@ TUNING_SPLITS = frozenset({"train", "validation"})
 class RowResult:
     test_id: str
     route: str
-    expected_source: int | None
+    expected_sources: frozenset[int]
     top_sources: list[int]
     top_score: float
 
     @property
+    def expected_source(self) -> int | None:
+        return min(self.expected_sources) if self.expected_sources else None
+
+    @property
     def hit(self) -> bool:
-        return self.expected_source in self.top_sources
+        return bool(self.expected_sources & set(self.top_sources))
 
 
 def tuning_rows(path: Path = GOLDEN) -> list[dict]:
@@ -46,7 +50,9 @@ def score_rows(index: ChunkIndex, rows: list[dict], k: int = 6) -> list[RowResul
     for row, vector in zip(rows, vectors, strict=True):
         fund = row.get("expected_fund") or None
         top = index.search(vector, k, RetrievalFilter(fund=fund))
-        expected = int(row["expected_source"]) if row.get("expected_source", "").strip().isdigit() else None
+        expected = frozenset(
+            int(part) for part in row.get("expected_source", "").split("|") if part.strip().isdigit()
+        )
         results.append(
             RowResult(
                 row["test_id"],

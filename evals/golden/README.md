@@ -35,3 +35,18 @@ Within each eval, 2 rows are train, 4 validation and 2 test. For response and sy
 - `must_include` and `must_not_include` are `|`-separated plain substrings and are case-sensitive.
 - For weekly and system rows, `expected_route` is empty because they are not questions.
 - The personal data inside `golden_set.csv` and the week files is test input. The sweep skips these files (EVL-04) but scans everything produced from them.
+
+
+## Sources accepted for scheme facts (updated 2026-12-21)
+
+The set was first written while the HDFC scheme pages (sources 1-5) and the factsheet (6) were blocked, so every scheme fact named the Common Equity KIM (7). Once those pages were saved by hand and the November 2026 factsheet fetched, `expected_source` lists every source whose parsed text holds the same fact word for word, separated by `|` (for example `7|2|6`). Retrieval passes E02 if any of them is in the top 6.
+
+These rows' facts appear only in the KIM (figures as on Sep 30, 2025). The newer factsheet is added as an accepted source, and each needs a person to check its value against the factsheet and update `expected_key_fact` and `expected_answer` if it has changed, since the newer official document wins:
+
+- E03-01: hdfc_flexi_cap, expense_ratio, KIM value `0.78%`
+- E03-07: hdfc_mid_cap, expense_ratio, KIM value `1.40%`
+- E04-03: hdfc_flexi_cap, cut_off_nav, KIM value `11.00 p.m.`
+- E04-08: hdfc_flexi_cap, fund_manager, KIM value `Roshi Jain`
+- E09-08: hdfc_large_cap, expense_ratio, KIM value `1.01%`
+- E15-07: hdfc_large_cap, exit_load, KIM value ``
+- E16-07: hdfc_large_cap, expense_ratio, KIM value `1.01%`
