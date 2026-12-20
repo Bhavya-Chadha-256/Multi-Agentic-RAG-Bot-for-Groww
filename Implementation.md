@@ -33,6 +33,7 @@ Update this section at the end of every session.
 - Last task finished: Phase 5's code (tasks 5.1 to 5.9), merged into `main`.
 - Built in Phase 5: `guard/injection.py` and `agents/prompt_guard.py` (injection checks on questions, reviews and source chunks); `agents/usage.py` and `config/costs.yaml` (budget guard and cost); the Runs and cost screen and the header usage bar; `agents/style.py` (edit examples for the drafter, wrong-fact list, weekly edit rate); `rag/freshness.py`, `jobs/freshness.py` and `.github/workflows/freshness.yml`; `insights/evidence.py`, `insights/compare.py`, `insights/changelog.py` and the Trends screen; pipeline.db migration 6 (freshness columns) and app.db migration 6 (comparisons, change_log). Prompt versions: orchestrator-v2 (injection hint), drafter-v2 (style examples).
 - Decisions: the encoded-string rule needs 40+ characters with digits and both cases and no "/" (the first version flagged 5 corpus chunks with long URL paths); a noisy source keeps its last stable hash so it stops triggering explainer reviews; the guard model's output is read as a probability or a label, and anything else counts as "did not run" (to confirm in the day 1 smoke test); comparison and Draft-explainer calls use their own ledger activities, so on day 1 they have no allocation and wait for daily mode; reference prices in `config/costs.yaml` are last-known paid prices, to check before quoting.
+- Freshness ran live twice on 2026-12-22. Second run: 41 unchanged, 2 failed, 10 skipped (hand-downloaded). Source 6 (factsheet page) returns HTTP 403 to automated fetches, so the monthly Fund Facts PDF must be saved by hand; source 56 has only 35 characters indexed (a near-empty help page, a candidate for removal like 20, 24, 31 and 49).
 - Known data gap: only 800 reviews are labelled (July and August 2026), so a comparison of recent weeks has nothing to compare until the backfill labels (task 1.3) are imported.
 - Data repo: `pipeline.db` gains its new tables by migration on the next job run.
 - Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/
@@ -284,7 +285,7 @@ Two limits were stated twice with different numbers in the original brief. Both 
 
 - [ ] The Runs and cost screen shows today's tokens per model against the limits
 - [ ] With usage forced to 100%, a new question waits and is not answered with fewer steps
-- [ ] The freshness workflow has run once and updated last-checked dates
+- [x] The freshness workflow has run once and updated last-checked dates
 - [ ] A comparison over 2 or 3 periods shows a status, a reason and evidence for each issue
 - [ ] An edited approval appears as a style example in the next draft on that topic
 
