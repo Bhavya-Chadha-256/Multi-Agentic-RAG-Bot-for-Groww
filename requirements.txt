@@ -1,5 +1,10 @@
-# For Streamlit Community Cloud only. Local development uses uv and pyproject.toml.
+# Installed by Streamlit Community Cloud. Local development uses uv and pyproject.toml.
+# Every package the app imports, directly or through pulse/, approvals/ and store/, must be here:
+# the "Streamlit requirements" job in .github/workflows/tests.yml checks it in a clean install.
 streamlit>=1.40
 httpx
 pydantic>=2
 pyyaml
+python-dotenv
+mcp
+jinja2

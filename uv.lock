@@ -1021,6 +1021,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "streamlit" },
     { name = "typer" },
 ]
 
@@ -1050,6 +1051,7 @@ requires-dist = [
     { name = "pyyaml" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "scikit-learn", marker = "extra == 'eval'" },
+    { name = "streamlit", specifier = ">=1.40" },
     { name = "streamlit", marker = "extra == 'app'", specifier = ">=1.40" },
     { name = "typer" },
 ]
