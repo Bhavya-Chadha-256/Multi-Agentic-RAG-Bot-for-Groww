@@ -1,7 +1,8 @@
-"""The data repo on GitHub, reached through the contents API.
+"""The data repo on GitHub, reached through its REST API.
 
-Not yet exercised against GitHub itself: the tests use a mock transport. The first deploy
-in Phase 0 is the real check, including that files of several megabytes upload.
+A file is downloaded by its blob SHA, which works for files up to 100 MB, with retries on a dropped
+connection: a 21 MB pipeline.db once failed mid-download. Checked against the real data repo on
+2026-12-21: pipeline.db downloads and app.db uploads.
 """
 
 from __future__ import annotations
@@ -13,12 +14,13 @@ import httpx
 from store.sync import PushConflict, RemoteFile
 
 API = "https://api.github.com"
+ATTEMPTS = 3
 
 
 class GitHubRepo:
     def __init__(self, repo: str, token: str, client: httpx.Client | None = None) -> None:
         self.repo = repo
-        self.client = client or httpx.Client(timeout=60)
+        self.client = client or httpx.Client(timeout=120)
         self.headers = {"Authorization": f"Bearer {token}", "X-GitHub-Api-Version": "2022-11-28"}
 
     def _url(self, name: str) -> str:
@@ -37,8 +39,19 @@ class GitHubRepo:
 
     def download(self, name: str) -> RemoteFile | None:
         sha = self.head_sha(name)
-        response = self._get(name, "application/vnd.github.raw") if sha else None
-        return RemoteFile(response.content, sha) if response and sha else None
+        if sha is None:
+            return None
+        url = f"{API}/repos/{self.repo}/git/blobs/{sha}"
+        headers = {**self.headers, "Accept": "application/vnd.github.raw"}
+        for attempt in range(ATTEMPTS):
+            try:
+                response = self.client.get(url, headers=headers)
+                response.raise_for_status()
+                return RemoteFile(response.content, sha)
+            except httpx.TransportError:
+                if attempt == ATTEMPTS - 1:
+                    raise
+        return None
 
     def upload(self, name: str, content: bytes, expected_sha: str | None) -> str:
         body = {"message": f"Update {name}", "content": base64.b64encode(content).decode("ascii")}

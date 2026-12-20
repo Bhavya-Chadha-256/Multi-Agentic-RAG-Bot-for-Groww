@@ -25,6 +25,7 @@ A deployed Streamlit app that runs Groww's support and product feedback loop as 
 - Phase 0's code is built; its deploy checks are still open.
 - Phase 1's code is built and tested on branch `phase-1-weekly-loop`: the LLM provider layer and ledger (`src/pulse/llm/providers.py`, `config/groq_budget.yaml`), the jobs (`src/jobs/`), the approval gate (`src/approvals/`), the Weekly pulse and Approvals screens, and the workflows. Its exit checks need the deployed services; see "Status and handoff" in Implementation.md.
 - `../gmail-gdocs-mcp` has the `gmail_create_draft` tool on branch `gmail-create-draft`, not yet merged or deployed.
+- Phase 2 is merged into `main`. The private data repo is `Bhavya-Chadha-256/groww-capstone-data`, cloned at `../groww-capstone-data`; it holds `pipeline.db` with the source index. Rebuild the index with `DATA_DIR=data python -m jobs.index`, then copy `data/pipeline.db` into the data repo and push.
 
 ## How to work in a session
 
