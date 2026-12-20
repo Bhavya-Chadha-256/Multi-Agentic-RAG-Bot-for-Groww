@@ -316,3 +316,35 @@ def test_exp_01_a_changed_source_is_not_reused(tmp_path: Path) -> None:
     )
     _, second = ask(svc, "What is the exit load of HDFC Mid Cap Fund?")
     assert second["cached_from"] is None and llm.stages.count("draft") == 2
+
+
+def test_an_active_explainer_is_used_before_search_and_its_reuse_count_rises(tmp_path: Path) -> None:
+    llm = StubLLM(
+        {
+            "orchestrate": [route("fact")],
+            "draft": [
+                ChatResponse(
+                    sentences=["The exit load is 1.00% within 1 year."], citation_chunk_id="explainer-1-0"
+                )
+            ],
+            "review": [ReviewOut(passed=True, issues=[])],
+        }
+    )
+    svc = services(tmp_path, llm, chunk_vector=np.array([0, 1, 0, 0], dtype=np.float32))
+    svc.store.conn.execute(
+        "INSERT INTO explainers (draft_id, origin, iso_week, topic, fund, title, question, bullets, "
+        "source_urls, source_ids, source_hashes, embedding, status, prompt_version, created_at) "
+        "VALUES ('d1', 'weekly', "
+        "'2026-W52', 'exit_load', 'none', 'Exit load basics', 'What is an exit load?', ?, ?, '[7, 21]', "
+        "'[\"hash-7\", \"hash-21\"]', ?, 'active', 'explainer-v1', '2026-12-21')",
+        (
+            json.dumps(["The exit load is 1.00% within 1 year."]),
+            json.dumps([KIM_URL, BOOKLET]),
+            np.array([1, 0, 0, 0], dtype=np.float32).tobytes(),
+        ),
+    )
+    _, draft = ask(svc, "What is the exit load of HDFC Mid Cap Fund?")
+    assert draft["route"] == "rag" and draft["explainer_id"] == 1
+    assert f"Source: {KIM_URL}" in draft["body"]
+    assert "Explainer reused: Exit load basics" in json.loads(draft["flags"])
+    assert svc.store.conn.execute("SELECT reuse_count FROM explainers").fetchone()[0] == 1

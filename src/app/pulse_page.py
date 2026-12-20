@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 import streamlit
 
+from app import link_panel
 from app.data import (
     PulseRow,
     app_conn,
@@ -54,10 +55,7 @@ def show(runtime: Runtime, secret: Secret) -> None:
         show_pulse(pulse)
     with right:
         show_numbers(runtime, pulse)
-    streamlit.subheader("Repeated investor questions")
-    streamlit.caption(
-        "Questions asked 5 or more times this week appear here once the question queue is live."
-    )
+    link_panel.show(runtime, week)
 
 
 def show_top_bar(runtime: Runtime, secret: Secret, pulse: PulseRow, state: str) -> None:

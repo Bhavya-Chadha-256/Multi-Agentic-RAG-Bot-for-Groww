@@ -6,7 +6,7 @@ compose with the gate messages as feedback, up to `pulse.retries` times.
 
 import functools
 from collections.abc import Callable
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from pulse.analysis.aggregate import Aggregates, ThemeStats, rank_top
 from pulse.llm.compose import PulseDraft, compose_pulse, evidence_sample
@@ -159,10 +159,13 @@ def _compose_failure(context: RunContext, error: ComposeFailed) -> RunStatus:
 
 
 def pulse_context(context: RunContext) -> PulseContext:
-    """The pulse as rendered, rebuilt from saved artifacts when resumed (used by delivery, Phase 5)."""
-    return build_context(
+    """The pulse as rendered, rebuilt from saved artifacts when resumed (used by delivery, Phase 5).
+
+    Capstone: the weekly job passes the week's repeated questions in RunOptions (weekly step 3)."""
+    built = build_context(
         _aggregates(context), _top(context), _draft(context), _quotes(context), stage_taxonomy(context)
     )
+    return replace(built, repeated=list(context.opts.repeated))
 
 
 def _check(context: RunContext) -> ValidationReport:

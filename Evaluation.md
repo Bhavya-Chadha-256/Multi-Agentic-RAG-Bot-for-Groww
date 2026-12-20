@@ -525,7 +525,7 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 |---|---|---|---|
 | Gate threshold, high | 0.75 | 0.91 | Tuned 2026-12-21, retrieval only, train and validation rows, all 57 sources indexed at the time (53 since four empty ones were dropped): above every uncovered row's top score (max 0.906) |
 | Gate threshold, low | 0.45 | 0.78 | Below every answerable row's top score (min 0.790). Most questions fall in the grey band |
-| Grouping threshold | | | |
+| Grouping threshold | 0.80 | 0.76 | Tuned 2026-12-21 on fixture weeks 1 to 6 (train and validation): every value from 0.70 to 0.82 found all 7 repeated questions with no false repeat or mixed group; recall fell from 0.85. 0.76 is the middle of that band |
 | Gate threshold, low | 0.78 | 0.76 | Re-tuned 2026-12-21 after chunks were embedded with their document name and return tables removed; measured on the agent's first search step: below every row whose fact reached the top 3 (min 0.770); uncovered rows 0.729 to 0.873. High stays 0.91 |
 | Answer cache threshold | | | |
 

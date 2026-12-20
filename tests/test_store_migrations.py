@@ -12,7 +12,7 @@ from store.migrations import SchemaTooNew, check_schema, current_version, migrat
 def test_first_start_creates_app_db_through_migrations(tmp_path: Path) -> None:  # DAT-03
     conn = connect(tmp_path, DbFile.APP, Program.APP)
     assert current_version(conn) == 0
-    assert migrate(conn, DbFile.APP, Program.APP) == [1, 2, 3, 4]
+    assert migrate(conn, DbFile.APP, Program.APP) == [1, 2, 3, 4, 5]
     assert conn.execute("SELECT COUNT(*) FROM heartbeats").fetchone()[0] == 0
 
 

@@ -37,6 +37,7 @@ from guard.redact import Redaction, redact
 from pulse.llm.schema import DailyBudgetExhausted, LLMSchemaError
 from rag.agentic import Query, RetrievalRun, Searcher
 from rag.cache import CacheQuery, find_cached
+from rag.canonical import Lookup, find_active, record_reuse
 from rag.embed import to_blob
 from rag.retriever import ChunkIndex, RetrievedChunk
 
@@ -44,6 +45,7 @@ MAX_QUESTION_CHARS = 1000
 FLAG_PII = "Flagged: personal data removed"
 FLAG_UNVERIFIED = "Could not verify"
 FLAG_CACHE = "Answer reused from an approved reply"
+FLAG_EXPLAINER = "Explainer reused: {title}"
 
 
 class QuestionRejected(ValueError):
@@ -117,6 +119,7 @@ class Run:
     question: dict[str, Any]
     note: dict[str, Any] = field(default_factory=dict)
     flags: list[str] = field(default_factory=list)
+    explainer_id: int | None = None
 
     @property
     def notice(self) -> str | None:
@@ -155,6 +158,8 @@ class Run:
         record.flags = list(dict.fromkeys(self.flags + record.flags))
         record.routing_note = {**self.note, **record.routing_note}
         record.prompt_versions = prompt_versions()
+        if record.route == "rag" and self.explainer_id is not None:
+            record.explainer_id = self.explainer_id
         draft_id = self.services.store.write(
             lambda conn: records.insert_draft(conn, self.question_id, record, self.now())
         )
@@ -242,6 +247,45 @@ def try_cache(run: Run, vector: np.ndarray, found: Classification) -> int | None
             cached.draft_id,
         )
     )
+
+
+def explainer_chunks(run: Run, explainer: dict[str, Any]) -> list[RetrievedChunk]:
+    """The explainer as passages: one per official link, so the reply cites one of them (EXP-12)."""
+    text = " ".join(explainer["bullets"])
+    return [
+        RetrievedChunk(
+            f"explainer-{explainer['id']}-{number}",
+            int(source_id),
+            text,
+            explainer["title"],
+            "",
+            "",
+            explainer["title"],
+            url,
+            1.0,
+            explainer["fund"],
+        )
+        for number, (source_id, url) in enumerate(
+            zip(explainer["source_ids"], explainer["source_urls"], strict=True)
+        )
+    ]
+
+
+def try_explainer(run: Run, vector: np.ndarray, found: Classification) -> list[RetrievedChunk]:
+    """Canonical first (task 4.7): an active, unchanged explainer on this topic and fund is the source."""
+    hashes = {source_id: info.content_hash for source_id, info in run.services.sources.items()}
+    lookup = Lookup(found.topic, found.fund, vector, run.services.settings.explainer_match)
+    try:
+        explainer = run.services.store.read(lambda conn: find_active(conn, lookup, hashes))
+    except sqlite3.OperationalError:  # app.db from before the explainers table
+        return []
+    if explainer is None:
+        return []
+    run.explainer_id = explainer["id"]
+    run.flags.append(FLAG_EXPLAINER.format(title=explainer["title"]))
+    run.note["explainer_used"] = explainer["id"]
+    run.trace(TraceStep("canonical", "rag", f"explainer {explainer['id']} ({explainer['title']}) used"))
+    return explainer_chunks(run, explainer)
 
 
 def retrieve(run: Run, found: Classification) -> tuple[list[RetrievedChunk], list[int]]:
@@ -346,12 +390,23 @@ def draft_and_review(  # craftsman-ignore: WARN-PY001 (the run plus what retriev
     )
 
 
-def answer_fact(run: Run, found: Classification) -> int:
+def embed_question(run: Run, found: Classification) -> np.ndarray:
+    """Every classified question keeps its embedding: repeated-question groups include advice (GRP-06)."""
     vector = run.services.embed_query(found.question)
     run.services.store.write(lambda conn: records.save_embedding(conn, run.question_id, to_blob(vector)))
+    return vector
+
+
+def answer_fact(run: Run, found: Classification, vector: np.ndarray) -> int:
     cached = try_cache(run, vector, found)
     if cached is not None:
         return cached
+    canonical = try_explainer(run, vector, found)
+    if canonical:
+        draft_id = draft_and_review(run, found.question, canonical, [])
+        if run.note.get("reviewer") == "passed":
+            run.services.store.write(lambda conn: record_reuse(conn, run.explainer_id))
+        return draft_id
     chunks, searched = retrieve(run, found)
     if not chunks:
         return run.fallback(searched)
@@ -363,6 +418,7 @@ def route_question(run: Run) -> int:
         run.note.update({"route": "fallback", "pii_types": json.loads(run.question["pii_types"])})
         return run.fallback([])
     found = classify_question(run)
+    vector = embed_question(run, found)
     route = route_for(found.intent)
     if route == "refusal":
         return run.refusal()
@@ -370,7 +426,7 @@ def route_question(run: Run) -> int:
         return run.limitation()
     if route == "fallback":
         return run.fallback([])
-    return answer_fact(run, found)
+    return answer_fact(run, found, vector)
 
 
 def process(services: Services, question_id: int) -> int | None:

@@ -180,3 +180,55 @@ def test_jobs_load_no_mcp_code(module: str) -> None:  # rule 3
         [sys.executable, "-c", code], cwd=REPO, capture_output=True, text=True, check=True
     )
     assert result.stdout.strip() == ""
+
+
+def test_weekly_step_3_puts_a_question_asked_5_times_in_the_pulse(
+    tmp_settings: Settings, folder: Path
+) -> None:
+    import numpy as np
+
+    from store.files import DbFile, Program, connect
+    from store.migrations import migrate
+
+    settings = job_settings(tmp_settings, folder)
+    seed(common.open_pipeline(folder))
+    app = connect(folder, DbFile.APP, Program.APP)
+    migrate(app, DbFile.APP, Program.APP)
+    vector = np.ones(4, dtype=np.float32) / 2
+    for number in range(5):
+        app.execute(
+            "INSERT INTO questions (received_at, week, text, status, intent, topic, fund, embedding, "
+            "updated_at) VALUES ('2026-10-14', '2026-W42', ?, 'needs_review', 'fact', 'charges', 'none', ?, "
+            "'2026-10-14')",
+            (f"Are there charges for withdrawing? ({number})", vector.tobytes()),
+        )
+    app.execute(  # four of another question: not repeated (GRP-01)
+        "INSERT INTO questions (received_at, week, text, status, intent, topic, fund, embedding, "
+        "updated_at) VALUES ('2026-10-14', '2026-W42', 'Who is the fund manager?', 'needs_review', 'fact', "
+        "'fund_manager', 'none', ?, '2026-10-14')",
+        (vector.tobytes(),),
+    )
+    app.commit()
+    app.close()
+    model = FakeLLM(
+        {
+            "classify": classify,
+            "quotes": pick_quote,
+            "compose": drafter(),
+            "confusion": lambda request: pick(
+                theme_id=json.loads(request.user)["themes"][0]["theme_id"], evidence=[1, 2]
+            ),
+        }
+    )
+    output = weekly.run_weekly(folder, settings=settings, model=model, today=date(2026, 10, 19))
+    store = Store(folder / "pipeline.db")
+    body, passed, words, group_ids = store.conn.execute(
+        "SELECT body, passed, word_count, repeated_group_ids FROM pulses"
+    ).fetchone()
+    assert passed == 1 and words <= 250, output
+    assert (
+        "Are there charges for withdrawing? (0)" in body
+        and "5" in body.split("Repeated investor questions")[1]
+    )
+    assert json.loads(group_ids) == ["2026-W42-g01"]
+    assert store.conn.execute("SELECT size FROM question_groups").fetchall() == [(5,)]

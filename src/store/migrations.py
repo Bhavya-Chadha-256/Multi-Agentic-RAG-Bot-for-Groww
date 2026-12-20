@@ -242,9 +242,70 @@ CREATE TABLE IF NOT EXISTS llm_usage (
 )
 """
 
+PIPELINE_005_LINK = """
+CREATE TABLE IF NOT EXISTS question_groups (
+    id TEXT PRIMARY KEY,
+    iso_week TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    fund TEXT NOT NULL,
+    label TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    question_ids TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS question_groups_week ON question_groups (iso_week);
+CREATE TABLE IF NOT EXISTS explainer_drafts (
+    id TEXT PRIMARY KEY,
+    iso_week TEXT NOT NULL,
+    theme_id TEXT,
+    topic TEXT NOT NULL,
+    fund TEXT NOT NULL,
+    title TEXT NOT NULL,
+    question TEXT NOT NULL,
+    bullets TEXT NOT NULL,
+    source_urls TEXT NOT NULL,
+    source_ids TEXT NOT NULL,
+    source_hashes TEXT NOT NULL,
+    evidence_review_ids TEXT NOT NULL DEFAULT '[]',
+    group_id TEXT,
+    prompt_version TEXT NOT NULL,
+    created_at TEXT NOT NULL
+)
+"""
+
+APP_005_EXPLAINERS = """
+CREATE TABLE IF NOT EXISTS explainers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    draft_id TEXT NOT NULL UNIQUE,
+    origin TEXT NOT NULL,
+    iso_week TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    fund TEXT NOT NULL,
+    title TEXT NOT NULL,
+    question TEXT NOT NULL,
+    bullets TEXT NOT NULL,
+    source_urls TEXT NOT NULL,
+    source_ids TEXT NOT NULL,
+    source_hashes TEXT NOT NULL,
+    embedding BLOB,
+    status TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    decided_at TEXT,
+    reuse_count INTEGER NOT NULL DEFAULT 0,
+    last_used TEXT
+)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
-    DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS, APP_004_QUESTIONS),
-    DbFile.PIPELINE: (LLM_CALLS, PIPELINE_002_WEEKLY, PIPELINE_003_LABELS, PIPELINE_004_CORPUS),
+    DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS, APP_004_QUESTIONS, APP_005_EXPLAINERS),
+    DbFile.PIPELINE: (
+        LLM_CALLS,
+        PIPELINE_002_WEEKLY,
+        PIPELINE_003_LABELS,
+        PIPELINE_004_CORPUS,
+        PIPELINE_005_LINK,
+    ),  # fmt: skip
 }
 
 

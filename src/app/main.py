@@ -10,6 +10,7 @@ from pathlib import Path
 import streamlit
 
 from app.data import count_waiting_actions, last_weekly_run
+from app.explainers_page import copy_new_drafts
 from app.frame import show_header
 from app.runtime import Runtime, build_runtime
 from app.screens import build_navigation
@@ -73,6 +74,7 @@ def run() -> None:
     with streamlit.sidebar:
         force = streamlit.button("Refresh data", help="Fetch the latest job results from the data repo.")
     refresh_pipeline(runtime, force=force)
+    copy_new_drafts(runtime)
     pending = count_waiting_actions(runtime.folder)
     show_header(
         runtime.notes, unsynced=runtime.unsynced, pending=pending, last_run=last_weekly_run(runtime.folder)
