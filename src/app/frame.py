@@ -12,10 +12,16 @@ from pulse.timeutil import format_range, iso_week_label, today_in_tz
 TIMEZONE = "Asia/Kolkata"
 
 BADGE_COLOURS = {
-    "approved": "green", "active": "green", "pass": "green",
-    "pending": "orange", "flagged": "orange", "needs review": "orange",
-    "rejected": "red", "failed": "red",
-    "superseded": "gray", "retired": "gray",
+    "approved": "green",
+    "active": "green",
+    "pass": "green",
+    "pending": "orange",
+    "flagged": "orange",
+    "needs review": "orange",
+    "rejected": "red",
+    "failed": "red",
+    "superseded": "gray",
+    "retired": "gray",
 }
 
 
@@ -28,17 +34,33 @@ class Screen:
 
 
 SCREENS = (
-    Screen("", "Overview", "overview",
-           "Nothing to show yet. Cards appear here once questions and reviews arrive."),
+    Screen(
+        "",
+        "Overview",
+        "overview",
+        "Nothing to show yet. Cards appear here once questions and reviews arrive.",
+    ),
     Screen("Daily work", "Question queue", "queue", "No questions yet. Ask one above or load the test set."),
-    Screen("Daily work", "Approvals", "approvals",
-           "No actions are waiting. One appears here when a pulse or explainer is approved."),
+    Screen(
+        "Daily work",
+        "Approvals",
+        "approvals",
+        "No actions are waiting. One appears here when a pulse or explainer is approved.",
+    ),
     Screen("Weekly", "Weekly pulse", "pulse", "No pulse yet. The weekly job writes one every Monday."),
     Screen("Weekly", "Trends", "trends", "No comparison yet. Pick two or three periods and compare them."),
-    Screen("Weekly", "Explainers", "explainers",
-           "No explainers yet. The weekly job drafts one for the most repeated confusion."),
-    Screen("Trust", "Sources", "sources",
-           "The source index has not been built yet. The official documents are listed here once it is."),
+    Screen(
+        "Weekly",
+        "Explainers",
+        "explainers",
+        "No explainers yet. The weekly job drafts one for the most repeated confusion.",
+    ),
+    Screen(
+        "Trust",
+        "Sources",
+        "sources",
+        "The source index has not been built yet. The official documents are listed here once it is.",
+    ),
     Screen("Trust", "Evals", "evals", "No eval has been run yet. Each run adds a row here."),
     Screen("Trust", "Runs and cost", "runs", "No jobs have run yet. Each scheduled job adds a row here."),
 )

@@ -81,10 +81,12 @@ class AllocationUsed(DailyBudgetExhausted):
 def response_object(content: str, model: str, tokens_in: int, tokens_out: int) -> SimpleNamespace:
     """A stand-in with the attributes GroqLLM reads from an SDK response."""
     message = SimpleNamespace(content=content)
-    usage = SimpleNamespace(prompt_tokens=tokens_in, completion_tokens=tokens_out,
-                            total_tokens=tokens_in + tokens_out)
-    return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=message)],
-                           usage=usage, model=model)
+    usage = SimpleNamespace(
+        prompt_tokens=tokens_in, completion_tokens=tokens_out, total_tokens=tokens_in + tokens_out
+    )
+    return SimpleNamespace(
+        choices=[SimpleNamespace(finish_reason="stop", message=message)], usage=usage, model=model
+    )
 
 
 @dataclass(frozen=True)
@@ -100,15 +102,21 @@ class Budget:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         if data["mode"] not in ("day_one", "daily"):
             raise ValueError(f"{path.name}: mode must be day_one or daily")
-        return cls(data["mode"], data["daily_cap"], data["evals_per_day"],
-                   frozenset(data["eval_activities"]), data["day_one"])
+        return cls(
+            data["mode"],
+            data["daily_cap"],
+            data["evals_per_day"],
+            frozenset(data["eval_activities"]),
+            data["day_one"],
+        )
 
 
 class Ledger:
     """Counts today's live requests across both database files and refuses any over budget."""
 
-    def __init__(self, budget: Budget, usage: Sequence[sqlite3.Connection],
-                 today: Callable[[], str] = utc_day) -> None:
+    def __init__(
+        self, budget: Budget, usage: Sequence[sqlite3.Connection], today: Callable[[], str] = utc_day
+    ) -> None:
         self.budget, self.usage, self.today = budget, usage, today
 
     def used(self, model: str, activities: Sequence[str] | None = None) -> int:
@@ -147,10 +155,15 @@ def _count(conn: sqlite3.Connection, sql: str, args: list[Any]) -> int:
 class ProviderClient:
     """Replaces the Groq SDK client in GroqLLM. See the module docstring."""
 
-    def __init__(self, conn: sqlite3.Connection, ledger: Ledger, *,
-                 live_client: Callable[[], Any] | None = None,
-                 live: Callable[[], bool] = live_enabled,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(
+        self,
+        conn: sqlite3.Connection,
+        ledger: Ledger,
+        *,
+        live_client: Callable[[], Any] | None = None,
+        live: Callable[[], bool] = live_enabled,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self.conn = conn
         self.ledger = ledger
         self._live_client_factory = live_client or _groq_client
@@ -199,26 +212,36 @@ class ProviderClient:
             self._log(params, digest, "live", type(error).__name__, 0, 0, self._elapsed(started))
             raise
         usage = response.usage
-        self._log(params, digest, "live", "ok", usage.prompt_tokens, usage.completion_tokens,
-                  self._elapsed(started))
+        self._log(
+            params, digest, "live", "ok", usage.prompt_tokens, usage.completion_tokens, self._elapsed(started)
+        )
         choice = response.choices[0]
         if choice.finish_reason == "stop" and choice.message.content:
-            self._record(params, digest, "live", choice.message.content,
-                         usage.prompt_tokens, usage.completion_tokens)
+            self._record(
+                params, digest, "live", choice.message.content, usage.prompt_tokens, usage.completion_tokens
+            )
         return response
 
     def _elapsed(self, started: float) -> int:
         return round((self.clock() - started) * 1000)
 
-    def _record(self, params: dict[str, Any], digest: str, source: str, content: str,
-                tokens_in: int, tokens_out: int) -> None:
+    def _record(
+        self, params: dict[str, Any], digest: str, source: str, content: str, tokens_in: int, tokens_out: int
+    ) -> None:
         with self.conn:
             self.conn.execute(
                 "INSERT OR REPLACE INTO llm_recordings "
                 "(prompt_hash, model, source, content, tokens_in, tokens_out, created_at) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (digest, params["model"], source, content, tokens_in, tokens_out,
-                 datetime.now(UTC).isoformat(timespec="seconds")),
+                (
+                    digest,
+                    params["model"],
+                    source,
+                    content,
+                    tokens_in,
+                    tokens_out,
+                    datetime.now(UTC).isoformat(timespec="seconds"),
+                ),
             )
 
     def _save_pending(self, params: dict[str, Any], digest: str) -> None:
@@ -227,19 +250,42 @@ class ProviderClient:
             self.conn.execute(
                 "INSERT OR IGNORE INTO llm_pending (prompt_hash, model, stage, request, created_at) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (digest, params["model"], CURRENT_STAGE.get(), json.dumps(request),
-                 datetime.now(UTC).isoformat(timespec="seconds")),
+                (
+                    digest,
+                    params["model"],
+                    CURRENT_STAGE.get(),
+                    json.dumps(request),
+                    datetime.now(UTC).isoformat(timespec="seconds"),
+                ),
             )
 
-    def _log(self, params: dict[str, Any], digest: str, source: str, outcome: str,  # noqa: PLR0913
-             tokens_in: int, tokens_out: int, latency_ms: int) -> None:
+    def _log(
+        self,
+        params: dict[str, Any],
+        digest: str,
+        source: str,
+        outcome: str,  # noqa: PLR0913
+        tokens_in: int,
+        tokens_out: int,
+        latency_ms: int,
+    ) -> None:
         with self.conn:
             self.conn.execute(
                 "INSERT INTO llm_calls (called_at, day, activity, stage, model, prompt_hash, source, "
                 "outcome, tokens_in, tokens_out, latency_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (datetime.now(UTC).isoformat(timespec="seconds"), self.ledger.today(),
-                 CURRENT_ACTIVITY.get(), CURRENT_STAGE.get(), params["model"], digest, source,
-                 outcome, tokens_in, tokens_out, latency_ms),
+                (
+                    datetime.now(UTC).isoformat(timespec="seconds"),
+                    self.ledger.today(),
+                    CURRENT_ACTIVITY.get(),
+                    CURRENT_STAGE.get(),
+                    params["model"],
+                    digest,
+                    source,
+                    outcome,
+                    tokens_in,
+                    tokens_out,
+                    latency_ms,
+                ),
             )
 
 
@@ -263,8 +309,14 @@ def save_rehearsal_answer(conn: sqlite3.Connection, digest: str, content: str) -
             "INSERT OR REPLACE INTO llm_recordings "
             "(prompt_hash, model, source, content, tokens_in, tokens_out, created_at) "
             "VALUES (?, ?, 'rehearsal', ?, ?, ?, ?)",
-            (digest, row[0], content, len(row[1]) // 4, len(content) // 4,
-             datetime.now(UTC).isoformat(timespec="seconds")),
+            (
+                digest,
+                row[0],
+                content,
+                len(row[1]) // 4,
+                len(content) // 4,
+                datetime.now(UTC).isoformat(timespec="seconds"),
+            ),
         )
         conn.execute("DELETE FROM llm_pending WHERE prompt_hash = ?", (digest,))
     return row[0]

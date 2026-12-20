@@ -47,8 +47,11 @@ class Confusion:
 
     def as_dict(self) -> dict:
         return {
-            "confusion": self.confusion, "topic": self.topic, "theme_id": self.theme_id,
-            "evidence_review_ids": self.evidence_review_ids, "question_group_id": self.question_group_id,
+            "confusion": self.confusion,
+            "topic": self.topic,
+            "theme_id": self.theme_id,
+            "evidence_review_ids": self.evidence_review_ids,
+            "question_group_id": self.question_group_id,
         }
 
 
@@ -62,8 +65,12 @@ def _cut(text: str) -> str:
 
 
 def build_payload(
-    top: Sequence[ThemeStats], reviews: Sequence[Review], labels: Mapping[str, Classification],
-    groups: Mapping[str, str], topics: Sequence[str], flagged: frozenset[str] = frozenset(),
+    top: Sequence[ThemeStats],
+    reviews: Sequence[Review],
+    labels: Mapping[str, Classification],
+    groups: Mapping[str, str],
+    topics: Sequence[str],
+    flagged: frozenset[str] = frozenset(),
 ) -> tuple[str, dict[int, tuple[str, str]]]:
     """The user prompt and the map from each `k` to (review_id, theme_id)."""
     usable = [review for review in reviews if review.review_id not in flagged]
@@ -84,8 +91,9 @@ def build_payload(
     return json.dumps(payload, ensure_ascii=False), keys
 
 
-def check_pick(pick: ConfusionPick, keys: Mapping[int, tuple[str, str]], topics: Sequence[str],
-               groups: Mapping[str, str]) -> list[str]:
+def check_pick(
+    pick: ConfusionPick, keys: Mapping[int, tuple[str, str]], topics: Sequence[str], groups: Mapping[str, str]
+) -> list[str]:
     """Every problem with the answer. An empty list means it is usable."""
     if not pick.found:
         return []
@@ -109,8 +117,11 @@ def check_pick(pick: ConfusionPick, keys: Mapping[int, tuple[str, str]], topics:
 
 
 def name_confusion(  # craftsman-ignore: WARN-PY001 (each input is a separate, named piece of evidence)
-    llm: object, top: Sequence[ThemeStats], reviews: Sequence[Review],
-    labels: Mapping[str, Classification], groups: Mapping[str, str] | None = None,
+    llm: object,
+    top: Sequence[ThemeStats],
+    reviews: Sequence[Review],
+    labels: Mapping[str, Classification],
+    groups: Mapping[str, str] | None = None,
     flagged: frozenset[str] = frozenset(),
 ) -> Confusion | None:
     """The week's confusion, or None when there is no clear one or the model's answer stays invalid."""
@@ -120,8 +131,11 @@ def name_confusion(  # craftsman-ignore: WARN-PY001 (each input is a separate, n
     if not keys:
         return None
     system = load_prompt("confusion").text
+    feedback = ""
     for attempt in range(2):
-        prompt = user if attempt == 0 else f"{user}\n\nFix these problems from your previous answer:\n{feedback}"
+        prompt = (
+            user if attempt == 0 else f"{user}\n\nFix these problems from your previous answer:\n{feedback}"
+        )
         try:
             pick = llm.structured(LLMRequest("confusion", system, prompt, ConfusionPick))
         except DailyBudgetExhausted:
@@ -139,5 +153,10 @@ def name_confusion(  # craftsman-ignore: WARN-PY001 (each input is a separate, n
         return None
     if not pick.found:
         return None
-    return Confusion(pick.confusion.strip(), pick.topic, pick.theme_id,
-                     [keys[key][0] for key in dict.fromkeys(pick.evidence)], pick.question_id)
+    return Confusion(
+        pick.confusion.strip(),
+        pick.topic,
+        pick.theme_id,
+        [keys[key][0] for key in dict.fromkeys(pick.evidence)],
+        pick.question_id,
+    )

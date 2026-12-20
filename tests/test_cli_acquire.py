@@ -188,9 +188,9 @@ def test_play_store_feed_mapping_reads_play_exports(play_settings: Settings) -> 
 def test_fetch_starts_from_the_newest_stored_review(tmp_path: Path) -> None:  # capstone task 1.2
     from datetime import UTC, datetime
 
-    from pulse.cli import fetch_since
     from factories import make_review
 
+    from pulse.cli import fetch_since
     from pulse.store import Store
 
     window_start = datetime(2026, 9, 28, tzinfo=UTC)

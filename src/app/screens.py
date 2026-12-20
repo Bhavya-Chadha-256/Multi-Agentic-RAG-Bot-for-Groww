@@ -38,7 +38,9 @@ def build_navigation(runtime: Runtime) -> dict[str, list]:
     groups: dict[str, list] = {}
     for screen in SCREENS:
         page = streamlit.Page(
-            make_screen(screen, runtime), title=screen.title, url_path=screen.path,
+            make_screen(screen, runtime),
+            title=screen.title,
+            url_path=screen.path,
             default=screen.path == "overview",
         )
         groups.setdefault(screen.group, []).append(page)

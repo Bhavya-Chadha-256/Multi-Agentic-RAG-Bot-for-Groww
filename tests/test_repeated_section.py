@@ -13,8 +13,15 @@ def check(lines: list[RepeatedLine]) -> tuple[str, list[str]]:
     inputs = valid_inputs()
     ctx = replace(inputs.context(), repeated=lines)
     markdown = render_markdown(ctx)
-    report = validate(ctx, markdown, [stats.theme_id for stats in inputs.top], inputs.taxonomy,
-                      inputs.reviews, inputs.labels, inputs.limits)
+    report = validate(
+        ctx,
+        markdown,
+        [stats.theme_id for stats in inputs.top],
+        inputs.taxonomy,
+        inputs.reviews,
+        inputs.labels,
+        inputs.limits,
+    )
     return markdown, [issue.code for issue in report.issues]
 
 
@@ -24,10 +31,15 @@ def test_no_repeated_questions_reads_none_this_week() -> None:
 
 
 def test_two_repeated_questions_render_with_counts_and_explainers() -> None:
-    lines = [RepeatedLine("What is the exit load on HDFC Mid Cap?", 7, "Exit load basics"),
-             RepeatedLine("How do I change my SIP date?", 5)]
+    lines = [
+        RepeatedLine("What is the exit load on HDFC Mid Cap?", 7, "Exit load basics"),
+        RepeatedLine("How do I change my SIP date?", 5),
+    ]
     markdown, codes = check(lines)
-    assert "- What is the exit load on HDFC Mid Cap? (7 times this week); explainer: Exit load basics" in markdown
+    assert (
+        "- What is the exit load on HDFC Mid Cap? (7 times this week); explainer: Exit load basics"
+        in markdown
+    )
     assert "- How do I change my SIP date? (5 times this week); explainer: none yet" in markdown
     assert codes == [] and count_words(markdown) <= 250
 

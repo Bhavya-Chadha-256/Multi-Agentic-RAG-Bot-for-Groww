@@ -13,8 +13,7 @@ from datetime import UTC, datetime
 from store.files import DbFile, Program, require_writer
 
 VERSION_TABLE = (
-    "CREATE TABLE IF NOT EXISTS schema_version "
-    "(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
+    "CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
 )
 
 APP_001_HEARTBEATS = """
@@ -128,9 +127,20 @@ CREATE TABLE IF NOT EXISTS audit_log (
 )
 """
 
+PIPELINE_003_LABELS = """
+CREATE TABLE IF NOT EXISTS label_sources (
+    review_id TEXT NOT NULL,
+    taxonomy_version INTEGER NOT NULL,
+    prompt_version TEXT NOT NULL,
+    labeler TEXT NOT NULL,
+    imported_at TEXT NOT NULL,
+    PRIMARY KEY (review_id, taxonomy_version, prompt_version)
+)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
     DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS),
-    DbFile.PIPELINE: (LLM_CALLS, PIPELINE_002_WEEKLY),
+    DbFile.PIPELINE: (LLM_CALLS, PIPELINE_002_WEEKLY, PIPELINE_003_LABELS),
 }
 
 

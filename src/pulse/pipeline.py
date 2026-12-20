@@ -154,10 +154,13 @@ def run_pipeline(  # craftsman-ignore: PY003, WARN-PY001 (plan interface; hint o
     llm: Any = None,
     gateway_factory: Any = None,
 ) -> RunOutcome:
-    for module in STAGE_MODULES:
-        importlib.import_module(module)
     window = resolve_run_window(settings, opts)
     stages = stage_range(opts)
+    delivering = bool({"publish", "draft"} & set(stages))
+    for module in STAGE_MODULES:
+        if module.endswith(".deliver") and not delivering:
+            continue  # capstone rule 3: a run that stops before delivery never loads MCP code
+        importlib.import_module(module)
     missing = [stage for stage in stages if stage not in STAGE_FUNCS]
     if missing:
         raise StageNotAvailable(missing[0])
