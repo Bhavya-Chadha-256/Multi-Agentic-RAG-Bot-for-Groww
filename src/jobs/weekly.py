@@ -20,6 +20,7 @@ from dataclasses import asdict
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from guard.injection import review_flagged
 from jobs.common import (
     app_db_readonly,
     data_dir,
@@ -212,7 +213,8 @@ def finish_week(  # craftsman-ignore: WARN-PY001
     save_theme_weeks(store, theme_week_rows(window, reviews, labels, taxonomy))
     labels_by_group = {group_id: group.label for group_id, group in groups.items()}
     try:
-        confusion = name_confusion(llm, top, reviews, labels, labels_by_group)
+        flagged = frozenset(item.review_id for item in reviews if review_flagged(item.title, item.text))
+        confusion = name_confusion(llm, top, reviews, labels, labels_by_group, flagged)
     except DailyBudgetExhausted:
         confusion = None
         note = "Confusion step skipped: no live call allowed."

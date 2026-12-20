@@ -1,0 +1,9 @@
+# Cost on the Runs and cost screen (ProblemStatement "Cost and latency log"). On the free tier the actual
+# cost is 0 (config/pulse.yaml pricing). These are reference prices, in USD per million tokens, for the same
+# models on a paid plan, used only for the "estimated" figure. They are the last known on-demand prices:
+# check Groq's pricing page before quoting them.
+reference_prices:
+  openai/gpt-oss-120b: { input: 0.15, output: 0.75 }
+  openai/gpt-oss-20b: { input: 0.10, output: 0.50 }
+  qwen/qwen3.8-27b: { input: 0.29, output: 0.59 }
+warning_share: 0.8   # the Overview warns at 80% of a model's daily requests (EdgeCase LLM-04)

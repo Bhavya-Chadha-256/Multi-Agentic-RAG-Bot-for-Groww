@@ -152,7 +152,7 @@ def test_the_trace_shows_orchestrator_retrieval_and_reviewer_as_separate_steps(t
             "SELECT agent FROM traces WHERE question_id = ? ORDER BY id", (question_id,)
         )
     ]
-    assert agents == ["orchestrator", "rag", "drafter", "reviewer"]
+    assert agents == ["guard", "orchestrator", "rag", "drafter", "reviewer"]
 
 
 def test_rte_02_code_overrides_the_orchestrator_on_advice(tmp_path: Path) -> None:

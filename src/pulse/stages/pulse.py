@@ -8,11 +8,12 @@ import functools
 from collections.abc import Callable
 from dataclasses import asdict, replace
 
+from guard.injection import review_flagged
 from pulse.analysis.aggregate import Aggregates, ThemeStats, rank_top
 from pulse.llm.compose import PulseDraft, compose_pulse, evidence_sample
 from pulse.llm.quotes import QuoteUnavailable, candidate_pool, select_quotes
 from pulse.llm.schema import DailyBudgetExhausted, LLMRefusal, LLMSchemaError, LLMTruncated, RequestTooLarge
-from pulse.models import Quote, RunStatus
+from pulse.models import Quote, Review, RunStatus
 from pulse.pipeline import RunContext, register_stage
 from pulse.report.render import PulseContext, build_context, render_markdown
 from pulse.report.validate import ValidationReport, route, validate
@@ -93,10 +94,20 @@ def _redo(context: RunContext, report: ValidationReport, attempt: int) -> bool:
     return True
 
 
+def trusted_reviews(context: RunContext) -> list[Review]:
+    """Eligible reviews minus those the injection detector flags. Flagged reviews still count in theme
+    statistics, but are never quoted or used as evidence (capstone task 5.3; EdgeCase INJ-03)."""
+    if "trusted" not in context.state:
+        context.state["trusted"] = [
+            review for review in eligible_reviews(context) if not review_flagged(review.title, review.text)
+        ]
+    return context.state["trusted"]
+
+
 def _select_quotes(context: RunContext, attempt: int) -> list[Quote]:
     limits, window = context.settings.pulse, context.window
     taxonomy = stage_taxonomy(context)
-    reviews, labels, top = eligible_reviews(context), stage_labels(context, taxonomy), _top(context)
+    reviews, labels, top = trusted_reviews(context), stage_labels(context, taxonomy), _top(context)
     quotes, fallbacks = select_quotes(stage_llm(context), top, reviews, labels, window, limits, seed=attempt)
     pools = {
         stats.theme_id: [
@@ -117,7 +128,7 @@ def _select_quotes(context: RunContext, attempt: int) -> list[Quote]:
 
 def _compose(context: RunContext, feedback: list[str] | None) -> PulseDraft:
     taxonomy, top = stage_taxonomy(context), _top(context)
-    reviews, labels = eligible_reviews(context), stage_labels(context, taxonomy)
+    reviews, labels = trusted_reviews(context), stage_labels(context, taxonomy)
     evidence = {
         stats.theme_id: evidence_sample(
             stats.theme_id, reviews, labels, context.settings.pulse.evidence_per_theme

@@ -47,6 +47,7 @@ def hints_payload(hints: CodeHints) -> dict:
         "funds": list(hints.funds),
         "other_fund": hints.other_fund,
         "topics": list(hints.topics),
+        "injection": hints.injection,
     }
 
 
