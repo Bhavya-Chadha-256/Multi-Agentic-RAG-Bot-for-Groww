@@ -132,7 +132,7 @@ def test_a_fact_question_becomes_a_cited_reviewed_draft(tmp_path: Path) -> None:
     assert draft["route"] == "rag" and draft["status"] == "needs_review"
     assert draft["body"].splitlines()[1] == f"Source: {KIM_URL}"
     assert draft["body"].splitlines()[2] == "Last updated from sources: 2026-12-20"
-    assert json.loads(draft["prompt_versions"])["drafter"] == "drafter-v1"
+    assert json.loads(draft["prompt_versions"])["drafter"] == "drafter-v2"
     assert llm.stages == ["orchestrate", "draft", "review"]
 
 

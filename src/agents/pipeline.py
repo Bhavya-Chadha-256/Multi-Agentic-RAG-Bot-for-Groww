@@ -32,6 +32,7 @@ from agents.prompts import prompt_versions
 from agents.records import AppStore, DraftRecord, TraceStep
 from agents.reviewer import review
 from agents.settings import AgentSettings
+from agents.style import style_examples
 from agents.templates import Citation, Templates, render, route_for, strip_notice
 from guard.hints import code_hints
 from guard.injection import detect, only_instruction
@@ -349,10 +350,12 @@ def ask_drafter(run: Run, request: DraftRequest) -> Draft:
 
 def first_draft(run: Run, question: str, chunks: list[RetrievedChunk]) -> tuple[Draft, DraftRequest]:
     """Trimmed chunks first; if the fact is not in them, the full chunks (RAG-03)."""
-    request = DraftRequest(question, chunks, 2 if run.notice else 3)
+    topic = run.note.get("topic", "")
+    style = tuple(run.services.store.read(lambda conn: style_examples(conn, topic)))
+    request = DraftRequest(question, chunks, 2 if run.notice else 3, style=style)
     result = ask_drafter(run, request)
     if not result.sentences:
-        request = DraftRequest(question, chunks, request.max_sentences, full=True)
+        request = DraftRequest(question, chunks, request.max_sentences, full=True, style=style)
         result = ask_drafter(run, request)
     return result, request
 
@@ -385,7 +388,9 @@ def draft_and_review(  # craftsman-ignore: WARN-PY001 (the run plus what retriev
         body, issues = checked(run, result)
         if issues:  # one rewrite with the issues (DRF-01, DRF-02, DRF-08)
             run.status("drafting", "Rewriting")
-            fix = DraftRequest(question, chunks, request.max_sentences, request.full, tuple(issues))
+            fix = DraftRequest(
+                question, chunks, request.max_sentences, request.full, tuple(issues), request.style
+            )
             result = ask_drafter(run, fix)
             run.status("reviewing", "Reviewing")
             body, issues = checked(run, result)
