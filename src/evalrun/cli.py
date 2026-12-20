@@ -1,0 +1,183 @@
+"""The eval runner's commands (task 6.1; Evaluation.md "Running evals on the Groq free tier").
+
+    python -m evalrun.cli run --split validation --mode rehearsal [--run-id ID] [--resume] [--only-failed]
+    python -m evalrun.cli pending --out pending.jsonl      # prompts waiting for a stand-in answer
+    python -m evalrun.cli answer answers.jsonl             # Claude's answers, as recorded responses
+    python -m evalrun.cli score --run-id ID                # re-score cached outputs (code only + judge.jsonl)
+
+Rehearsal forces LLM_LIVE off, so a prompt with no recorded answer waits instead of calling Groq. Live needs
+LLM_LIVE on and draws every request from the Groq ledger; when an allocation is used up the row waits, and
+--resume continues later. Weekly rows (E17 to E24) and E25 are added by later tasks.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+
+from evalrun.golden import REPO, Row, load_rows
+from evalrun.response import EvalEnv, run_row, shared_conn
+from evalrun.setup import SourceFacts
+from evalrun.summary import load_judge, score_run, write_summary
+from pulse.llm.providers import import_answers, live_enabled, pending_prompts
+from rag.agentic import Query, Searcher, default_plan
+from rag.prompt_files import prompt_versions
+from rag.retriever import ChunkIndex
+from rag.sources import load_sources
+
+RUNS = REPO / "evals" / "runs"
+SHARED = RUNS / ".store"
+
+
+def pipeline_path() -> Path:
+    return Path(os.environ.get("EVAL_PIPELINE", REPO / "data" / "pipeline.db"))
+
+
+def build_env() -> EvalEnv:
+    from agents.runtime import embed_query  # loads the embedding model only when a run starts
+
+    conn = sqlite3.connect(f"file:{pipeline_path()}?mode=ro", uri=True)
+    try:
+        index = ChunkIndex.from_db(conn)
+        rows = conn.execute(
+            "SELECT id, COALESCE(url, ''), COALESCE(content_hash, '') FROM sources"
+        ).fetchall()
+    finally:
+        conn.close()
+    facts = SourceFacts({row[0]: row[1] for row in rows}, {row[0]: row[2] for row in rows})
+    return EvalEnv(pipeline_path(), SHARED, index, embed_query, facts)
+
+
+def retrieval_hits(env: EvalEnv, rows: list[Row]) -> dict[str, bool]:
+    """E02, retrieval only: an expected source in the top 6 of the agent's first search step."""
+    searcher, sources, hits = Searcher(env.index, env.embed), load_sources(), {}
+    for row in rows:
+        if row.loop != "response" or row.expected_route != "fact" or not row.sources or row.planted_draft:
+            continue
+        fund = row.expected_fund or "none"
+        chunks, _top = searcher.search(
+            Query(row.user_input, row.expected_topic, fund),
+            default_plan(sources, row.expected_topic, fund)[0],
+        )
+        hits[row.test_id] = bool(row.sources & {chunk.doc_id for chunk in chunks})
+    return hits
+
+
+def cached_outputs(run_dir: Path) -> dict[str, dict]:
+    return {
+        path.stem: json.loads(path.read_text(encoding="utf-8"))
+        for path in run_dir.glob("*.json")
+        if path.name not in ("summary.json", "meta.json")
+    }
+
+
+def rows_to_run(rows: list[Row], outputs: dict[str, dict], args: argparse.Namespace) -> list[Row]:
+    if args.only_failed:
+        summary = json.loads((RUNS / args.run_id / "summary.json").read_text(encoding="utf-8"))
+        failed = {test_id for ids in summary.get("failed_rows", {}).values() for test_id in ids}
+        return [
+            row
+            for row in rows
+            if row.test_id in failed or outputs.get(row.test_id, {}).get("status") == "waiting_for_budget"
+        ]
+    if args.resume:
+        return [
+            row for row in rows if outputs.get(row.test_id, {}).get("status") in (None, "waiting_for_budget")
+        ]
+    return rows
+
+
+def meta_for(args: argparse.Namespace) -> dict:
+    return {
+        "run_id": args.run_id,
+        "mode": args.mode,
+        "split": args.split,
+        "prompt_versions": prompt_versions(),
+        "models": {
+            "drafter": "openai/gpt-oss-120b",
+            "orchestrator": "openai/gpt-oss-20b",
+            "reviewer": "qwen/qwen3.8-27b",
+            "judge": "Claude",
+        },
+        "label": "rehearsal (Claude stand-in)" if args.mode == "rehearsal" else "live",
+    }
+
+
+def run(args: argparse.Namespace) -> int:
+    if args.mode == "rehearsal":
+        os.environ.pop("LLM_LIVE", None)
+    elif not live_enabled():
+        print("Live mode needs LLM_LIVE on; nothing was run.")
+        return 1
+    args.run_id = args.run_id or f"{datetime.now():%Y-%m-%d}-{args.split}-{args.mode}"
+    run_dir = RUNS / args.run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    env = build_env()
+    shared_conn(env).close()
+    rows = load_rows(split=args.split, loop="response")
+    for row in rows_to_run(rows, cached_outputs(run_dir), args):
+        output = run_row(env, run_dir, row, f"eval:{args.run_id}")
+        print(f"{row.test_id}: {output['status']}")
+    return finish(run_dir, rows, env, meta_for(args))
+
+
+def finish(run_dir: Path, rows: list[Row], env: EvalEnv, meta: dict) -> int:
+    (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    outputs = cached_outputs(run_dir)
+    scores = score_run(rows, outputs, load_judge(run_dir), retrieval_hits(env, rows))
+    summary = write_summary(run_dir, meta, scores, outputs)
+    for eval_id, result in summary["evals"].items():
+        missing = f", {result['judge_missing']} not scored" if result.get("judge_missing") else ""
+        print(f"{eval_id}: {result['passed']} of {result['total']}{missing}")
+    print(f"Waiting for a model answer: {len(summary['waiting_rows'])} rows")
+    return 0
+
+
+def score(args: argparse.Namespace) -> int:
+    run_dir = RUNS / args.run_id
+    meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
+    return finish(run_dir, load_rows(split=meta["split"], loop="response"), build_env(), meta)
+
+
+def pending(args: argparse.Namespace) -> int:
+    conn = shared_conn(build_env())
+    answered = {row[0] for row in conn.execute("SELECT prompt_hash FROM llm_recordings")}
+    rows = [row for row in pending_prompts(conn) if row["prompt_hash"] not in answered]
+    args.out.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+    print(f"Wrote {len(rows)} pending prompts to {args.out}")
+    return 0
+
+
+def answer(args: argparse.Namespace) -> int:
+    conn = shared_conn(build_env())
+    count = import_answers(conn, args.path.read_text(encoding="utf-8").splitlines())
+    print(f"Imported {count} answers as rehearsal responses")
+    return 0
+
+
+def parser() -> argparse.ArgumentParser:
+    main = argparse.ArgumentParser(description="Run the golden set, export or import stand-in answers.")
+    commands = main.add_subparsers(dest="command", required=True)
+    run_cmd = commands.add_parser("run")
+    run_cmd.add_argument("--split", default="validation", choices=["train", "validation", "test"])
+    run_cmd.add_argument("--mode", default="rehearsal", choices=["rehearsal", "live"])
+    run_cmd.add_argument("--run-id")
+    run_cmd.add_argument("--resume", action="store_true")
+    run_cmd.add_argument("--only-failed", action="store_true")
+    commands.add_parser("score").add_argument("--run-id", required=True)
+    commands.add_parser("pending").add_argument("--out", type=Path, required=True)
+    commands.add_parser("answer").add_argument("path", type=Path)
+    return main
+
+
+def main() -> int:
+    args = parser().parse_args()
+    return {"run": run, "score": score, "pending": pending, "answer": answer}[args.command](args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

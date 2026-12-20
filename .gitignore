@@ -21,3 +21,7 @@ __pycache__/
 
 # Raw corpus downloads (official public pages and PDFs); the parsed text in corpus/parsed is committed
 corpus/raw/
+
+# Eval runs: per-row databases and the shared answer store stay local; summaries and outputs are kept
+evals/runs/*/rows/
+evals/runs/.store/
