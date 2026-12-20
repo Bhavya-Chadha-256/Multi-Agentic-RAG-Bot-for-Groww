@@ -42,6 +42,7 @@ llm:
     replan:   { effort: low,    max_tokens: 400, model: openai/gpt-oss-20b }   # after a failed round only
     review:   { effort: low,    max_tokens: 500, model: qwen/qwen3.8-27b }     # a second model family
     explainer: { effort: medium, max_tokens: 1500 }   # weekly step 6 and the Draft explainer button
+    comparison: { effort: medium, max_tokens: 3000 }  # trend comparison (prompt kept under about 5,000 tokens)
     judge:    { effort: low,    max_tokens: 1000 }
   pricing: { input: 0.0, output: 0.0 }   # USD per million tokens; 0 on the free tier
 pulse:

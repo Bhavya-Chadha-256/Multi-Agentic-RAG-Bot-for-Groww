@@ -304,8 +304,30 @@ CREATE TABLE IF NOT EXISTS explainers (
 )
 """
 
+APP_006_INSIGHTS = """
+CREATE TABLE IF NOT EXISTS comparisons (
+    key TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    result TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS change_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    day TEXT NOT NULL,
+    title TEXT NOT NULL,
+    theme_id TEXT,
+    created_at TEXT NOT NULL
+)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
-    DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS, APP_004_QUESTIONS, APP_005_EXPLAINERS),
+    DbFile.APP: (
+        APP_001_HEARTBEATS,
+        APP_002_APPROVALS,
+        LLM_CALLS,
+        APP_004_QUESTIONS,
+        APP_005_EXPLAINERS,
+        APP_006_INSIGHTS,
+    ),
     DbFile.PIPELINE: (
         LLM_CALLS,
         PIPELINE_002_WEEKLY,
