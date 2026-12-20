@@ -23,21 +23,20 @@ Update this section at the end of every session.
 | 2. Corpus and RAG baseline | Done | 2026-12-21 | 53 sources, all indexed (4,895 chunks, 1,470 of them from the SEBI Master Circular, source 15; 10 saved by hand, the factsheet PDF read from its page, Groww help answers read from the page data). Sources 20, 24, 31 and 49 were removed: no usable text. Golden set: 200 rows, 8 weeks; 7 rows flagged for a value check. E02 retrieval: 54 of 62 (87%). Gate thresholds 0.91 / 0.78, unchanged. The index is in the private data repo, and the deployed Sources screen shows all 53 |
 | 3. Agents | Done | 2026-12-21 | All 14 tasks; exit checks shown in rehearsal, and approve, edit and reject checked by the user on the deployed Queue screen. The model-backed checks are confirmed live on day 1 |
 | 4. Connection | Code done; exit checks need live models | | All 9 tasks built and tested with stubbed models. Grouping threshold 0.76. The exit checks need processed questions and a weekly run, so they are confirmed on day 1 (rehearsal is not proof) |
-| 5. Additions | Not started | | |
+| 5. Additions | Code done; exit checks partly live | | All 9 tasks built and tested. Freshness workflow run once from Actions. The model-backed checks (comparison, style example in a live draft) are confirmed on day 1 |
 | 6. Evals | Not started | | |
 | 7. Hardening and going live (day 1) | Not started | | |
 | After submission: full validation and blind test | Not started | | |
 
 **Handoff note** (replace each session):
 
-- Last task finished: Phase 4's code (tasks 4.1 to 4.9), merged into `main`.
-- Built in Phase 4: `link/groups.py` (centre-based grouping within topic and fund), `link/question_log.py` (weekly step 3), `link/explainer.py` and `prompts/explainer.md` (weekly step 6 and the Draft explainer button), `guard/explainer.py`, `link/explainers.py` (lifecycle), `rag/canonical.py` (canonical first), `approvals/explainers.py`, the Explainers screen and the repeated-questions panel on the Weekly pulse screen; `config/link.yaml`; app.db migration 5 (`explainers`) and pipeline.db migration 5 (`question_groups`, `explainer_drafts`).
-- Decisions: grouping threshold 0.76 (fixture weeks 1 to 6: every value from 0.70 to 0.82 found all 7 repeated questions with no false repeat); the repeated lines reach the pulse through `RunOptions.repeated`; every classified question keeps its embedding so advice questions count (GRP-06); the explainer match threshold starts at 0.80 and is tuned in Phase 6; `agents/` may not import `link/`, so the explainer lookup is in `rag/canonical.py`; the prompt loader moved to `rag/prompt_files.py` so `link/` can load `prompts/explainer.md`.
-- Phase 3 is done: the user checked approve, edit and reject on the deployed Queue screen on 2026-12-21.
-- Phase 4 exit checks: each is covered by a test with stubbed models (`tests/test_jobs.py`, `test_link_explainers.py`, `test_question_pipeline.py`). Live, they need processed questions and a weekly run with models, so they are confirmed on day 1.
-- Data repo: `pipeline.db` at 6cb339a (53 sources, 4,880 chunks). New tables are created by migration on the next job run or app start.
-- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/ . With `LLM_LIVE` off, questions wait as `waiting_for_budget`.
-- Next steps, for Claude: Phase 5 (additions). Seven golden rows wait for a value check (`evals/golden/README.md`).
+- Last task finished: Phase 5's code (tasks 5.1 to 5.9), merged into `main`.
+- Built in Phase 5: `guard/injection.py` and `agents/prompt_guard.py` (injection checks on questions, reviews and source chunks); `agents/usage.py` and `config/costs.yaml` (budget guard and cost); the Runs and cost screen and the header usage bar; `agents/style.py` (edit examples for the drafter, wrong-fact list, weekly edit rate); `rag/freshness.py`, `jobs/freshness.py` and `.github/workflows/freshness.yml`; `insights/evidence.py`, `insights/compare.py`, `insights/changelog.py` and the Trends screen; pipeline.db migration 6 (freshness columns) and app.db migration 6 (comparisons, change_log). Prompt versions: orchestrator-v2 (injection hint), drafter-v2 (style examples).
+- Decisions: the encoded-string rule needs 40+ characters with digits and both cases and no "/" (the first version flagged 5 corpus chunks with long URL paths); a noisy source keeps its last stable hash so it stops triggering explainer reviews; the guard model's output is read as a probability or a label, and anything else counts as "did not run" (to confirm in the day 1 smoke test); comparison and Draft-explainer calls use their own ledger activities, so on day 1 they have no allocation and wait for daily mode; reference prices in `config/costs.yaml` are last-known paid prices, to check before quoting.
+- Known data gap: only 800 reviews are labelled (July and August 2026), so a comparison of recent weeks has nothing to compare until the backfill labels (task 1.3) are imported.
+- Data repo: `pipeline.db` gains its new tables by migration on the next job run.
+- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/
+- Next steps, for Claude: Phase 6 (evals). Seven golden rows wait for a value check (`evals/golden/README.md`).
 - Tests: all pass; `ruff check .` and `ruff format --check .` are clean.
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 
