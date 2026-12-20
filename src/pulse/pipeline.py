@@ -16,7 +16,6 @@ from typing import Any
 from pydantic import BaseModel
 
 from pulse.config import Settings
-from pulse.deliver.mcp_client import gateway_problem
 from pulse.ingest.base import ReviewSource
 from pulse.models import RunStatus
 from pulse.report.run_report import RunReport
@@ -223,6 +222,8 @@ def _mcp_ready(context: RunContext, stages: list[str]) -> bool:
     if context.gateway_factory is None:
         problem = "no MCP server configured (config/mcp.yaml)"
     else:
+        from pulse.deliver.mcp_client import gateway_problem  # here, so jobs never load MCP code (rule 3)
+
         problem = gateway_problem(context.gateway_factory)
     if problem is None:
         return True

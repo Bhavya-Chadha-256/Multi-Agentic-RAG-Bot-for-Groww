@@ -25,9 +25,112 @@ CREATE TABLE IF NOT EXISTS heartbeats (
 )
 """
 
+LLM_CALLS = """
+CREATE TABLE IF NOT EXISTS llm_calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    called_at TEXT NOT NULL,
+    day TEXT NOT NULL,
+    activity TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    model TEXT NOT NULL,
+    prompt_hash TEXT NOT NULL,
+    source TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    tokens_in INTEGER NOT NULL,
+    tokens_out INTEGER NOT NULL,
+    latency_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS llm_calls_day ON llm_calls (day, model, source);
+CREATE TABLE IF NOT EXISTS llm_recordings (
+    prompt_hash TEXT NOT NULL,
+    model TEXT NOT NULL,
+    source TEXT NOT NULL,
+    content TEXT NOT NULL,
+    tokens_in INTEGER NOT NULL,
+    tokens_out INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (prompt_hash, model, source)
+);
+CREATE TABLE IF NOT EXISTS llm_pending (
+    prompt_hash TEXT PRIMARY KEY,
+    model TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    request TEXT NOT NULL,
+    created_at TEXT NOT NULL
+)
+"""
+
+PIPELINE_002_WEEKLY = """
+CREATE TABLE IF NOT EXISTS theme_weeks (
+    iso_week TEXT NOT NULL,
+    theme_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    count INTEGER NOT NULL,
+    share REAL NOT NULL,
+    avg_rating REAL,
+    low_star_share REAL NOT NULL,
+    sentiment TEXT NOT NULL,
+    taxonomy_version INTEGER NOT NULL,
+    PRIMARY KEY (iso_week, theme_id)
+);
+CREATE TABLE IF NOT EXISTS pulses (
+    id TEXT PRIMARY KEY,
+    iso_week TEXT NOT NULL,
+    run_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    word_count INTEGER NOT NULL,
+    passed INTEGER NOT NULL,
+    validation TEXT NOT NULL,
+    top_themes TEXT NOT NULL,
+    quotes TEXT NOT NULL,
+    confusion TEXT,
+    repeated_group_ids TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pulses_week ON pulses (iso_week, created_at)
+"""
+
+APP_002_APPROVALS = """
+CREATE TABLE IF NOT EXISTS decisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_type TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    decision TEXT NOT NULL,
+    reason TEXT,
+    at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS decisions_item ON decisions (item_type, item_id);
+CREATE TABLE IF NOT EXISTS actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_type TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    target TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    status TEXT NOT NULL,
+    result TEXT,
+    error TEXT,
+    created_at TEXT NOT NULL,
+    decided_at TEXT,
+    ran_at TEXT,
+    UNIQUE (item_type, item_id, kind)
+);
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_type TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    action_id INTEGER,
+    event TEXT NOT NULL,
+    status TEXT NOT NULL,
+    at TEXT NOT NULL
+)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
-    DbFile.APP: (APP_001_HEARTBEATS,),
-    DbFile.PIPELINE: (),
+    DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS),
+    DbFile.PIPELINE: (LLM_CALLS, PIPELINE_002_WEEKLY),
 }
 
 
@@ -68,7 +171,7 @@ def migrate(conn: sqlite3.Connection, db_file: DbFile, program: Program) -> list
     for version, statement in enumerate(MIGRATIONS[db_file], start=1):
         if version <= start:
             continue
-        conn.execute(statement)
+        conn.executescript(statement)
         conn.execute(
             "INSERT INTO schema_version (version, applied_at) VALUES (?, ?)",
             (version, datetime.now(UTC).isoformat()),

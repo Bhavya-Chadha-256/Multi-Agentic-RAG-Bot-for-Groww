@@ -26,6 +26,7 @@ from pulse.llm.schema import (
 from pulse.store import Store
 
 PIPELINE_MODEL = "openai/gpt-oss-120b"
+CLASSIFY_MODEL = "openai/gpt-oss-20b"  # capstone: classification runs on the small model
 JUDGE_MODEL = "qwen/qwen3.8-27b"
 
 
@@ -88,7 +89,7 @@ REQUEST = LLMRequest("classify", f"Classify. {DATA_RULE}", "The app is great", O
 
 def test_build_params_sets_model_effort_and_strict_schema(settings: Settings) -> None:
     params = build_params(REQUEST, settings.llm)
-    assert params["model"] == PIPELINE_MODEL and params["max_completion_tokens"] == 2500
+    assert params["model"] == CLASSIFY_MODEL and params["max_completion_tokens"] == 2500
     assert (params["reasoning_effort"], params["include_reasoning"]) == ("low", False)
     assert [message["role"] for message in params["messages"]] == ["system", "user"]
     response_format = params["response_format"]
@@ -140,18 +141,18 @@ def test_rate_limited_call_waits_then_retries(settings: Settings, tmp_store: Sto
 
 
 def test_daily_budget_stops_before_sending(settings: Settings, tmp_store: Store) -> None:  # LLM-13
-    tmp_store.add_llm_usage(utc_day(), PIPELINE_MODEL, 199_000)
+    tmp_store.add_llm_usage(utc_day(), CLASSIFY_MODEL, 199_000)
     llm, fake, _ = make_llm(settings, tmp_store, [resp()])
     with pytest.raises(DailyBudgetExhausted):
         llm.structured(REQUEST)
     assert fake.completions.calls == []
-    assert llm.remaining_tokens_today() == 1000
+    assert llm.remaining_tokens_today(CLASSIFY_MODEL) == 1000
 
 
 def test_usage_is_recorded_per_day_and_model(settings: Settings, tmp_store: Store) -> None:
     llm, _, _ = make_llm(settings, tmp_store, [resp()])
     llm.structured(REQUEST)
-    assert tmp_store.llm_usage(utc_day(), PIPELINE_MODEL) == (120, 1)
+    assert tmp_store.llm_usage(utc_day(), CLASSIFY_MODEL) == (120, 1)
     assert llm.usage.by_stage() == {"classify": {"input": 100, "output": 20, "requests": 1}}
 
 
@@ -268,5 +269,10 @@ def test_json_validate_failure_counts_toward_daily_usage(
     bad = api_error(groq.BadRequestError, 400, {"error": {"code": "json_validate_failed", "message": "bad"}})
     llm, _, _ = make_llm(settings, tmp_store, [bad, resp()])
     llm.structured(REQUEST)
-    used, requests = tmp_store.llm_usage(utc_day(), PIPELINE_MODEL)
+    used, requests = tmp_store.llm_usage(utc_day(), CLASSIFY_MODEL)
     assert requests == 2 and used > 120
+
+
+def test_a_stage_without_its_own_model_uses_the_pipeline_model(settings: Settings) -> None:
+    params = build_params(LLMRequest("compose", "s", "u", Out), settings.llm)
+    assert params["model"] == PIPELINE_MODEL

@@ -1,0 +1,36 @@
+# The Groq ledger: every live request is drawn from here (Evaluation.md, "Day 1 budget").
+# A request with no allocation for its activity and model is refused.
+#
+# mode: day_one until submission, then daily.
+#   day_one: each activity may use only its allocation below.
+#   daily:   any activity may run; evals use at most evals_per_day per model, and the
+#            rest of the 100 is left for people asking questions.
+mode: day_one
+daily_cap: 100
+evals_per_day: 80
+eval_activities: [smoke_tests, live_validation, reruns, eval_run]
+
+day_one:
+  smoke_tests:
+    openai/gpt-oss-120b: 3
+    openai/gpt-oss-20b: 3
+    qwen/qwen3.8-27b: 3
+    meta-llama/llama-prompt-guard-2-86m: 1
+  weekly_run:
+    openai/gpt-oss-120b: 8
+    openai/gpt-oss-20b: 2
+  daily_classification:
+    openai/gpt-oss-20b: 3
+  live_validation:
+    openai/gpt-oss-120b: 20
+    openai/gpt-oss-20b: 20
+    qwen/qwen3.8-27b: 12
+  reruns:
+    openai/gpt-oss-120b: 10
+    openai/gpt-oss-20b: 10
+    qwen/qwen3.8-27b: 8
+  live_questions:
+    openai/gpt-oss-120b: 59
+    openai/gpt-oss-20b: 62
+    qwen/qwen3.8-27b: 77
+    meta-llama/llama-prompt-guard-2-86m: 99

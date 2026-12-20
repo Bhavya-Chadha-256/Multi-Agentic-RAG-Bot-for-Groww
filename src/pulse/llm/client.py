@@ -10,6 +10,7 @@ import groq
 from pydantic import BaseModel, ValidationError
 
 from pulse.config import LLMSettings
+from pulse.llm.providers import CURRENT_STAGE
 from pulse.llm.ratelimit import RateLimiter, utc_day
 from pulse.llm.schema import (
     LLMError,
@@ -35,7 +36,7 @@ class InvalidOutput(Exception):
 
 def build_params(req: LLMRequest, settings: LLMSettings) -> dict[str, Any]:
     stage = settings.stages[req.stage]
-    model = req.model or settings.model
+    model = req.model or stage.model or settings.model
     params: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "system", "content": req.system}, {"role": "user", "content": req.user}],
@@ -93,6 +94,13 @@ class GroqLLM:
 
     def structured(self, req: LLMRequest) -> BaseModel:
         params = build_params(req, self.settings)
+        token = CURRENT_STAGE.set(req.stage)
+        try:
+            return self._structured(req, params)
+        finally:
+            CURRENT_STAGE.reset(token)
+
+    def _structured(self, req: LLMRequest, params: dict[str, Any]) -> BaseModel:
         try:
             return self._send(req, params)
         except InvalidOutput as error:
@@ -120,6 +128,11 @@ class GroqLLM:
         return self.limiters[model]
 
     def _send(self, req: LLMRequest, params: dict[str, Any]) -> BaseModel:
+        lookup = getattr(self.client, "lookup", None)
+        replayed = lookup(params) if lookup else None
+        if replayed is not None:  # a recorded answer to this exact prompt: no request is spent
+            self.usage.add(req.stage, replayed.usage, model=replayed.model)
+            return parse_response(replayed, req.schema)[0]
         limiter = self._limiter(params["model"])
         tokens = request_tokens(req, self.settings.stages[req.stage])
         problem = "rate-limited"

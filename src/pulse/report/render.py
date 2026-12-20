@@ -4,7 +4,7 @@ Every number in the pulse comes from code (`Aggregates`, `ThemeStats`); the mode
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -35,6 +35,15 @@ class ActionLine:
 
 
 @dataclass(frozen=True)
+class RepeatedLine:
+    """A question asked 5 or more times this week (capstone weekly step 3). Counts come from code."""
+
+    question: str
+    count: int
+    explainer: str | None = None
+
+
+@dataclass(frozen=True)
 class PulseContext:
     title: str
     meta_line: str
@@ -42,6 +51,7 @@ class PulseContext:
     quotes: list[Quote]
     actions: list[ActionLine]
     draft: PulseDraft
+    repeated: list[RepeatedLine] = field(default_factory=list)
 
 
 def build_context(  # craftsman-ignore: WARN-PY001, PY003 (plan interface; hint on closing line)

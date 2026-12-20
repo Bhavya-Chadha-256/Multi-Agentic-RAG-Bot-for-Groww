@@ -17,3 +17,6 @@
 1. Show live withdrawal status with an expected credit date. *(Withdrawals)*
 2. Add a fee breakdown on the order confirmation screen. *(Charges & Fees)*
 3. Send a clear reason when KYC or withdrawals are held. *(KYC Verification, Withdrawals)*
+
+## Repeated investor questions
+None this week.

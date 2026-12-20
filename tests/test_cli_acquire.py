@@ -183,3 +183,22 @@ def test_fetch_play_store_with_no_reviews_writes_nothing(
 def test_play_store_feed_mapping_reads_play_exports(play_settings: Settings) -> None:
     mapping = load_mapping(Path(play_settings.paths.mappings), "play_store_feed")
     assert mapping.source == "play_store" and list(mapping.columns.values()) == list(RAW_EXPORT_COLUMNS)
+
+
+def test_fetch_starts_from_the_newest_stored_review(tmp_path: Path) -> None:  # capstone task 1.2
+    from datetime import UTC, datetime
+
+    from pulse.cli import fetch_since
+    from factories import make_review
+
+    from pulse.store import Store
+
+    window_start = datetime(2026, 9, 28, tzinfo=UTC)
+    assert fetch_since(window_start, tmp_path / "missing.db") == window_start
+    db = tmp_path / "pulse.db"
+    store = Store(db)
+    assert fetch_since(window_start, db) == window_start
+    newest = datetime(2026, 12, 19, 8, 30, tzinfo=UTC)
+    store.upsert_reviews([make_review(review_id="a", posted_at=newest)])
+    store.conn.close()
+    assert fetch_since(window_start, db) == newest

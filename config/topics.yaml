@@ -1,0 +1,24 @@
+# The orchestrator's topic list (ProblemStatement.md, "Orchestrator output"). It must match the corpus.
+# The weekly confusion step picks one of these too.
+topics:
+  - expense_ratio
+  - exit_load
+  - min_investment
+  - lock_in
+  - riskometer
+  - benchmark
+  - fund_manager
+  - category
+  - kyc
+  - statements
+  - withdrawals
+  - sip_changes
+  - autopay
+  - nominee
+  - tax_reports
+  - charges
+  - cut_off_nav
+  - taxation
+  - orders
+  - switch_direct
+  - other

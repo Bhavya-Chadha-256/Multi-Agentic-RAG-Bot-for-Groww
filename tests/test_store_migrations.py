@@ -12,7 +12,7 @@ from store.migrations import SchemaTooNew, check_schema, current_version, migrat
 def test_first_start_creates_app_db_through_migrations(tmp_path: Path) -> None:  # DAT-03
     conn = connect(tmp_path, DbFile.APP, Program.APP)
     assert current_version(conn) == 0
-    assert migrate(conn, DbFile.APP, Program.APP) == [1]
+    assert migrate(conn, DbFile.APP, Program.APP) == [1, 2, 3]
     assert conn.execute("SELECT COUNT(*) FROM heartbeats").fetchone()[0] == 0
 
 
@@ -22,8 +22,8 @@ def test_migrations_apply_once_and_in_order(tmp_path: Path, monkeypatch: pytest.
     assert migrate(conn, DbFile.APP, Program.APP) == []
     extra = (*migrations.MIGRATIONS[DbFile.APP], "CREATE TABLE later_table (id INTEGER)")
     monkeypatch.setitem(migrations.MIGRATIONS, DbFile.APP, extra)
-    assert migrate(conn, DbFile.APP, Program.APP) == [2]
-    assert current_version(conn) == 2
+    assert migrate(conn, DbFile.APP, Program.APP) == [len(extra)]
+    assert current_version(conn) == len(extra)
 
 
 def test_a_program_cannot_migrate_the_other_file(tmp_path: Path) -> None:

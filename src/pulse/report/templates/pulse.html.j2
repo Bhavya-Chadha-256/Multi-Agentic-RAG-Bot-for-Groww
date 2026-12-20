@@ -16,3 +16,13 @@
   <li>{{ action.action }} <em>({{ action.theme_names | join(", ") }})</em></li>
 {% endfor %}
 </ol>
+<h2>Repeated investor questions</h2>
+{% if ctx.repeated %}
+<ul>
+{% for line in ctx.repeated %}
+  <li>{{ line.question }} ({{ line.count }} times this week); explainer: {{ line.explainer or "none yet" }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>None this week.</p>
+{% endif %}

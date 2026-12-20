@@ -15,3 +15,10 @@ Action ideas
 {% for action in ctx.actions %}
 {{ loop.index }}. {{ action.action }} ({{ action.theme_names | join(", ") }})
 {% endfor %}
+
+Repeated investor questions
+{% for line in ctx.repeated %}
+- {{ line.question }} ({{ line.count }} times this week); explainer: {{ line.explainer or "none yet" }}
+{% else %}
+None this week.
+{% endfor %}

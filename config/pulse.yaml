@@ -28,13 +28,14 @@ llm:
   model: openai/gpt-oss-120b
   api_key_env: GROQ_API_KEY
   classify_chunk_size: 50
-  limits: { rpm: 30, tpm: 8000, rpd: 1000, tpd: 200000 }   # per model; confirmed tpm/rpd from response headers 2026-10-22
+  limits: { rpm: 10, tpm: 8000, rpd: 100, tpd: 200000 }   # per model; Groq free tier as listed on 2026-12-20
   daily_token_reserve: 20000             # kept back from classification for quotes and compose
   stages:                                # effort = reasoning_effort (gpt-oss only); max_tokens = max_completion_tokens
     discover: { effort: medium, max_tokens: 3000 }
-    classify: { effort: low,    max_tokens: 2500 }
+    classify: { effort: low,    max_tokens: 2500, model: openai/gpt-oss-20b }   # capstone: the small model
     quotes:   { effort: medium, max_tokens: 2000 }
     compose:  { effort: high,   max_tokens: 3000 }
+    confusion: { effort: medium, max_tokens: 1500 }   # weekly step 4: name the recurring confusion
     judge:    { effort: low,    max_tokens: 1000 }
   pricing: { input: 0.0, output: 0.0 }   # USD per million tokens; 0 on the free tier
 pulse:

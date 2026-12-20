@@ -143,10 +143,25 @@ def fetch_play_store(  # craftsman-ignore: PY003 (return hint is on the closing 
 
 
 def _window_start(settings: Settings, now: datetime, weeks: int | None) -> datetime:
-    """IST start of the window ending with the last complete ISO week, as UTC."""
+    """IST start of the window ending with the last complete ISO week, as UTC; or, when the store
+    already holds reviews, the newest stored review, so older reviews are never fetched again."""
     timezone = settings.window.timezone
     window = resolve_window(today_in_tz(timezone, now), weeks or settings.window.weeks, timezone)
-    return window_bounds_utc(window)[0]
+    return fetch_since(window_bounds_utc(window)[0], Path(settings.paths.db))
+
+
+def fetch_since(window_start: datetime, db_path: Path) -> datetime:
+    """The later of the window start and the newest review already stored (capstone task 1.2)."""
+    if not db_path.is_file():
+        return window_start
+    store = Store.open_readonly(db_path)
+    try:
+        newest = store.latest_posted_at()
+    finally:
+        store.conn.close()
+    if newest is None:
+        return window_start
+    return max(window_start, newest.astimezone(UTC) if newest.tzinfo else newest.replace(tzinfo=UTC))
 
 
 def _echo_fetch_summary(label: str, since: datetime, report: FetchReport) -> None:

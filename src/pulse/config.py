@@ -25,7 +25,7 @@ from pulse.models import Language
 Share = Annotated[float, Above(0), AtMost(1)]
 """A fraction in (0, 1]. Rejects percent-style typos such as 20 for 0.20."""
 
-REQUIRED_STAGES = ("discover", "classify", "quotes", "compose", "judge")
+REQUIRED_STAGES = ("discover", "classify", "quotes", "compose", "confusion", "judge")
 
 
 class StrictModel(BaseModel):
@@ -95,6 +95,7 @@ Effort = Literal["low", "medium", "high"]  # Groq reasoning_effort levels
 class StageConfig(StrictModel):
     effort: Effort
     max_tokens: PositiveInt  # max_completion_tokens; must fit within limits.tpm
+    model: str | None = None  # overrides llm.model for this stage (capstone: a model per stage)
 
 
 class Pricing(StrictModel):
@@ -107,9 +108,9 @@ class Pricing(StrictModel):
 class RateLimits(StrictModel):
     """Per-model limits of the provider plan (Groq free plan; verify at console.groq.com/settings/limits)."""
 
-    rpm: PositiveInt = 30
+    rpm: PositiveInt = 10
     tpm: PositiveInt = 8000
-    rpd: PositiveInt = 1000
+    rpd: PositiveInt = 100
     tpd: PositiveInt = 200000
 
 

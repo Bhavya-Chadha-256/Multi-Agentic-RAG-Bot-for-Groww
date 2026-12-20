@@ -1,4 +1,7 @@
-"""Publish gates V1–V7: nothing reaches Google unless every gate passes (architecture.md §3.9, Task 4.3).
+"""Publish gates V1–V8: nothing reaches Google unless every gate passes (architecture.md §3.9, Task 4.3).
+
+V8 is the capstone's repeated-questions section: at most MAX_REPEATED lines, each asked at least
+REPEAT_MIN times, each with a question.
 
 Messages carry counts and field names only, never review text or matched personal data.
 """
@@ -17,6 +20,8 @@ from pulse.report.render import PulseContext
 from pulse.report.words import count_words
 
 MAX_THEMES = 5
+MAX_REPEATED = 2  # EdgeCase GRP-08: the pulse shows the top 2; the Weekly pulse screen shows all
+REPEAT_MIN = 5
 NUMBER = re.compile(r"(?<![\w+])\d[\d,.]*%?(?!\w)")  # "30%", "1,200"; not "2FA" or "T+1" (REN-5)
 QUOTE_ROUTED = frozenset({"V3", "V6"})
 
@@ -50,6 +55,7 @@ def validate(  # craftsman-ignore: WARN-PY001, PY003 (plan interface; hint on cl
         *_lengths(ctx, markdown, limits),
         *_privacy(ctx, markdown),
         *_numbers(ctx),
+        *_repeated(ctx),
     ]
     return ValidationReport(passed=not issues, issues=issues)
 
@@ -166,3 +172,20 @@ def _numbers(ctx: PulseContext) -> list[ValidationIssue]:
         for name, text in texts
         if NUMBER.search(text)
     ]
+
+
+def _repeated(ctx: PulseContext) -> list[ValidationIssue]:
+    issues = []
+    if len(ctx.repeated) > MAX_REPEATED:
+        issues.append(ValidationIssue("V8", f"{len(ctx.repeated)} repeated questions (max {MAX_REPEATED})"))
+    issues += [
+        ValidationIssue("V8", f"repeated question {index} was asked {line.count} times (min {REPEAT_MIN})")
+        for index, line in enumerate(ctx.repeated, start=1)
+        if line.count < REPEAT_MIN
+    ]
+    issues += [
+        ValidationIssue("V8", f"repeated question {index} has no text")
+        for index, line in enumerate(ctx.repeated, start=1)
+        if not line.question.strip()
+    ]
+    return issues
