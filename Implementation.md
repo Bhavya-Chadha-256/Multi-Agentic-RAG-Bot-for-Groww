@@ -18,7 +18,7 @@ Update this section at the end of every session.
 | Phase | Status | Finished on | Notes |
 |---|---|---|---|
 | Before the build: reuse map | Done | 2026-12-20 | `docs/reuse-map.md`; its seven questions were settled on the recommended answers |
-| 0. Setup | Not started | | |
+| 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
 | 1. Weekly loop live | Not started | | |
 | 2. Corpus and RAG baseline | Not started | | |
 | 3. Agents | Not started | | |
@@ -30,10 +30,11 @@ Update this section at the end of every session.
 
 **Handoff note** (replace each session):
 
-- Last task finished: the reuse map, `docs/reuse-map.md`, on branch `capstone-reuse-map` (not committed)
-- Next task: get the go-ahead on the seven open questions, apply the answers to the documents, then start Phase 0 on a new branch
+- Last task finished: 0.7, the Streamlit skeleton. Tasks 0.1 to 0.5 are also done
+- Next task: 0.8 and 0.9 (the user adds secrets and deploys `streamlit_app.py` on Streamlit Community Cloud), then 0.6 (load the embedding model there and record its memory use), then tick the Phase 0 exit checks on the deployed app
+- Not yet checked against the real services: `src/store/github.py` has only been tested with a mock; the first deploy is its real test, including whether a database file of several megabytes uploads through the contents API
 - Also done outside the plan: the setup commit is pushed to `main`; the public eval page is built and pushed in `../eval-rubrics`, with `scripts/publish_eval_results.py` here to feed it
-- Tests: not yet run in the capstone repo. The analyser has 424 test functions
+- Tests: 547 pass (507 from the analyser, 40 new). `ruff check` is clean
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 - Anything left half-done: nothing
 

@@ -83,7 +83,7 @@ groww-review-analyser is a Python 3.12 pulse CLI (uv, SQLite, Groq). It already:
 - classifies reviews with sentiment, in cached, rate-paced chunks that resume the next day when Groq’s daily budget runs out
 - ranks themes in code, picks quotes that code verifies word for word, composes the pulse and validates it (checks V1 to V7, at most 250 words)
 - appends the pulse to a Google Doc through an MCP gateway with a tool allowlist
-- has eval suites, a red-team PII review set and about 420 tests
+- has eval suites, a red-team PII review set and about 500 tests
 
 Its open items: the classification backfill and the Phase 3 to 5 checkpoints are unfinished, nothing is scheduled, and the hosted dashboard is a read-only snapshot.
 

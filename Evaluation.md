@@ -84,7 +84,7 @@ This suite must always pass. Each edge case in EdgeCase.md has at least one test
 | Pipeline with stubbed models | Every route, a cache hit, a 3-round miss, a double review failure |
 | Architecture rules | One writer per file; jobs import no MCP code; raw text never stored |
 | Repeat detection | Grouping with stored vectors and given topics and funds |
-| Existing tests | The analyser’s suite of 424 tests |
+| Existing tests | The analyser’s suite of 507 tests |
 
 ## Eval list and rubric
 

@@ -131,7 +131,7 @@ Where the code differs from what the documents assumed, the code is right.
 |---|---|---|
 | `web/queries.py` | `src/pulse/web/queries.py`. `web/` holds only static files | Yes, in all five documents |
 | Port the query logic to Streamlit | It is already plain logic with tests; import it | Yes |
-| About 500 tests | 424 test functions | Yes |
+| About 500 tests | Correct: 507 tests, from 424 test functions | Nothing to fix |
 | `scripts/migrate.py` among the nutrition bot's scripts | `migrate.py` sits in that repo's root | Copied to `scripts/rag/` |
 | The index scripts store vectors in SQLite | They write to ChromaDB; `migrate.py` then copies to SQLite | Noted here; see open question 4 |
 | The relevance gate starts at 0.45 | The nutrition bot's architecture document says 0.45; its code, README and deployment use 0.75 | Open question 1 |

@@ -17,12 +17,12 @@ A deployed Streamlit app that runs Groww's support and product feedback loop as 
 ## Current state
 
 - This repo is a clone of `groww-review-analyser` with its remote pointed at the capstone repo, `Multi-Agentic-RAG-Bot-for-Groww`, which now holds this repo's `main`. The setup commit is pushed to `main`.
-- The setup steps are done: the Milestone 3 documents are in `docs/milestone-3/`, the nutrition bot's index scripts are in `scripts/rag/`, and the five capstone documents are in the repo root. The only capstone code so far is `scripts/publish_eval_results.py`, which publishes eval results to the public repo.
+- The setup steps are done: the Milestone 3 documents are in `docs/milestone-3/`, the nutrition bot's index scripts are in `scripts/rag/`, and the five capstone documents are in the repo root. `scripts/publish_eval_results.py` publishes eval results to the public repo.
 - Beside this repo sit `../gmail-gdocs-mcp` (the MCP server), `../reference/rag-nutrition` (read-only) and `../eval-rubrics` (the public, read-only eval results page; see Evaluation.md, "Public results page").
 - The five documents in this repo are the working copies. The copies in the folder above are the originals from before the clone; do not edit those.
 - Package names for new code are fixed in Architecture.md section 4. Paths inside the existing repos come from the brief; where the real code differs, the code is right, and the path is corrected in every document that names it.
-- The reuse map is written: `docs/reuse-map.md`, on branch `capstone-reuse-map`, not committed. It lists seven open questions, each with a recommended answer; they are repeated in Implementation.md under "Open questions".
-- The next step is the user's go-ahead on those questions. Then apply the answers to the documents and start Phase 0 on a new branch. No capstone code before the go-ahead.
+- The reuse map is done (`docs/reuse-map.md`) and its seven questions are settled.
+- Phase 0 is in progress: the storage layer (`src/store/`), the import rules and the Streamlit skeleton (`src/app/`, started by `streamlit_app.py`) are built and tested. What remains needs the first deploy; see "Status and handoff" in Implementation.md.
 
 ## How to work in a session
 

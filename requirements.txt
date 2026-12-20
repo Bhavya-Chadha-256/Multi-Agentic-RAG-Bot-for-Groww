@@ -1,0 +1,5 @@
+# For Streamlit Community Cloud only. Local development uses uv and pyproject.toml.
+streamlit>=1.40
+httpx
+pydantic>=2
+pyyaml
