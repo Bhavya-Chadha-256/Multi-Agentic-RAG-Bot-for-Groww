@@ -11,7 +11,8 @@ from pathlib import Path
 
 import streamlit
 
-from app.data import has_table, pipeline_conn
+from agents.queue import cited_by
+from app.data import app_conn, has_table, pipeline_conn
 from app.frame import badge
 from app.runtime import Runtime
 from rag.retriever import ChunkIndex
@@ -50,7 +51,7 @@ def loaded_index(folder: Path) -> ChunkIndex | None:
     return chunk_index(str(path), path.stat().st_mtime)
 
 
-def source_rows(conn: sqlite3.Connection) -> list[dict]:
+def source_rows(conn: sqlite3.Connection, cited: dict[int, int] | None = None) -> list[dict]:
     rows = conn.execute(
         "SELECT id, name, type, fund, domain, url, last_checked, status, chunk_count FROM sources ORDER BY id"
     ).fetchall()
@@ -65,10 +66,18 @@ def source_rows(conn: sqlite3.Connection) -> list[dict]:
             "Last checked": (row[6] or "")[:10],
             "Status": STATUS_WORDS.get(row[7], row[7]),
             "Chunks": row[8],
-            "Cited this week": 0,
+            "Cited by": (cited or {}).get(row[0], 0),  # approved replies citing it (task 3.14)
         }
         for row in rows
     ]
+
+
+def approved_citations(runtime: Runtime) -> dict[int, int]:
+    conn = app_conn(runtime.folder)
+    try:
+        return cited_by(conn) if has_table(conn, "drafts") else {}
+    finally:
+        conn.close()
 
 
 def show(runtime: Runtime) -> None:
@@ -79,7 +88,7 @@ def show(runtime: Runtime) -> None:
             "The source index has not been built yet. The official documents are listed here once it is."
         )
         return
-    rows = source_rows(conn)
+    rows = source_rows(conn, approved_citations(runtime))
     indexed = sum(1 for row in rows if row["Chunks"])
     index = loaded_index(runtime.folder)
     streamlit.caption(

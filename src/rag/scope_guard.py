@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from guard.advice import advice_kind
 from rag.relevance_gate import build_corpus_miss_response
 
 BLOCKED_PATTERNS = [
@@ -37,7 +38,8 @@ EDUCATION_LINK = "https://www.amfiindia.com/investor/knowledge-center-info?zoneN
 
 
 def is_blocked(message: str) -> bool:
-    return any(pattern.search(message) for pattern in BLOCKED_PATTERNS)
+    """The original's check, now backed by the full advice detector in guard/advice.py (task 3.2)."""
+    return advice_kind(message) is not None or any(pattern.search(message) for pattern in BLOCKED_PATTERNS)
 
 
 def check_pre_retrieval(message: str, searched_documents: list[str]) -> str | None:

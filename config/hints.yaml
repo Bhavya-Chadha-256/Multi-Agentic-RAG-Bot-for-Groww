@@ -1,0 +1,46 @@
+# Code hints passed to the orchestrator (Implementation task 3.2). Matching is case-insensitive, on whole
+# words, longest phrase first. Code can override the orchestrator, never the reverse (rule 5).
+
+# Old and informal names resolve to one of the five schemes (EdgeCase RTE-05).
+fund_aliases:
+  hdfc_large_cap: [large cap, large-cap, largecap, top 100, hdfc top 100, bluechip]
+  hdfc_mid_cap: [mid cap, mid-cap, midcap, mid-cap opportunities, mid cap opportunities, midcap opportunities]
+  hdfc_small_cap: [small cap, small-cap, smallcap]
+  hdfc_flexi_cap: [flexi cap, flexi-cap, flexicap, hdfc equity fund, hdfc equity]
+  hdfc_elss: [elss, tax saver, tax-saver, taxsaver, tax saving fund, long term advantage]
+
+# A fund outside the five schemes or another fund house: the question is out of scope (EdgeCase RTE-04).
+other_funds:
+  [sbi, icici, axis, nippon, kotak, mirae, parag parikh, ppfas, quant, uti, aditya birla, dsp, tata,
+   motilal, franklin, canara robeco, invesco, edelweiss, bandhan, hsbc,
+   balanced advantage, liquid fund, index fund, gold fund, nifty 50, debt fund]
+
+# Topic keywords. A match is a hint, not a decision; the orchestrator still names the topic.
+topic_keywords:
+  expense_ratio: [expense ratio, ter, total expense ratio, annual fee]
+  exit_load: [exit load, redemption charge, early exit]
+  min_investment: [minimum investment, minimum sip, minimum amount, min investment, minimum lumpsum]
+  lock_in: [lock-in, lock in, lockin, locked]
+  riskometer: [riskometer, risk level, risk-o-meter, how risky]
+  benchmark: [benchmark, index it tracks]
+  fund_manager: [fund manager, who manages, managed by]
+  category: [category, type of fund, fund type]
+  kyc: [kyc, know your customer, re-kyc, rekyc]
+  statements: [statement, account statement, cas, consolidated account statement]
+  withdrawals: [withdraw, withdrawal, redeem, redemption, sell units]
+  sip_changes: [pause sip, stop sip, skip sip, cancel sip, step-up, step up, sip date, sip not deducted, modify sip]
+  autopay: [autopay, mandate, e-mandate, nach]
+  nominee: [nominee, nomination]
+  tax_reports: [capital gains report, tax report, elss report, tax statement]
+  charges: [charges, fee, fees, commission, stamp duty]
+  cut_off_nav: [cut-off, cut off, cutoff, nav time, nav date, applicable nav, units allocated]
+  taxation: [tax, taxed, ltcg, stcg, capital gains tax, tds]
+  orders: [order, order failed, order status, refund]
+  switch_direct: [direct plan, regular plan, switch to direct, regular to direct]
+
+# Below this orchestrator confidence the draft carries "Low confidence routing" (EdgeCase RTE-11).
+low_confidence: 0.6
+
+# Advice phrases that are safe in a specific wording. Add one only together with a golden case that
+# proves it is safe (EdgeCase RTE-03).
+advice_exceptions: []

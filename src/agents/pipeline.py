@@ -1,0 +1,389 @@
+"""The question pipeline (task 3.10; ProblemStatement "Response loop"; Architecture section 7).
+
+submit() redacts and stores a question; process() takes it from there:
+
+    redact -> code hints -> orchestrator -> route
+      refusal / limitation / fallback: a template, no further model call
+      fact: answer cache -> agentic retrieval (up to 3 rounds) -> drafter -> reviewer (one rewrite)
+
+The raw question exists only inside submit() (rule 4). The status follows the stages. A spent model budget
+(or LLM_LIVE off with no recorded answer) leaves the question waiting_for_budget; no step is skipped to
+save calls. Every step appends a trace row.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+import numpy as np
+
+from agents import records
+from agents.drafter import Draft, DraftRequest, draft
+from agents.orchestrator import Asked, Classification, classify
+from agents.planner import LLMPlanner
+from agents.prompts import prompt_versions
+from agents.records import AppStore, DraftRecord, TraceStep
+from agents.reviewer import review
+from agents.settings import AgentSettings
+from agents.templates import Citation, Templates, render, route_for, strip_notice
+from guard.hints import code_hints
+from guard.redact import Redaction, redact
+from pulse.llm.schema import DailyBudgetExhausted, LLMSchemaError
+from rag.agentic import Query, RetrievalRun, Searcher
+from rag.cache import CacheQuery, find_cached
+from rag.embed import to_blob
+from rag.retriever import ChunkIndex, RetrievedChunk
+
+MAX_QUESTION_CHARS = 1000
+FLAG_PII = "Flagged: personal data removed"
+FLAG_UNVERIFIED = "Could not verify"
+FLAG_CACHE = "Answer reused from an approved reply"
+
+
+class QuestionRejected(ValueError):
+    """Empty, or longer than 1,000 characters (EdgeCase RTE-12). Nothing is stored."""
+
+
+@dataclass(frozen=True)
+class SourceInfo:
+    name: str
+    publisher: str
+    url: str
+    last_checked: str
+    content_hash: str
+
+
+def load_source_info(conn: sqlite3.Connection) -> dict[int, SourceInfo]:
+    rows = conn.execute(
+        "SELECT id, name, publisher, COALESCE(url, ''), COALESCE(last_checked, ''), "
+        "COALESCE(content_hash, '') "
+        "FROM sources WHERE chunk_count > 0"
+    ).fetchall()
+    return {row[0]: SourceInfo(*row[1:]) for row in rows}
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+@dataclass
+class Services:
+    llm: Any
+    store: AppStore
+    index: ChunkIndex
+    embed_query: Callable[[str], np.ndarray]
+    sources: Mapping[int, SourceInfo]
+    settings: AgentSettings
+    templates: Templates
+    clock: Callable[[], datetime] = utc_now
+    on_status: Callable[[str], None] = lambda label: None
+
+
+def submit(store: AppStore, raw: str, origin: str = "ask", now: datetime | None = None) -> int:
+    """Redact and store a question. Only the redacted text leaves this function."""
+    text = raw.strip()
+    if not text:
+        raise QuestionRejected("Type a question first.")
+    if len(text) > MAX_QUESTION_CHARS:
+        raise QuestionRejected(f"Questions can be at most {MAX_QUESTION_CHARS} characters.")
+    redaction = redact(text)
+    return store.write(lambda conn: records.insert_question(conn, redaction, origin, now or utc_now()))
+
+
+def group_names(sources: Mapping[int, SourceInfo], ids: list[int]) -> list[str]:
+    """Document names for the fallback; a publisher with many pages becomes one entry."""
+    by_publisher: dict[str, list[str]] = {}
+    for source_id in ids:
+        if source_id in sources:
+            by_publisher.setdefault(sources[source_id].publisher, []).append(sources[source_id].name)
+    names = []
+    for publisher, docs in by_publisher.items():
+        names.extend([f"{len(docs)} {publisher} pages"] if len(docs) > 2 else docs)
+    return names
+
+
+@dataclass
+class Run:
+    """One question going through the pipeline."""
+
+    services: Services
+    question_id: int
+    question: dict[str, Any]
+    note: dict[str, Any] = field(default_factory=dict)
+    flags: list[str] = field(default_factory=list)
+
+    @property
+    def notice(self) -> str | None:
+        return self.services.templates.notice if json.loads(self.question["pii_types"]) else None
+
+    def now(self) -> datetime:
+        return self.services.clock()
+
+    def status(self, status: str, label: str | None = None) -> None:
+        self.services.store.write(lambda conn: records.set_status(conn, self.question_id, status, self.now()))
+        if label:
+            self.services.on_status(label)
+
+    def trace(self, step: TraceStep) -> None:
+        self.services.store.write(lambda conn: records.add_trace(conn, self.question_id, step, self.now()))
+
+    def stage_model(self, stage: str) -> str | None:
+        settings = getattr(self.services.llm, "settings", None)
+        if settings is None:
+            return None
+        return settings.stages[stage].model or settings.model
+
+    def tokens(self) -> int:
+        usage = getattr(self.services.llm, "usage", None)
+        return usage.total_tokens() if usage else 0
+
+    def timed(self, stage: str, call: Callable[[], Any]) -> tuple[Any, TraceStep]:
+        before, started = self.tokens(), time.monotonic()
+        result = call()
+        latency = round((time.monotonic() - started) * 1000)
+        return result, TraceStep(
+            stage, "", "", self.stage_model(stage), tokens=self.tokens() - before, latency_ms=latency
+        )
+
+    def save(self, record: DraftRecord) -> int:
+        record.flags = list(dict.fromkeys(self.flags + record.flags))
+        record.routing_note = {**self.note, **record.routing_note}
+        record.prompt_versions = prompt_versions()
+        draft_id = self.services.store.write(
+            lambda conn: records.insert_draft(conn, self.question_id, record, self.now())
+        )
+        self.status("needs_review", "Ready for review")
+        return draft_id
+
+    # ---- the templates ----
+
+    def fallback(self, source_ids: list[int], flag: str | None = None) -> int:
+        names = group_names(self.services.sources, source_ids or list(self.services.sources))
+        text = self.services.templates.fallback.format(documents="; ".join(names))
+        flags = [flag] if flag else []
+        return self.save(
+            DraftRecord(render([text], None, self.notice), "fallback", flags, {"documents_searched": names})
+        )
+
+    def refusal(self) -> int:
+        source_id = self.services.templates.refusal_source
+        info = self.services.sources.get(source_id)
+        citation = Citation(info.url, info.last_checked[:10]) if info else None
+        body = render([self.services.templates.refusal], citation, self.notice)
+        return self.save(
+            DraftRecord(
+                body,
+                "refusal",
+                citation_url=citation.url if citation else None,
+                footer_date=citation.footer_date if citation else None,
+                source_id=source_id if info else None,
+            )
+        )
+
+    def limitation(self) -> int:
+        return self.save(
+            DraftRecord(render([self.services.templates.limitation], None, self.notice), "limitation")
+        )
+
+
+def classify_question(run: Run) -> Classification:
+    run.status("classifying", "Classifying")
+    hints = code_hints(run.question["text"], run.services.settings.hints)
+    result, step = run.timed(
+        "orchestrate",
+        lambda: classify(
+            run.services.llm, Asked(run.question["text"], hints), run.services.settings.low_confidence
+        ),
+    )
+    step.step, step.agent = "classify", "orchestrator"
+    step.summary = f"intent {result.intent}, topic {result.topic}, fund {result.fund}"
+    run.trace(step)
+    values = {
+        "intent": result.intent,
+        "topic": result.topic,
+        "fund": result.fund,
+        "confidence": result.confidence,
+    }
+    run.services.store.write(lambda conn: records.save_route(conn, run.question_id, values))
+    run.flags.extend(result.flags)
+    run.note.update(
+        values | {"route": route_for(result.intent), "pii_types": json.loads(run.question["pii_types"])}
+    )
+    return result
+
+
+def try_cache(run: Run, vector: np.ndarray, found: Classification) -> int | None:
+    hashes = {source_id: info.content_hash for source_id, info in run.services.sources.items()}
+    query = CacheQuery(vector, found.topic, found.fund, run.now())
+    cached = run.services.store.read(lambda conn: find_cached(conn, query, hashes))
+    if cached is None:
+        return None
+    run.trace(TraceStep("cache", "rag", f"reused approved draft {cached.draft_id} ({cached.similarity:.3f})"))
+    body = strip_notice(cached.body, run.services.templates.notice)
+    if run.notice:
+        body = f"{run.notice} {body}"
+    return run.save(
+        DraftRecord(
+            body,
+            "rag",
+            [FLAG_CACHE],
+            {"cached_from": cached.draft_id},
+            cached.citation_url,
+            cached.footer_date,
+            cached.section,
+            cached.source_id,
+            cached.source_hash,
+            cached.draft_id,
+        )
+    )
+
+
+def retrieve(run: Run, found: Classification) -> tuple[list[RetrievedChunk], list[int]]:
+    run.status("searching", "Searching (round 1)")
+    services = run.services
+    terms = tuple(services.settings.hints.topic_keywords.get(found.topic, []))
+    retrieval = RetrievalRun(
+        Searcher(services.index, services.embed_query),
+        LLMPlanner(services.llm),
+        services.settings.sources,
+        (services.settings.rag.gate_high, services.settings.rag.gate_low),
+    )
+    result = retrieval.run(Query(found.question, found.topic, found.fund, terms))
+    for item in result.rounds:
+        summary = f"round {item.number}: {item.scope}, top {item.top_score}, {item.band}"
+        docs = group_names(services.sources, result.searched)
+        summary += f", then {item.move}" if item.move else ""
+        run.trace(TraceStep("retrieve", "rag", summary, docs=docs, scores=[item.top_score]))
+    run.note.update(
+        {
+            "retrieval_rounds": len(result.rounds),
+            "documents_searched": group_names(services.sources, result.searched),
+        }
+    )
+    return (result.chunks if result.passed else []), result.searched
+
+
+def citation_for(run: Run, chunk: RetrievedChunk) -> Citation:
+    info = run.services.sources.get(chunk.doc_id)
+    footer = info.last_checked[:10] if info and info.last_checked else chunk.year
+    return Citation(chunk.source_url, footer, chunk.section_heading)
+
+
+def ask_drafter(run: Run, request: DraftRequest) -> Draft:
+    result, step = run.timed("draft", lambda: draft(run.services.llm, request))
+    step.step, step.agent = "draft", "drafter"
+    step.summary = result.problem or f"{len(result.sentences)} sentences citing {result.chunk.chunk_id}"
+    run.trace(step)
+    return result
+
+
+def first_draft(run: Run, question: str, chunks: list[RetrievedChunk]) -> tuple[Draft, DraftRequest]:
+    """Trimmed chunks first; if the fact is not in them, the full chunks (RAG-03)."""
+    request = DraftRequest(question, chunks, 2 if run.notice else 3)
+    result = ask_drafter(run, request)
+    if not result.sentences:
+        request = DraftRequest(question, chunks, request.max_sentences, full=True)
+        result = ask_drafter(run, request)
+    return result, request
+
+
+def checked(run: Run, result: Draft) -> tuple[str, list[str]]:
+    """The rendered reply and its problems: the drafter's own, then code checks, then the model reviewer."""
+    if result.chunk is None:
+        return "", [result.problem]
+    body = render(result.sentences, citation_for(run, result.chunk), run.notice)
+    if result.problem:
+        return body, [result.problem]
+    verdict, step = run.timed(
+        "review", lambda: review(run.services.llm, body, result.sentences, result.chunk)
+    )
+    step.step, step.agent = "review", "reviewer"
+    step.summary = "passed" if verdict.passed else f"failed ({verdict.by}): " + "; ".join(verdict.issues)
+    run.trace(step)
+    return body, ([] if verdict.passed else verdict.issues)
+
+
+def draft_and_review(  # craftsman-ignore: WARN-PY001 (the run plus what retrieval found)
+    run: Run, question: str, chunks: list[RetrievedChunk], searched: list[int]
+) -> int:
+    run.status("drafting", "Drafting")
+    try:
+        result, request = first_draft(run, question, chunks)
+        if not result.sentences:
+            return run.fallback(searched)
+        run.status("reviewing", "Reviewing")
+        body, issues = checked(run, result)
+        if issues:  # one rewrite with the issues (DRF-01, DRF-02, DRF-08)
+            run.status("drafting", "Rewriting")
+            fix = DraftRequest(question, chunks, request.max_sentences, request.full, tuple(issues))
+            result = ask_drafter(run, fix)
+            run.status("reviewing", "Reviewing")
+            body, issues = checked(run, result)
+    except LLMSchemaError:  # DRF-11: invalid JSON twice
+        issues = ["the drafter's output could not be read"]
+    if issues:  # DRF-10: a second failure becomes the flagged fallback
+        run.note["reviewer"] = "failed twice: " + "; ".join(issues)
+        return run.fallback(searched, FLAG_UNVERIFIED)
+    run.note["reviewer"] = "passed"
+    info = run.services.sources.get(result.chunk.doc_id)
+    citation = citation_for(run, result.chunk)
+    return run.save(
+        DraftRecord(
+            body,
+            "rag",
+            citation_url=citation.url,
+            footer_date=citation.footer_date,
+            section=citation.section,
+            source_id=result.chunk.doc_id,
+            source_hash=info.content_hash if info else None,
+        )
+    )
+
+
+def answer_fact(run: Run, found: Classification) -> int:
+    vector = run.services.embed_query(found.question)
+    run.services.store.write(lambda conn: records.save_embedding(conn, run.question_id, to_blob(vector)))
+    cached = try_cache(run, vector, found)
+    if cached is not None:
+        return cached
+    chunks, searched = retrieve(run, found)
+    if not chunks:
+        return run.fallback(searched)
+    return draft_and_review(run, found.question, chunks, searched)
+
+
+def route_question(run: Run) -> int:
+    if Redaction(run.question["text"], ()).empty:  # PII-07: nothing left but placeholders
+        run.note.update({"route": "fallback", "pii_types": json.loads(run.question["pii_types"])})
+        return run.fallback([])
+    found = classify_question(run)
+    route = route_for(found.intent)
+    if route == "refusal":
+        return run.refusal()
+    if route == "limitation":
+        return run.limitation()
+    if route == "fallback":
+        return run.fallback([])
+    return answer_fact(run, found)
+
+
+def process(services: Services, question_id: int) -> int | None:
+    """Run one stored question to a draft. Returns the draft ID, or None if it must wait for budget."""
+    question = services.store.read(lambda conn: records.question_row(conn, question_id))
+    if question is None:
+        return None
+    run = Run(services, question_id, question)
+    if json.loads(question["pii_types"]):
+        run.flags.append(FLAG_PII)
+    try:
+        return route_question(run)
+    except DailyBudgetExhausted as error:
+        run.trace(TraceStep("wait", "pipeline", f"waiting for model budget: {type(error).__name__}"))
+        run.status(records.WAITING, "Waiting for model budget")
+        return None

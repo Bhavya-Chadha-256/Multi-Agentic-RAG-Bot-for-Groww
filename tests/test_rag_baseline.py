@@ -147,5 +147,5 @@ def test_rag_settings_load() -> None:
         6,
         400,
         0.91,
-        0.78,
+        0.76,
     )

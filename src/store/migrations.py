@@ -170,8 +170,80 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE INDEX IF NOT EXISTS chunks_source ON chunks (source_id)
 """
 
+APP_004_QUESTIONS = """
+CREATE TABLE IF NOT EXISTS questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    received_at TEXT NOT NULL,
+    week TEXT NOT NULL,
+    text TEXT NOT NULL,
+    pii_types TEXT NOT NULL DEFAULT '[]',
+    intent TEXT,
+    topic TEXT,
+    fund TEXT,
+    confidence REAL,
+    embedding BLOB,
+    status TEXT NOT NULL,
+    origin TEXT NOT NULL DEFAULT 'ask',
+    tag TEXT,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS questions_status ON questions (status);
+CREATE TABLE IF NOT EXISTS drafts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_id INTEGER NOT NULL REFERENCES questions (id),
+    version INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    route TEXT NOT NULL,
+    citation_url TEXT,
+    footer_date TEXT,
+    section TEXT,
+    source_id INTEGER,
+    source_hash TEXT,
+    routing_note TEXT NOT NULL DEFAULT '{}',
+    flags TEXT NOT NULL DEFAULT '[]',
+    explainer_id INTEGER,
+    cached_from INTEGER,
+    prompt_versions TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    decided_at TEXT,
+    UNIQUE (question_id, version)
+);
+CREATE INDEX IF NOT EXISTS drafts_question ON drafts (question_id);
+CREATE TABLE IF NOT EXISTS traces (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_id INTEGER NOT NULL,
+    step TEXT NOT NULL,
+    agent TEXT NOT NULL,
+    model TEXT,
+    summary TEXT NOT NULL,
+    docs_searched TEXT NOT NULL DEFAULT '[]',
+    scores TEXT NOT NULL DEFAULT '[]',
+    tokens INTEGER NOT NULL DEFAULT 0,
+    latency_ms INTEGER NOT NULL DEFAULT 0,
+    at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS traces_question ON traces (question_id);
+CREATE TABLE IF NOT EXISTS edits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    draft_id INTEGER NOT NULL,
+    topic TEXT,
+    before TEXT NOT NULL,
+    after TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS llm_usage (
+    day TEXT NOT NULL,
+    model TEXT NOT NULL,
+    tokens INTEGER NOT NULL DEFAULT 0,
+    requests INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, model)
+)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
-    DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS),
+    DbFile.APP: (APP_001_HEARTBEATS, APP_002_APPROVALS, LLM_CALLS, APP_004_QUESTIONS),
     DbFile.PIPELINE: (LLM_CALLS, PIPELINE_002_WEEKLY, PIPELINE_003_LABELS, PIPELINE_004_CORPUS),
 }
 
