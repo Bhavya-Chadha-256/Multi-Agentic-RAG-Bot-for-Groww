@@ -116,6 +116,7 @@ class DraftRecord:
     source_id: int | None = None
     source_hash: str | None = None
     cached_from: int | None = None
+    explainer_id: int | None = None
     prompt_versions: dict[str, str] = field(default_factory=dict)
 
 
@@ -126,8 +127,8 @@ def insert_draft(conn: sqlite3.Connection, question_id: int, record: DraftRecord
     ).fetchone()[0]
     cursor = conn.execute(
         "INSERT INTO drafts (question_id, version, body, route, citation_url, footer_date, section, "
-        "source_id, source_hash, routing_note, flags, cached_from, prompt_versions, status, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'needs_review', ?)",
+        "source_id, source_hash, routing_note, flags, cached_from, explainer_id, prompt_versions, status, "
+        "created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'needs_review', ?)",
         (
             question_id,
             version,
@@ -141,6 +142,7 @@ def insert_draft(conn: sqlite3.Connection, question_id: int, record: DraftRecord
             json.dumps(record.routing_note),
             json.dumps(record.flags),
             record.cached_from,
+            record.explainer_id,
             json.dumps(record.prompt_versions),
             stamp(now),
         ),

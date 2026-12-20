@@ -1,0 +1,12 @@
+# The two-way link (Implementation Phase 4). Tuned on train and validation fixtures only.
+grouping:
+  # 2026-12-21, fixture weeks 1-6 (week_0N_questions.jsonl): every threshold from 0.70 to 0.82 found all
+  # 7 repeated questions with no false repeat and no mixed group; recall fell from 0.85 (6/7) and 0.88 (4/7).
+  # 0.76 sits in the middle of that band.
+  threshold: 0.76
+  repeated_min: 5        # a group of 5 or more in one week is a repeated question (EdgeCase GRP-01)
+  pulse_max: 2           # the pulse shows the top 2; the Weekly pulse screen shows all (GRP-08)
+explainers:
+  # A question uses an active explainer only with the same topic, a covered fund (EXP-07) and this
+  # similarity to the explainer's question. To be tuned on the explainer golden rows in Phase 6.
+  match: 0.80

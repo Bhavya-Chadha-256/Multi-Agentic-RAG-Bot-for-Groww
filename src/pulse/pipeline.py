@@ -52,6 +52,7 @@ class RunOptions:
     force: bool = False
     rediscover: bool = False
     started_at: datetime | None = None  # names the run; defaults to now
+    repeated: tuple = ()  # capstone weekly step 3: RepeatedLine items for the pulse, top 2 by count
 
 
 @dataclass(frozen=True)

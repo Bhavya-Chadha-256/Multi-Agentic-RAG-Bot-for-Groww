@@ -22,6 +22,7 @@ class AgentSettings:
     topics: tuple[str, ...]
     rag: RagSettings
     sources: tuple[Source, ...]
+    explainer_match: float = 0.80
 
     def source(self, source_id: int) -> Source | None:
         return next((item for item in self.sources if item.id == source_id), None)
@@ -38,4 +39,5 @@ def load_agent_settings(folder: Path = CONFIG) -> AgentSettings:
         tuple(topics),
         load_rag_settings(folder / "rag.yaml"),
         tuple(load_sources(folder / "sources.yaml")),
+        float(yaml.safe_load((folder / "link.yaml").read_text(encoding="utf-8"))["explainers"]["match"]),
     )
