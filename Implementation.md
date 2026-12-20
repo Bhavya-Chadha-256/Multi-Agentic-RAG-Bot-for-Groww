@@ -21,8 +21,8 @@ Update this section at the end of every session.
 | 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
 | 1. Weekly loop live | Code done; exit checks open | | All 14 tasks built and tested with stubs. The exit checks need the deployed app, the data repo, GitHub Actions and the redeployed MCP server |
 | 2. Corpus and RAG baseline | Done | 2026-12-21 | 53 sources, all indexed (4,895 chunks, 1,470 of them from the SEBI Master Circular, source 15; 10 saved by hand, the factsheet PDF read from its page, Groww help answers read from the page data). Sources 20, 24, 31 and 49 were removed: no usable text. Golden set: 200 rows, 8 weeks; 7 rows flagged for a value check. E02 retrieval: 54 of 62 (87%). Gate thresholds 0.91 / 0.78, unchanged. The index is in the private data repo, and the deployed Sources screen shows all 53 |
-| 3. Agents | Code done; one exit check open | | All 14 tasks built and tested; exit checks shown in rehearsal. Open: approve, edit and reject clicked on the deployed Queue screen |
-| 4. Connection | Not started | | |
+| 3. Agents | Done | 2026-12-21 | All 14 tasks; exit checks shown in rehearsal, and approve, edit and reject checked by the user on the deployed Queue screen. The model-backed checks are confirmed live on day 1 |
+| 4. Connection | Code done; exit checks need live models | | All 9 tasks built and tested with stubbed models. Grouping threshold 0.76. The exit checks need processed questions and a weekly run, so they are confirmed on day 1 (rehearsal is not proof) |
 | 5. Additions | Not started | | |
 | 6. Evals | Not started | | |
 | 7. Hardening and going live (day 1) | Not started | | |
@@ -30,15 +30,14 @@ Update this section at the end of every session.
 
 **Handoff note** (replace each session):
 
-- Last task finished: Phase 3's code (tasks 3.1 to 3.14) on branch `phase-3-agents`, merged into `main`, and a rehearsal run of the exit checks.
-- Built in Phase 3: `guard/redact.py`, `advice.py`, `hints.py`, `reply.py`; `prompts/` (orchestrator, sufficiency, replan, drafter, reviewer, each versioned and under 300 tokens); `agents/` (orchestrator, templates, planner, drafter, reviewer, pipeline, records, edits, queue, runtime, rehearsal); `rag/agentic.py` and `rag/cache.py`; `approvals/drafts.py`; the Question queue screen; "Cited by" on Sources; `config/hints.yaml` and `config/replies.yaml`; app.db migration 4 (questions, drafts, traces, edits, llm_usage).
-- Decisions: `approvals/` may not import `guard/`, so edits are checked in `agents/edits.py` and saved by `approvals/drafts.py`. The planner's two model calls are passed into `rag/agentic.py` (rag may not import agents). The refusal links the AMFI booklet (source 21). The Ask box redacts on submit and clears.
-- Rehearsal findings, fixed: (1) a fund's exit load was missed because chunks never name their fund, so chunks are now embedded with their document name (rank 768 to 1); (2) the plan now searches the fund's own documents first, then general documents on the topic, then the fund's whole scope; (3) the top 3 chunks carry the next chunk of their document; (4) chunks under 80 characters are skipped; (5) Groww fund pages still held return tables and holdings, now removed (RTE-15); (6) fund pages keep only the topics their text states. Fact in the drafter's top 3 on the tuning rows: 22 to 39 of 62. Gate thresholds 0.91 / 0.76.
-- Rehearsal of the exit checks (Claude answering for the models, 2026-12-21): a fact question gives 2 sentences, one source link and the footer; an advice question is refused with the AMFI link; an uncovered one gets the fallback naming the documents; the trace shows orchestrator, retrieval, drafter and reviewer as separate steps; a PAN appears only as `[pan]`, and a sweep of app.db finds no raw value. Estimated tokens for an answered question: 2,179 and 2,294 (target about 2,300).
-- Data repo: `pipeline.db` at 6cb339a (53 sources, 4,880 chunks, contextual embeddings; the daily job's reviews kept). `app.db` is owned by the live app.
-- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/ . With `LLM_LIVE` off, every question waits as `waiting_for_budget` (its prompts are saved for rehearsal); this is by design until day 1.
-- Exit checks still open: approve, edit and reject on the deployed Queue screen (tested in code, not yet clicked live).
-- Next steps, for Claude: after the user checks the Queue screen, tick Phase 3, then Phase 4 (connection). Seven golden rows wait for a value check (`evals/golden/README.md`).
+- Last task finished: Phase 4's code (tasks 4.1 to 4.9), merged into `main`.
+- Built in Phase 4: `link/groups.py` (centre-based grouping within topic and fund), `link/question_log.py` (weekly step 3), `link/explainer.py` and `prompts/explainer.md` (weekly step 6 and the Draft explainer button), `guard/explainer.py`, `link/explainers.py` (lifecycle), `rag/canonical.py` (canonical first), `approvals/explainers.py`, the Explainers screen and the repeated-questions panel on the Weekly pulse screen; `config/link.yaml`; app.db migration 5 (`explainers`) and pipeline.db migration 5 (`question_groups`, `explainer_drafts`).
+- Decisions: grouping threshold 0.76 (fixture weeks 1 to 6: every value from 0.70 to 0.82 found all 7 repeated questions with no false repeat); the repeated lines reach the pulse through `RunOptions.repeated`; every classified question keeps its embedding so advice questions count (GRP-06); the explainer match threshold starts at 0.80 and is tuned in Phase 6; `agents/` may not import `link/`, so the explainer lookup is in `rag/canonical.py`; the prompt loader moved to `rag/prompt_files.py` so `link/` can load `prompts/explainer.md`.
+- Phase 3 is done: the user checked approve, edit and reject on the deployed Queue screen on 2026-12-21.
+- Phase 4 exit checks: each is covered by a test with stubbed models (`tests/test_jobs.py`, `test_link_explainers.py`, `test_question_pipeline.py`). Live, they need processed questions and a weekly run with models, so they are confirmed on day 1.
+- Data repo: `pipeline.db` at 6cb339a (53 sources, 4,880 chunks). New tables are created by migration on the next job run or app start.
+- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/ . With `LLM_LIVE` off, questions wait as `waiting_for_budget`.
+- Next steps, for Claude: Phase 5 (additions). Seven golden rows wait for a value check (`evals/golden/README.md`).
 - Tests: all pass; `ruff check .` and `ruff format --check .` are clean.
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 
@@ -226,12 +225,12 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 **Exit checks**
 
-- [ ] A fact question produces a draft of at most 3 sentences with one source link and the footer
-- [ ] An advice question is refused with an educational link; an uncovered question gets the fallback naming the documents searched
-- [ ] The trace shows orchestrator, retrieval and reviewer as separate steps
-- [ ] Approve, edit and reject all work, and version history shows the edit
-- [ ] A question containing a PAN shows only `[pan]` on screen and in the database
-- [ ] A typical answered question is estimated at about 2,300 tokens, from token counts of the prompts built in rehearsal
+- [x] A fact question produces a draft of at most 3 sentences with one source link and the footer
+- [x] An advice question is refused with an educational link; an uncovered question gets the fallback naming the documents searched
+- [x] The trace shows orchestrator, retrieval and reviewer as separate steps
+- [x] Approve, edit and reject all work, and version history shows the edit
+- [x] A question containing a PAN shows only `[pan]` on screen and in the database
+- [x] A typical answered question is estimated at about 2,300 tokens, from token counts of the prompts built in rehearsal
 
 ## Phase 4: Connection
 
