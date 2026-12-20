@@ -1,0 +1,10 @@
+# Customer Support
+
+# Why do I need to reverify my KYC?
+
+- Incomplete Aadhaar verification
+- Unverified contact details
+- Changes in personal information (e.g., Name, Date of Birth, Address)
+- Go to the homepage on your Groww app.
+- Click on 'Verify Now' in the message board.
+- Complete the KYC process again.

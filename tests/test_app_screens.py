@@ -148,3 +148,47 @@ def test_approvals_screen_runs_one_action_after_confirmation(folder: Path) -> No
 def test_approvals_screen_is_empty_before_any_pulse_is_approved(folder: Path) -> None:
     app = run("approvals")
     assert "No actions are waiting" in texts(app)
+
+
+SOURCES_SCRIPT = """
+import os, sys
+from pathlib import Path
+sys.path.insert(0, "src")
+from app.runtime import build_runtime
+from app import sources_page
+sources_page.show(build_runtime(Path(os.environ["DATA_DIR"]), None))
+"""
+
+
+def test_sources_screen_lists_sources_and_flags_missing_ones(folder: Path) -> None:  # task 2.9
+    import numpy as np
+
+    store = Store(folder / DbFile.PIPELINE.value)
+    migrate(store.conn, DbFile.PIPELINE, Program.JOBS)
+    rows = [(33, "Unit allocation", "ok", 1), (1, "HDFC Large Cap Fund (Direct)", "missing", 0)]
+    for source_id, name, status, count in rows:
+        store.conn.execute(
+            "INSERT INTO sources (id, name, publisher, type, fund, topics, url, domain, status, "
+            "last_checked, chunk_count) VALUES (?, ?, 'Groww Help', 'help', 'none', '[\"orders\"]', ?, "
+            "'groww.in', ?, '2026-12-20T10:00:00', ?)",
+            (source_id, name, f"https://groww.in/{source_id}", status, count),
+        )
+    vector = np.ones(512, dtype=np.float32) / np.sqrt(512)
+    store.conn.execute(
+        "INSERT INTO chunks (id, source_id, position, section, text, token_count, fund, url, embedding) "
+        "VALUES ('33-0000', 33, 0, 'Allotment', 'Units are allotted at the applicable NAV.', 9, 'none', "
+        "'https://groww.in/33', ?)",
+        (vector.tobytes(),),
+    )
+    store.conn.commit()
+    store.conn.close()
+    app = AppTest.from_string(SOURCES_SCRIPT, default_timeout=60).run()
+    assert not app.exception
+    shown = texts(app)
+    assert "1 of 2 sources indexed" in shown and "1 chunks loaded" in shown and "#1" in shown
+    assert "Allotment" in " ".join(str(expander.label) for expander in app.expander)
+
+
+def test_sources_screen_before_the_index_is_built(folder: Path) -> None:
+    app = AppTest.from_string(SOURCES_SCRIPT, default_timeout=60).run()
+    assert "has not been built yet" in texts(app)

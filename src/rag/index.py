@@ -1,0 +1,216 @@
+"""Build the source index (Implementation tasks 2.3 to 2.5).
+
+Parsing and chunking reuse the nutrition bot's scripts in scripts/rag/ as they are, with the chunk size
+set to about 400 tokens and fee and load tables kept whole. Embedding uses the same ONNX model the app
+uses for questions (rag.embed), and the result goes straight into pipeline.db.
+
+Fund pages also show returns and ratings; those lines are dropped before chunking, because replies
+never state returns (task 2.4).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import sqlite3
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from types import ModuleType
+
+from rag.embed import embed, to_blob
+from rag.sources import CORPUS, Source, load_sources
+
+REPO = Path(__file__).resolve().parents[2]
+SCRIPTS = REPO / "scripts" / "rag"
+CHUNK_TOKENS = 400
+FUND_PAGE_TYPES = frozenset({"scheme_page", "groww_fund_page", "factsheet_index"})
+PERFORMANCE = re.compile(
+    r"\b(returns?|cagr|annuali[sz]ed|xirr|since inception|\d+\s*(?:y|yr|yrs|year|years)\b.*%|"
+    r"rating|ranked?|calculator|past performance|top holdings|sip returns)\b",
+    re.IGNORECASE,
+)
+DATE_IN_NAME = re.compile(r"\(([A-Z][a-z]{2,8} \d{1,2}, \d{4})")
+
+
+def load_script(name: str) -> ModuleType:
+    """Import one of the copied scripts by path, with the capstone's corpus folder and chunk size."""
+    os.environ["CORPUS_DIR"] = str(CORPUS)
+    os.environ["MAX_CHUNK_SIZE"] = str(CHUNK_TOKENS)
+    spec = importlib.util.spec_from_file_location(f"nutrition_{name}", SCRIPTS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def drop_performance(text: str) -> str:
+    """Remove lines about returns, ratings or rankings; keep the fact fields."""
+    return "\n".join(line for line in text.split("\n") if not PERFORMANCE.search(line))
+
+
+def doc_date(source: Source) -> str | None:
+    found = DATE_IN_NAME.search(source.name)
+    if not found:
+        return None
+    text = found.group(1)
+    for pattern in ("%b %d, %Y", "%B %d, %Y"):
+        try:
+            return datetime.strptime(text, pattern).date().isoformat()
+        except ValueError:
+            continue
+    return None
+
+
+@dataclass
+class Parsed:
+    source: Source
+    text: str
+    status: str
+    checked: str
+
+
+def raw_file(source: Source, corpus: Path) -> Path | None:
+    for kind in ("pdf", "html"):
+        path = corpus / "raw" / f"{source.id:02d}.{kind}"
+        if path.exists():
+            return path
+    return None
+
+
+def parse_sources(sources: list[Source], corpus: Path = CORPUS) -> tuple[list[Parsed], list[Source]]:
+    """Parse every source with a raw file. A file not fetched by the job counts as downloaded by hand."""
+    parser = load_script("parse_documents")
+    report = {row["source_id"]: row for row in _fetch_report(corpus)}
+    parsed, missing = [], []
+    for source in sources:
+        path = raw_file(source, corpus)
+        if path is None:
+            missing.append(source)
+            continue
+        out = corpus / "parsed" / f"{source.id:02d}.txt"
+        if out.exists() and out.stat().st_mtime >= path.stat().st_mtime:
+            text = out.read_text(encoding="utf-8")  # parsed already; the KIM alone takes minutes
+        else:
+            text = parser.parse_pdf(path) if path.suffix == ".pdf" else parser.parse_html(path)
+        if source.type in FUND_PAGE_TYPES:
+            text = drop_performance(text)
+        fetched = report.get(source.id, {})
+        status = "ok" if fetched.get("ok") else "manual"
+        checked = fetched.get("fetched_at") if fetched.get("ok") else _mtime(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        parsed.append(Parsed(source, text, status, checked))
+    return parsed, missing
+
+
+def _fetch_report(corpus: Path) -> list[dict]:
+    path = corpus / "fetch_report.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
+def _mtime(path: Path) -> str:
+    return datetime.fromtimestamp(path.stat().st_mtime, UTC).isoformat(timespec="seconds")
+
+
+def chunk_sources(parsed: list[Parsed]) -> list[dict]:
+    builder = load_script("build_index")
+    chunks = []
+    for item in parsed:
+        meta = {
+            "doc_id": f"{item.source.id:02d}",
+            "document_name": item.source.name,
+            "publisher": item.source.publisher,
+            "year": (doc_date(item.source) or item.checked or "")[:4],
+        }
+        for chunk in builder.process_document(meta):
+            chunk["source"] = item.source
+            chunks.append(chunk)
+    return chunks
+
+
+def write_index(
+    conn: sqlite3.Connection, parsed: list[Parsed], missing: list[Source], chunks: list[dict]
+) -> int:
+    vectors = embed([chunk["content"] for chunk in chunks])
+    counts: dict[int, int] = {}
+    with conn:
+        conn.execute("DELETE FROM chunks")
+        for chunk, vector in zip(chunks, vectors, strict=True):
+            source: Source = chunk["source"]
+            counts[source.id] = counts.get(source.id, 0) + 1
+            conn.execute(
+                "INSERT INTO chunks (id, source_id, position, section, text, token_count, fund, url, "
+                "doc_date, "
+                "embedding) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    f"{source.id:02d}-{chunk['chunk_index']:04d}",
+                    source.id,
+                    chunk["chunk_index"],
+                    chunk["section_heading"],
+                    chunk["content"],
+                    chunk["token_count"],
+                    source.fund,
+                    source.url,
+                    doc_date(source),
+                    to_blob(vector),
+                ),
+            )
+        for item in parsed:
+            _upsert_source(
+                conn,
+                item.source,
+                item.status,
+                item.checked,
+                hashlib.sha256(item.text.encode("utf-8")).hexdigest(),
+                counts.get(item.source.id, 0),
+            )
+        for source in missing:
+            _upsert_source(conn, source, "missing", None, None, 0)
+    return len(chunks)
+
+
+def _upsert_source(
+    conn: sqlite3.Connection,
+    source: Source,
+    status: str,
+    checked: str | None,  # noqa: PLR0913
+    digest: str | None,
+    chunk_count: int,
+) -> None:
+    conn.execute(
+        "INSERT OR REPLACE INTO sources (id, name, publisher, type, fund, topics, url, domain, status, "
+        "last_checked, content_hash, changed_at, doc_date, chunk_count) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            source.id,
+            source.name,
+            source.publisher,
+            source.type,
+            source.fund,
+            json.dumps(source.topics),
+            source.url,
+            source.domain,
+            status,
+            checked,
+            digest,
+            None,
+            doc_date(source),
+            chunk_count,
+        ),
+    )
+
+
+def build_index(conn: sqlite3.Connection, corpus: Path = CORPUS) -> dict:
+    sources = load_sources()
+    parsed, missing = parse_sources(sources, corpus)
+    chunks = chunk_sources(parsed)
+    total = write_index(conn, parsed, missing, chunks)
+    return {
+        "sources_indexed": len(parsed),
+        "sources_missing": [source.id for source in missing],
+        "chunks": total,
+        "largest_chunk": max((chunk["token_count"] for chunk in chunks), default=0),
+    }

@@ -1,0 +1,505 @@
+## **CIRCULAR** 
+
+## **HO/24/13/15(2)2026-IMD-RAC4/I/5764/2026** 
+
+**February 26, 2026** 
+
+## **To,** 
+
+**All Mutual Funds All Asset Management Companies (AMCs) All Trustee Companies/ Board of Trustees of Mutual Funds Association of Mutual Funds in India (AMFI)** 
+
+Madam/ Sir, 
+
+## **<u>Subject: Categorization and Rationalization of Mutual Fund Schemes</u>** 
+
+1. SEBI vide circular no. SEBI/HO/IMD/DF3/CIR/P/2017/114 dated October 06, 2017, read with circular no. SEBI/HO/IMD/DF3/CIR/P/2020/228 dated November 06, 2020 issued directions regarding categorization and rationalization of Mutual Fund Schemes. The said circulars were consolidated as clause 2.6 of the chapter 2 of Master Circular for Mutual Funds dated June 27, 2024 (hereinafter referred as “Master Circular”). 
+
+2. To accommodate the continuously evolving landscape of mutual fund investments and the emergence of opportunities across various asset classes, **Clause 2.6** of Chapter 2 of the Master Circular stands superseded as under: 
+
+- **_2.6 Categories of Schemes, Scheme Characteristics and Type of Scheme (Uniform Description of Schemes):_** 
+
+- 2.6.1 The Schemes are broadly classified as under: 
+
+   - _A._ Equity Scheme: _Mutual Fund scheme predominantly investing in equity and equity related instruments;_ 
+
+   - B. Debt Scheme: _Mutual Fund scheme predominantly investing in debt and debt related instruments;_ 
+
+   - C. Hybrid Scheme: _Mutual Fund scheme investing in a mix of asset class i.e. equity, debt, InvITs and commodities related instruments as permitted by SEBI._ 
+
+Page **1** of **12** 
+
+   - D. Life Cycle Funds 
+
+   - E. Other Schemes: 
+
+      - i. Fund of Fund Schemes 
+
+      - ii. Passive Schemes for e.g. Index Funds / ETFs 
+
+- 2.6.2 ‘Residual portion’ mentioned in the circular refers to the part of a scheme’s corpus not invested in its main, core asset classes as provided in the scheme characteristics. 
+
+- 2.6.3 The details of the scheme categories under each of the aforesaid groups along with their characteristics and uniform description are as under: 
+
+## **<mark>A. Equity Schemes:</mark>** 
+
+|**Sr.**<br>**No.**|**Category**<br>**of**<br>**Schemes**|**Scheme Characteristics**|**Type of scheme (uniform**<br>**description of scheme)**|
+|---|---|---|---|
+|1|Multi Cap<br>Fund|Minimum investment in equity & equity<br>related instruments - 75% of total assets in the<br>following manner:<br>a) Minimum investment in equity & equity<br>related instruments of large cap companies<br>- 25% of total assets;<br>b) Minimum investment in equity & equity<br>related instruments of mid cap companies -<br>25% of total assets;<br>c) Minimum investment in equity & equity<br>related instruments of small cap companies<br>- 25% of total assets|An open ended equity<br>scheme investing across<br>large cap, mid cap, small<br>cap stocks|
+|2|Large Cap<br>Fund|Minimum investment in equity & equity<br>related instruments of large cap companies-<br>80% of total assets|An open ended equity<br>scheme<br>predominantly<br>investing<br>in<br>large<br>cap<br>stocks|
+|3|Large<br>&<br>Mid<br>Cap<br>Fund|Minimum investment in equity & equity<br>related instruments of large cap companies-<br>35% of total assets<br>Minimum investment in equity & equity<br>related instruments of mid cap stocks- 35% of<br>total assets|An open ended equity<br>scheme investing in both<br>large cap and mid cap<br>stocks.|
+
+Page **2** of **12** 
+
+|4|Mid<br>Cap<br>Fund|Minimum investment in equity & equity<br>related instruments of mid cap companies -<br>65% of total assets|An open<br>scheme<br>investing i|ended<br>predom<br>n mid cap|equity<br>inantly<br>stocks|
+|---|---|---|---|---|---|
+|5|Small cap<br>Fund|Minimum investment in equity & equity<br>related instruments of small cap companies-<br>65% of total assets|An open<br>scheme<br>investing<br>stocks|ended<br>predom<br>in sma|equity<br>inantly<br>ll cap|
+|6|Flexi Cap<br>Fund|Minimum Investment in equity & equity<br>related instruments – 65% of total assets|An open<br>equity sc<br>across lar<br>small cap s|ended d<br>heme in<br>ge cap, m<br>tocks|ynamic<br>vesting<br>id cap,|
+|7|Dividend<br>Yield Fund|Scheme<br>should<br>predominantly<br>invest in dividend yielding stocks.<br>Minimum investment in  equity & equity<br>related instruments - 80% of total assets|An open<br>scheme<br>investing<br>yielding st|ended<br>predom<br>in<br>d<br>ocks|equity<br>inantly<br>ividend|
+|8|Value<br>Fund|Scheme<br>should<br>follow<br>a<br>value<br>investment strategy.<br>Minimum investment in equity & equity<br>related instruments - 80% of total assets|An open<br>scheme fo<br>investmen|ended<br>llowing<br>t strategy|equity<br>a value<br>|
+|9|Contra<br>Fund|Scheme should follow a contrarian investment<br>strategy.<br>Minimum investment in equity & equity<br>related instruments - 80% of total assets|An open<br>scheme<br>contrarian<br>strategy|ended<br>fo<br> <br>inve|equity<br>llowing<br>stment|
+|10|Focused<br>Fund (No.<br>of Stocks)|A scheme focused on the number of stocks<br>(maximum 30)<br>Minimum investment in equity & equity<br>related instruments - 80% of total assets|An open<br>scheme<br>maximum<br>(mention<br>scheme in<br>_viz.,_multi<br>mid cap,  s|ended<br>investin<br> <br>30<br>where<br>tends to<br>cap, lar<br>mall cap)|equity<br>g<br>in<br>stocks<br> <br>the<br>focus,<br>ge cap,<br>|
+|11|Sectoral<br>Fund|Minimum investment in equity & equity<br>related instruments of a particular sector -<br>80% of total assets.|An open<br>scheme i<br>sector<br> <br>specific se|ended<br>nvesting<br>(mention<br>ctor)|equity<br>in __<br> <br>the|
+|12<br> <br>|Thematic<br>Fund|Minimum investment in equity & equity<br>related instruments of a particular theme-<br>80% of total assets.|An open<br>scheme i<br>theme<br>specific th|ended<br>nvesting<br>(mention<br>eme)|equity<br>in __<br> <br>the|
+
+Page **3** of **12** 
+
+|||A theme may be a combination of two or more<br>sectors.||
+|---|---|---|---|
+|13|ELSS – Tax<br>Saver<br>Fund|Minimum investment in equity & equity<br>related instruments - 80% of total assets|An open ended scheme<br>with<br>attributes<br>in<br>accordance with Equity|
+||||Linked<br>Saving<br>Scheme,|
+||||2005 notified by Ministry<br>of Finance|
+
+- 2.6.3.1 For definition of large cap, mid cap and small cap, clause 2.7 of Master Circular shall be referred. 
+
+- 2.6.3.2 For ESG Funds, para 3.11 of Master Circular shall be referred. 
+
+- 2.6.3.3 In the equity category schemes, Mutual Funds may invest residual portion in equity, money market instruments and other liquid instruments, gold and silver instruments as permitted by SEBI and in InvITs, subject to the ceilings laid out in MF regulations with respect to the respective asset class. 
+
+- 2.6.3.4 Mutual Funds shall be permitted to offer both Value and Contra funds subject to the condition that scheme portfolio overlap between the two schemes shall not be more than 50%. 
+
+- 2.6.3.5 For any scheme offering in sectoral/thematic equity category, Mutual Funds shall ensure that no more than 50% of the schemes portfolios would overlap with other equity schemes in sectoral/thematic category and other equity schemes categories except for large cap scheme. 
+
+- 2.6.3.6 The overlap condition shall be computed on a quarterly basis using the daily portfolio overlap values i.e. the average of daily portfolio overlap values over a quarter. Detailed methodology for computing portfolio overlap is provided at **Annexure A** to this circular. 
+
+- 2.6.3.7 Existing sectoral/thematic schemes shall ensure compliance with regard to portfolio overlap limits within 3 years from the date of this circular. Schemes unable to meet the portfolio overlap criteria after 3 years shall be mandatorily merged with other schemes as per applicable provisions. 
+
+Page **4** of **12** 
+
+- 2.6.3.8 In order to realign the portfolio in terms of the limit as mentioned at 2.6.3.5 above, the 
+
+following glide path may be adopted by mutual funds: 
+
+|**Period**|**Realignment expected**|
+|---|---|
+|Year 1|35% of the excess overlap|
+|Year 2|Additional 35%|
+|Year 3|Remaining30%|
+
+- 2.6.3.9 Mutual Funds shall launch sectoral/thematic funds as per the list of sectors/themes as 
+
+published and updated by AMFI in consultation with SEBI on half yearly basis. 
+
+## **<mark>B. Debt Schemes</mark>** 
+
+|**Sr.**<br>**No.**|<br>**Category**<br>**of**<br>**Schemes**|**Scheme Characteristics**|**Type of scheme (uniform**<br>**description of scheme)**|
+|---|---|---|---|
+|1|Overnight<br>Fund**|Investment in overnight securities<br>having maturity of 1 day<br>_Overnight funds can deploy, not_<br>_exceeding, 5% of the net assets of the_<br>_scheme in G-secs and/or T-bills with a_<br>_residual maturity of upto 30 days for_<br>_the purpose of placing the same as_<br>_margin and collateral for certain_<br>_transactions._|An<br>open<br>ended<br>debt<br>scheme<br>investing<br>in<br>overnight securities|
+|2|Liquid Fund $ **|Investment in only Debt and money<br>market securities with maturity of<br>upto 91 days|An<br>open<br>ended<br>liquid<br>scheme|
+|3|Ultra<br>Short<br>Term Fund|Investment in Debt & Money Market<br>instruments such that the Macaulay<br>duration of the portfolio is between<br>3 months to 6 months|An open ended ultra-short<br>term debt scheme investing<br>in instruments such that the<br>Macaulay duration of the<br>portfolio is between 3<br>months to 6 months|
+|4|Ultra Short to<br>Short<br>Term<br>Fund|Investment in Debt & Money Market<br>instruments such that the Macaulay<br>duration of the portfolio is between<br>6 months to 12 months|An<br>open<br>ended<br>debt<br>scheme<br>investing<br>in<br>instruments such that the<br>Macaulay duration of the<br>portfolio is between 6<br>months to 12 months|
+
+Page **5** of **12** 
+
+|5|Money Market<br>Fund|Investment<br>in<br>Money<br>Market<br>instruments having maturity up to 1<br>year|An<br>open<br>ended<br>debt<br>scheme investing in money<br>market instruments|
+|---|---|---|---|
+|6|Short<br>Term<br>Fund|Investment in Debt & Money Market<br>instruments such that the Macaulay<br>duration of the portfolio is between<br>1 year to 3 years|An open ended short term<br>debt scheme investing in<br>instruments such that the<br>Macaulay duration of the<br>portfolio is between 1 year<br>to 3 years|
+|7|Medium Term<br>Fund|Investment in Debt & Money Market<br>instruments such that the Macaulay<br>duration of the portfolio is between<br>3 years to 4 years.<br>Portfolio Macaulay duration under<br>anticipated adverse situation is 1 year<br>to 4 years|An open ended medium<br>term debt scheme investing<br>in instruments such that the<br>Macaulay duration of the<br>portfolio is between 3 years<br>to 4 years|
+|8|Medium<br>to<br>Long<br>Term Fund|Investment in Debt & Money Market<br>instruments such that the Macaulay<br>duration of the portfolio is between<br>4 to 7 years.<br>Portfolio Macaulay duration under<br>anticipated adverse situation is 1<br>year to 7 years|An open ended medium<br>term debt scheme investing<br>in instruments such that the<br>Macaulay duration of the<br>portfolio is between 4 years<br>to 7 years|
+|9|Long Term Fund|Investment in Debt & Money Market<br>Instruments such that the Macaulay<br>duration of the portfolio is greater<br>than 7 years|An<br>open<br>ended<br>debt<br>scheme<br>investing<br>in<br>instruments such that the<br>Macaulay duration of the<br>portfolio is greater than 7<br>years|
+|10|Dynamic Term<br>Fund|Investment across duration|An open ended dynamic<br>debt<br>scheme<br>investing<br>across duration.|
+|11|Corporate Bond<br>Fund|Minimum investment in corporate<br>bonds - 80% of total assets (only in<br>AA+ and above rated corporate<br>bonds) @|An<br>open<br>ended<br>debt<br>scheme<br>predominantly<br>investing in AA+ and above<br>rated corporate bonds|
+
+Page **6** of **12** 
+
+|12|Credit<br>Risk<br>Fund|Minimum investment in corporate<br>bonds - 65% of total assets (only in AA<br>and below rated corporate bonds) @|An<br>open<br>scheme<br>investing in<br>rated<br>corporate b<br>AA+ rated co|ended<br>predom<br>AA and<br>onds (exc<br>rporate|debt<br>inantly<br>below<br>luding<br>bonds)|
+|---|---|---|---|---|---|
+|13|Banking<br>and<br>PSU Debt Fund|Minimum<br>investment<br>in<br>Debt<br>instruments of banks, Public Sector<br>Undertakings,<br>Public<br>Financial<br>Institutions and Municipal Bonds -<br>80% of total assets @|An<br>open<br>scheme<br>investing<br>instruments<br>Public Secto<br>Public Finan<br>and Municip|ended<br>predom<br>in<br> <br>of<br>r Undert<br>cial Instit<br>al Bonds|debt<br>inantly<br>Debt<br>banks,<br>akings,<br>utions<br>|
+|14|Gilt Fund|Minimum investment in G-secs- 80%<br>of total assets (across maturity)|An<br>open<br>scheme<br> <br>government<br>across matu|ended<br>investing<br> <br>sec<br>rity|debt<br> <br>in<br>urities|
+|15|10-year<br>Constant<br>Maturity<br>Gilt<br>Fund|Minimum investment in G-secs- 80%<br>of total assets such that the Macaulay<br>duration of the portfolio is equal to<br>10 years|An<br>open<br>scheme<br> <br>government<br>having<br> <br>maturity of|ended<br>investing<br> <br>sec<br>a<br>co<br>10 years|debt<br> <br>in<br>urities<br>nstant|
+|16|Floating<br>Interest<br>Rates<br>Fund|Minimum investment in floating rate<br>instruments (including fixed rate<br>instruments converted to floating<br>rate<br>exposures<br>using<br>swaps/derivatives)- 65% of total<br>assets @|An<br>open<br>scheme<br>investing in<br>instruments<br>rate instrum<br>to floating<br>using swaps|ended<br>predom<br>floatin<br>(includin<br>ents con<br>rate exp<br>/derivativ|debt<br>inantly<br>g rate<br>g fixed<br>verted<br>osures<br>es)|
+|17|Sectoral Fund|Minimum investment in debt & debt<br>related instruments of a particular<br>sector across duration (only in AA+ and<br>above rated corporate bonds)- 80% of<br>total assets.<br>Sectoral Debt Funds may be launched<br>in following sectors: Financial Services,<br>Energy, Infrastructure, Housing, Real<br>Estate.|An<br>open<br>scheme inv<br>sector (menti|ended<br>esting i<br>on the se|debt<br>n __<br>ctor)|
+
+Page **7** of **12** 
+
+_<mark>**Provision as mentioned at Paragraph 8.4.5 of Master Circular shall be followed for Uniform cut-off timings for applicability of Net Asset Value in respect of Liquid Fund and Overnight Fund.</mark>_ 
+
+_<mark>$ All provisions mentioned at Paragraph 1.13, 8.4.2.1.c, 12.6 of Master Circular in respect of liquid schemes shall be applicable.</mark>_ 
+
+_<mark>Concept of Macaulay's Duration shall be explained in the scheme information document. It is clarified that Macaulay duration shall be mentioned at portfolio level.</mark>_ 
+
+@ For asset allocation limits considering minimum liquid assets requirement, refer Paragraph 4.6 of Master Circular. For exclusion of investment in units of CDMDF from asset allocation limits, please refer Paragraph 2.10 of Master Circular. 
+
+- 2.6.3.10 With respect to the Medium Term Fund and Medium to Long Term Fund, the characteristics of the scheme shall remain the same under normal circumstances. However, the fund manager, in the interest of investors, may reduce the portfolio duration of the aforementioned schemes up to one year, in case he has a view on interest rate movements in light of anticipated adverse situation. The AMC shall be required to mention its asset allocation under such adverse situation in its scheme information documents. 
+
+- 2.6.3.11 Whenever the portfolio duration is reduced below the specified floors of 3 years and 4 years in respect of Medium Term Fund and Medium to Long Term Fund respectively, the AMC shall be required to record the reasons for the same with adequate justification and maintain the same for inspection. The written justifications shall be placed before the Trustees in the subsequent Trustee meeting. Further, the Trustees shall also review the portfolio and report the same in their Half Yearly Trustee Report to SEBI. 
+
+- 2.6.3.12 Sectoral debt scheme shall be offered after ensuring that there is sufficient availability of investment grade paper in market for the sectors in which sectoral debt fund is offered by the respective AMC. 
+
+Page **8** of **12** 
+
+- 2.6.3.13 Sectoral exposure limits as outlined in clause 12.9.1 of the Master Circular shall not be applicable to the sectoral debt funds. 
+
+- 2.6.3.14 Mutual Funds may invest the residual portion of debt category schemes in InvITs except for Overnight Fund, Liquid Fund, Ultra-Short Duration Fund, Low Duration Fund and Money Market Fund, subject to the ceilings laid out in MF regulations. 
+
+## **<mark>C. Hybrid Schemes</mark>** 
+
+|**Sr.**<br>**No.**|<br>**Category**<br>**of**<br>**Schemes**|**Scheme Characteristics**|**Type of scheme**<br>**description of sche**|**(uniform**<br>**me)**|
+|---|---|---|---|---|
+|1|Conservative<br>Hybrid Fund|Investment in equity & equity<br>related<br>instruments-<br>between<br>10% and 25% of total assets;<br>Investment in Debt instruments-<br>between 75% and 90% of total<br>assets|An<br>open<br>ended<br>scheme<br>predominantly<br>in<br>instruments|<br>hybrid<br>investing<br> <br>debt|
+|2|Balanced Hybrid<br>Fund|Equity<br>&<br>Equity<br>related<br>instruments - between 40% and<br>60% of total assets;<br>Debt instruments - between 40%<br>and<br>60%<br>of<br>total<br>assets<br>No Arbitrage would be permitted<br>in this scheme|An open ended<br>scheme investing<br>equity and debt inst<br>No Arbitrage is per<br>this scheme.|balanced<br>only in<br>ruments.<br>mitted in|
+|3|Aggressive<br>Hybrid Fund|Equity<br>&<br>Equity<br>related<br>instruments- between 65% and<br>80% of total assets;<br>Debt instruments- between 20%<br>35% of total assets|An<br>open<br>ended<br>scheme<br>predominantly<br>equity and equity<br>instruments|<br>hybrid<br>investing<br>in<br>related|
+|4|Dynamic Asset<br>Allocation<br>Fund|Investment in equity/ debt that is<br>managed dynamically|An open ended<br>asset<br>allocation<br>investing in debt an<br>instruments only|dynamic<br> <br>fund<br>d equity|
+|5|Multi<br>Asset<br>Allocation|Invests in at least three asset<br>classes with a minimum allocation|An open ended sche|me|
+
+Page **9** of **12** 
+
+||of at least 10% each in all three<br>asset classes|investing in __ _ ,__ ,__<br>(mention the three different<br>asset classes)|
+|---|---|---|
+|6<br>Arbitrage Fund|Scheme<br>following<br>arbitrage<br>strategy.<br>Minimum investment in equity &<br>equity related instruments - 65%<br>of total assets.|An open ended<br>scheme<br>investing<br>in<br>arbitrage<br>opportunities. No investment<br>in InvITs permitted.|
+||Asset<br>allocation<br>in<br>case<br>of<br>defensive consideration shall be<br>stated in the SID.<br>Exposure in debt instruments<br>shall be limited to government<br>securities with maturity less than<br>1 year as well as repo of<br>government bonds only.||
+|7<br>Equity Savings|Minimum investment in equity &<br>equity related instruments- 65%<br>of total assets.<br>Net equity exposure- 15%-40% of<br>total assets<br>Minimum Investment in debt-<br>10% of total assets.<br>Maximum Arbitrage exposure has<br>to be stated in the SID.<br>Minimum hedged & unhedged<br>exposure to be stated in the SID.<br>Asset Allocation under defensive<br>considerations may also be stated<br>in the Offer Document|An open ended<br>scheme<br>investing in equity, arbitrage<br>and debt|
+
+2.6.3.15 In the hybrid category schemes, Mutual Funds may invest residual portion in InvITs (except for arbitrage funds), ETCDs, Gold ETFs and Silver ETFs, subject to the ceilings laid out in MF regulations w.r.t the respective asset class. 
+
+Page **10** of **12** 
+
+- 2.6.3.16 **Solution Oriented Schemes** : Solutions oriented scheme category is being discontinued w.e.f the date of the circular. Existing schemes in this category shall stop all subscriptions with immediate effect. Such schemes shall be merged with any other scheme having similar asset allocation and risk profile with prior approval from SEBI. 
+
+- 2.6.3.17 Foreign securities will not be treated as a separate asset class. 
+
+## **<mark>D. Life Cycle Funds</mark>** 
+
+|**Sr.**|**Category**|**Scheme Characteristics**|**Type of scheme (uniform**|
+|---|---|---|---|
+|**No**|**of**||**description of scheme)**|
+||**Schemes**|||
+|1|Life Cycle<br>Funds|Scheme following glide path strategy based<br>investing across various asset classes i.e.|An open ended fund with<br>attributes<br>of<br>pre-|
+|||Equity, Debt, InvITs, ETCDs, Gold & Silver ETF.|determined maturity and|
+||||glide path for goal based|
+|||Detailed structure placed at**Annexure B**|investing.|
+
+## **<mark>E. Other Schemes:</mark>** 
+
+|**Sr.**<br>**No**|**Category**<br>**of**<br>**Schemes**|**Scheme Characteristics**|**Type of scheme**<br>**description of schem**|**(uniform**<br>**e)**|
+|---|---|---|---|---|
+|1|Index Funds/<br>ETFs|Minimum investment in securities<br>of a particular index (which is<br>being replicated/ tracked)- 95% of<br>total assets|An<br>open<br>ended<br>replicating/ tracking|scheme<br>__ index|
+|2|FoFs (Overseas/<br>Domestic)|Minimum<br>investment<br>in<br>the<br>underlying fund- 95% of total<br>assets|An open ended fun<br>scheme<br>investing<br>(mention the underly|d of fund<br>in<br>fund<br>ing funds)|
+
+- 2.6.4 For FoFs with multiple underlying, framework issued vide communication dated June 30, 2025 ( **Annexure C** ) to AMFI shall be referred. 
+
+- 2.6.5 For easy identification by investors, in order to bring uniformity in names of schemes for a particular category across Mutual Funds and to ensure that schemes remain “trueto-label”, the scheme name shall be the same as the scheme category. Words/ phrases that highlight/ emphasize only the return aspect of the scheme shall not be used in the name of the scheme. 
+
+Page **11** of **12** 
+
+Further, the ‘type of scheme’ (mentioned below the scheme name in the offer documents/ advertisements/ marketing material/etc.) should adhere to the description given in the third column of the tables, as applicable. 
+
+- 2.6.6 Clause 1.4.1 of the Master Circular stands deleted. 
+
+- 2.6.7 Pursuant to the issuance of this circular, the nomenclature, investment objective, investment strategy, benchmark and other parameters of each scheme shall be suitably modified (wherever applicable) to bring it in line with the categories of schemes listed above. Such changes shall not be considered as fundamental attribute change. Existing schemes shall comply with the provisions of this circular within 6 months from its date of issuance. 
+
+- 2.6.8 Mutual Funds shall disclose category wise portfolio overlap levels i.e. equity scheme vs other equity schemes, debt scheme vs other debt schemes and hybrid vs other hybrid schemes. Such disclosure shall be published on AMC website for investor communication on a monthly basis.  Detailed Methodology for computing portfolio overlap is provided at **Annexure A** to this circular. 
+
+3. This circular shall come into force with effect from the date of this circular. 
+
+4. This Circular is issued in exercise of the powers conferred by Section 11(1) of the Securities and Exchange Board of India Act, 1992 read with Chapter VI-C of the SEBI (Mutual Funds) Regulations 1996 to protect the interest of investors in securities and to promote the development of, and to regulate the securities market. 
+
+5. [This Circular is available at www.sebi.gov.in under the link “Legal ->Circulars”.](http://www.sebi.gov.in/) 
+
+Yours sincerely, 
+
+**Anupma Chadha General Manager Investment Management Department +91-22-26449319** **<u>anupmac@sebi.gov.in</u>** 
+
+Page **12** of **12** 
+
+**Annexure A** 
+
+## **<u>Methodology for portfolio overlapping</u>** 
+
+1. Weightage of each scrip in a scheme shall be calculated as: Investment made in a particular scrip (ISIN) wise as percentage of AUM of the scheme. 
+
+2. Portfolio overlap shall be computed at the level of individual ISINs. Only common scrips held by both schemes shall be considered for overlap calculation, scrips not common to both schemes shall be assigned a weightage of zero. 
+
+3. For each common scrip, the minimum weightage between the two schemes shall be considered. 
+
+4. The overall portfolio overlap between the two schemes shall be the sum of such minimum weightages of all common scrips as indicated in the illustrative table below: 
+
+|**Scrips **|**Weightage of Scrip in Scheme A**|**Weightage of Scrip in Scheme B**|**Overlap**|
+|---|---|---|---|
+|ScripP|10%|25%|10%|
+|Scrip Q|15%|30%|15%|
+|ScripR|20%|10%|10%|
+|ScripS|10%|-|0|
+|ScripX|-|25%|0|
+|ScripY|25%|10%|10%|
+|ScripZ|20%|-|0|
+|Total|100%|100%|**45%**|
+
+5. Accordingly, portfolio overlap shall be calculated using the following formula: 
+
+Portfolio Overlap (%) = ∑𝑛𝑖=1 min(𝑤𝑖𝐴, 𝑤𝑖𝐵) 𝑋 100 
+
+wiA - represents the weightage of the i<sup>th</sup> common security (ISIN) in Scheme A wiB - represents the weightage of the i<sup>th</sup> common security (ISIN) in Scheme B 
+
+wi -     Market value of security _i_ 
+
+_Total AUM of the scheme_ 
+
+**Annexure B** 
+
+## **<u>Life Cycle Funds</u>** 
+
+An open ended fund with a target date maturity following a glide path investing in a mix of asset classes <mark>i.e. Equity, Debt, InvITs, ETCDs, Gold & Silver ETF.</mark> 
+
+1. Mutual Fund may launch Life Cycle Funds with a minimum tenure of 5 years and a maximum tenure of 30 years. Such fund may be launched for tenures in multiple of 5 years and a maximum of 6 funds by a Mutual Fund can be active for subscription at any given point in time. Additionally, as each fund reaches less than 1 year to maturity, such fund may be merged with nearest maturity Life Cycle Fund with positive consent from the unitholders. 
+
+2. Asset Allocation for Life Cycle Funds to be followed in following manner: 
+
+## **<u>For Life Cycle Funds with maturity of 30 years</u>** 
+
+|Years to<br>Maturity|Investment in Equity<br>(%)|Investment in Debt (%)|Investment in Gold/Silver<br>ETFs/ETCDs/InvITs(%)|
+|---|---|---|---|
+|15-30 Years|65-95|5-25|0-10|
+|10-15 Years|65-80|5-25|0-10|
+|5-10 Years|50-65|5-25|0-10|
+|3-5 Years|35-50|25-50|0-10|
+|1-3 Years|20-35|25-65**|0-10|
+|< 1 Years|5-20|25-65**|0-10|
+
+## **<u>For Life Cycle Funds with maturity of 25 years</u>** 
+
+|Years to<br>Maturity|Investment in Equity<br>(%)|Investment in Debt (%)|Investment in Gold/Silver<br>ETFs/ETCDs/InvITs(%)|
+|---|---|---|---|
+|15-25 Years|65-95|5-25|0-10|
+|10-15 Years|65-80|5-25|0-10|
+|5-10 Years|50-65|5-25|0-10|
+|3-5 Years|35-50|25-50|0-10|
+|1-3 Years|20-35|25-65**|0-10|
+|< 1 Years|5-20|25-65**|0-10|
+
+## **<u>For Life Cycle Funds with maturity of 20 years</u>** 
+
+|Years to<br>Maturity|Investment in Equity<br>(%)|Investment in Debt (%)|Investment in Gold/Silver<br>ETFs/ETCDs/InvITs(%)|
+|---|---|---|---|
+|15-20 Years|65-95|5-25|0-10|
+|10-15 Years|65-80|5-25|0-10|
+|5-10 Years|50-65|5-25|0-10|
+|3-5 Years|35-50|25-50|0-10|
+|1-3 Years|20-35|25-65**|0-10|
+|< 1 Years|5-20|25-65**|0-10|
+
+## **<u>For Life Cycle Funds with maturity of 15 years</u>** 
+
+|Years to<br>Maturity|Investment in Equity<br>(%)|Investment in Debt (%)|Investment in Gold/Silver<br>ETFs/ETCDs/InvITs(%)|
+|---|---|---|---|
+|10-15 Years|65-80|5-25|0-10|
+|5-10 Years|50-65|5-25|0-10|
+|3-5 Years|35-50|25-50|0-10|
+|1-3 Years|20-35|25-65**|0-10|
+|< 1 Years|5-20|25-65**|0-10|
+
+## **<u>For Life Cycle Funds with maturity of 10 years</u>** 
+
+|Years to<br>Maturity|Investment in Equity<br>(%)|Investment in Debt (%)|Investment in Gold/Silver<br>ETFs/ETCDs/InvITs(%)|
+|---|---|---|---|
+|5-10 Years|50-65|5-25|0-10|
+|3-5 Years|35-50|25-50|0-10|
+|1-3 Years|20-35|25-65**|0-10|
+|< 1 Years|5-20|25-65**|0-10|
+
+## **<u>For Life Cycle Funds with maturity of 5 years</u>** 
+
+|Years to|Investment in Equity|Investment in Debt (%)|Investment in Gold/Silver|
+|---|---|---|---|
+|Maturity|(%)||ETFs/ETCDs/InvITs(%)|
+|3-5 Years|35-50|25-50|0-10|
+|1-3 Years|20-35|25-65**|0-10|
+|< 1 Years|5-20|25-65**|0-10|
+
+_** Exposure in debt instruments shall be limited to AA & above rated instruments with residual maturity less than the target maturity of scheme._ 
+
+_ETCDs shall be based only on Gold/Silver._ 
+
+_For years to maturity less than 5 years, all Life Cycle Funds may take equity arbitrage exposure upto 50% in addition to the investment range specified for equity while ensuring that total investment in equity and equity related_ instruments _remains within 65%- 75% in such schemes (as defined above)._ 
+
+3. In order to inculcate financial discipline, in life cycle funds, an exit load of 3% would be chargeable on any exit by an investor within one year of investment; an exit load of 2% within first two years of investment and 1% in the first three years of investment. 
+
+4. Life Cycle Funds shall follow benchmark framework as prescribed for Multi Asset Allocation Fund. 
+
+5. Life Cycle Funds shall include the maturity date in the nomenclature of the scheme, for e.g. Life Cycle Fund 2055, Life Cycle Fund 2045 etc. 
+
+**Annexure C** 
+
+# **<u>Standardized Framework for Fund of Fund (FoF) Schemes</u>** 
+
+**Applicability** - The captioned framework is applicable for all Fund of Fund Schemes having more than one underlying funds. 
+
+### **<u>CATEGORISATION OF FUND OF FUND SCHEMES (with multiple underlying Funds)</u>** 
+
+AMCs may launch FOFs with multiple underlying funds under the following broad categories: 
+
+|**S.no. **|**Category of FOF **|**Sub-Category**|**Description **|
+|---|---|---|---|
+|1.|**Equity oriented FOF**<br>**(Domestic)**|**Diversified FOF**|FOFs that invests in schemes which are<br>based on varied market caps e.g. large-cap,<br>mid-cap, Nifty 100, Nifty 50 etc are allowed<br>under this sub-category and these underlying<br>schemes should not be based on factors like<br>momentum, volatility, etc.|
+|||**Sectoral**<br>**/Thematic FOF**|FoF based on<br>a single sector; or<br>a single theme; or<br>Multi-sector.|
+|2.|**Debt oriented FOF**<br>**(Domestic)**||These FoFs shall invest in domestic debt<br>oriented MF schemes based on<br>different categories of debt schemes as<br>per paragraph 2.6 of Master Circular on<br>Mutual Fund dated June 27, 2024; or<br>a single category of debt schemes as per<br>paragraph 2.6 of Master Circular on<br>Mutual Fund dated June 27, 2024.|
+|3.|**Hybrid**<br>**FoF(Domestic)**|**Aggressive**<br>**Hybrid FoF**|Investment in underlying Equity oriented<br>schemes- 65% to 80%;<br>Investment in underlying Debt oriented<br>schemes-20% to 35%.|
+|||**Conservative**<br>**Hybrid FoF**|Investment in underlying Equity oriented<br>schemes- 10% to 25%;<br>Investment in underlying Debt oriented<br>schemes-75% to 90%.|
+|||**Income plus**<br>**Arbitrage FOF**|Investment in underlying Debt oriented<br>schemes – up to 65%.<br>Balance investment in only arbitrage based<br>underlyingschemes.|
+|||**Dynamic Asset**<br>**Allocation FoF**|Investment in  equity /  debt oriented schemes<br>that are managed dynamically|
+|||**Multi Asset**<br>**Allocation FoF**|Investment in Equity oriented schemes, Debt<br>oriented schemes + Commodity based<br>schemes*(and any otherasset class based|
+
+||||scheme as permissible by SEBI from time to<br>time), subject to minimum investment of 10%<br>in each of the three categories of schemes.<br>*currently only gold and silver based passive<br>schemes are allowed to be launched under<br>commodity based schemes.|
+|---|---|---|---|
+|4.|**Commodity based**<br>**FoF(Domestic)**||Investment in commodity funds which invest<br>in Gold and/or Silver or any other commodity<br>that may be permitted by SEBI from time to<br>time.|
+|||**Equity oriented F**|**OF (Overseas)**|
+|||**Country**<br>**specific Equity**<br>**FoF**|FOFs investing in overseas equity oriented<br>schemesthat provides exposure to the equity<br>markets of a particular country|
+|||**Thematic/Sector**<br>**based Equity**<br>**FoF**|FOFs investing in overseas equity oriented<br>schemesthat are based on a single<br>theme/sector|
+|5.|**Overseas FoF**<sup>**1**</sup>|**Region specific**<br>**Equity FoF**<sup>**2**</sup>|FOFs investing in overseas equity oriented<br>schemesthat provides exposure to the equity<br>markets ofa particular region|
+|||**Debt oriented FO **|**F(Overseas)**|
+|||**Country**<br>**specific Debt**<br>**FoF**|FOFs investing in overseas debt oriented<br>schemesthat provides exposure to the  debt<br>markets of a particular country|
+|||**Region specific**<br>**Debt FoF**<sup>**2**</sup>|FOFs investing in overseas debt oriented<br>schemesthat provides exposure to thedebt<br>markets of a particular region|
+|6.|**Domestic and**<br>**Overseas FOF**<sup>**1**</sup>|**Diversified**<br>**Equity FOF**|<br>FOFs investing in domestic and overseas<br>equity oriented schemes which should not be<br>based on the factors like momentum, quality,<br>etc.<br>Minimum investment in underlying domestic<br>and overseas schemes should be at least<br>35% each.|
+|||**Sectoral**<br>**/Thematic**<br>**based Equity**<br>**FOF**|FoF investing in domestic and overseas<br>equity schemes based on<br><br>a single sector; or<br><br>a single theme; or<br><br>Multi-sector.<br>Minimum investment in underlying domestic<br>and overseas schemes should be at least<br>35% each.|
+|||**Debt oriented**<br>**FOF**|FOFs investing in domestic and overseas<br>debt oriented schemes.<br>Minimum investment in underlying domestic<br>and overseas schemes should be at least<br>35% each.|
+
+### **<u>Note:</u>** 
+
+1. W.r.t Overseas FoFs, the AMC to take into account certain parameters such as liquidity in such overseas funds, a certain threshold of collective AUM following the overseas indices of such overseas funds, compliance of such indices with portfolio concentration norms for passive indices etc. 
+
+2. List of regions for launch of Region specific FOFs is placed at **Annexure I** . Further, AMFI in consultation with SEBI may define additional list of “regions” for Region specific FOFs. 
+
+3. Minimum investment in FOF schemes -95% of total assets (in line with the categorisation circular). AMC has to ensure that the remaining portion of the investment shall not be in contrast to the strategy of the scheme. 
+
+4. AMCs shall ensure that only those underlying overseas schemes are selected which have exposure in securities as defined under Securities Contract (Regulation) Act, 1956 and other applicable regulations/guidelines. 
+
+The AMC may launch schemes in each of the above mentioned categories of FoFs with multiple underlying under the following three options: 
+
+- a) **Active option** - FOFs investing in multiple active funds. 
+
+- b) **Passive option** - FOFs investing in multiple passive funds. 
+
+- c) **Active and passive option** - FOFs investing in multiple active and passive funds. 
+
+### **<u>Benchmark</u>** 
+
+List of appropriate benchmarks that could be used by Mutual funds for the respective category of FOF schemes is placed at **Annexure II.** 
+
+### **<u>Nomenclature of FOF Schemes</u>** 
+
+The nomenclature of FOF schemes for each category of FOF schemes is placed at **Annexure III** . 
+
+### **<u>Number of FoFs permitted to be launched by an AMC</u>** 
+
+Number of FoF schemes permitted to the Mutual funds under above-mentioned categories of FOF schemes is placed at **Annexure IV.** 
+
+If the number of existing FoF schemes of a Mutual fund under any particular category is more than the number of FoFs permitted under the particular sub-category of FoF as mentioned at **Annexure IV** , such FoFs will be grandfathered. However, Mutual fund will not be allowed to launch more FoFs under that particular sub-category. 
+
+### **<u>Re-categorisation of Existing FOF Schemes</u>** 
+
+Mutual funds are required to align/re-categorize their existing FoFs in one of the aforesaid subcategory of FOF schemes by making necessary changes in the scheme attributes by August 31, 2025. In this regard, it is to be noted that such changes will not be considered as Fundamental Attribute Changes (FAC). 
+
+Further, in case the number of existing FoFs of an AMC under any particular category/subcategory is greater than or equal to the number of FoFs permitted under that category/subcategory as mentioned in Annexure III: 
+
+- a) The AMC may _<u>merge</u>_ the existing FoF schemes falling under a category/sub-category to reduce the number of FoFs under that category/sub-category in compliance with relevant SEBI MF Regulations/ Circulars issued thereunder; 
+
+- b) If the AMC is somehow not able to merge existing FoFs falling under a category/subcategory due to scheme features, investment objective, etc., then such existing FoF schemes may be _<u>grandfathered</u>_ from the requirement of restricted number of FOFs in particular category/sub-category based on request and rationale received from the concerned AMC. Further AMCs while making the request for grandfathering for overseas FOF category of schemes may also include distinct terminology in the scheme name for the purpose of providing more clarity to the unitholders, such distinct term may include US Treasury 1-3 year, NASDAQ, etc. 
+
+**Annexure- I** 
+
+|**Sr.No. **|**Name of Regions**|
+|---|---|
+|1|ASEAN|
+|2|Europe|
+|3|Asia|
+|4|Asia Pacific|
+|5|Africa|
+|6|Middle East|
+|7|North America|
+|8|South America|
+|9|Oceania/Australia|
+
+**Annexure- II** 
+
+|**S.No.**<br>**Type of FoF**||**Benchmark to be used**|
+|---|---|---|
+|1<br>**Equity oriented FOF (Domestic)**||NIFTY 500 TRI   or  S&P BSE 500 TRI or Tier 1 Benchmark for closely related to the Theme/factor|
+|2<br>**Debt oriented FOF (Domestic)**||NIFTY Composite Debt Index A-III or, CRISIL Dynamic Bond A-III Index or benchmark close to the duration/credit profile|
+||**Aggressive Hybrid FoF**<br>**Conservative Hybrid FoF**|Tier 1 Benchmark – Hybrid category|
+||**Dynamic Asset Allocation FoF**||
+|||Policy framework for Composition of Benchmark of Income Plus Arbitrage FoF|
+|||1)      The benchmark should represent both debt and arbitrage schemes , in line with the weights under asset allocation of the schemes.|
+|||2)      Additionally, the weightages of these benchmarks should be at least the minimum of the asset allocation range of that particular asset class.|
+|3<br>**Hybrid FOF(Domestic)**|**Income Plus Arbitrage FOF**|3)      AMCs are advised to use an appropriate combination of the broad indices that represent each asset class as mentioned below:<br>**Broad Fixed Income Indices**<br>NIFTY Short Duration Debt Index<br>NIFTY Composite Debt Index<br>CRISIL Short Term Bond Fund Index<br>CRISIL 10 year Gilt Index<br>CRISIL Composite Bond Fund Index<br>**Arbitrage Fund Indices**<br>NIFTY 50 Arbitrage<br>CRISIL Arbitrage Index<br>4)   Additionally, AMCs need to ensure the following requirements:<br>a. While constructing the benchmark for a Income plus arbitrage FOF scheme, once a benchmark index is selected for underluing debt and arbitrage schemes the same should not be changed. For example – if for debt schemes, NIFTY Short Duration Debt Index  is chosen, it should not be<br>changed on an ad-hoc basis by the AMC and may be changed only after following a due process including prior intimation/ approval of SEBI.<br>b. Likewise, once weights for underlying debt and arbitrage schemes  for constructing the benchmark is decided by an AMC, the AMC may not change the weights without following due process including prior intimation/ approval of SEBI.<br>c. The weights of underluing debt and arbitrage schemes in the benchmark may be allotted suitably based on Scheme Information Document/ Investment Pattern of Scheme. For example, it should not happen that while the actual investment in debt by the scheme is generally 10%, the<br>benchmark weight for the debt index is 50%.<br>d. Further, the respective benchmark to be used for underluingdebt and arbitrage schemes should be onlyfrom the aforesaid limited set of Indices mentioned hereinabove.|
+||**Multi Asset Allocation FoF**|Multi Asset- As per the policy framework for composition of benchmark of multi asset allocation fund category|
+|4<br>**Commodity based**<br>**FoF(Domestic)**||Gold + Silver (or any other allowed Commodities)<br>Weightages of these benchmarks should be at least the minimum of the investment range of that particular underlying fund.|
+|5<br>**Overseas FOF**|Benchmar|k of the underlying overseas MF schemes or broad market benchmark or weightages of these benchmarks should be at least the minimum of the investment range/duration/credit profile of that particular overseas underlying fund as per the SID.|
+|6<br>**Domestic and Overseas FOF**|Benchmar|k of the underlying overseas MF schemes or broad market benchmark or weightages of these benchmarks should be at least the minimum of the investment range/duration/credit profile of that particular overseas underlying fund as per the SID.|
+
+**Annexure- III** 
+
+|**S. No.**<br>**Type of FoF**||**Available Proposed Name**||
+|---|---|---|---|
+|<br>|**Active option**|**Passive  option**|**Active and Passive option**|
+|**Equity oriented FOF(Domestic)**||||
+|·  Diversified FOF<br>1|<<Name of Mutual Fund>> Diversified Equity <<Distinct Keyword>> Active FOF<br>If the investment in the underlying schemes is across upto 2 caps i.e. large +midcap or flexicap+multicap, then name of the underlying caps i.e.<br>large +midcap or flexicap+multicap will be used. However, if the investment in the underlying schemes is across more than 2 caps than the word<br>"all cap" will be used.|<<Name of Mutual Fund>>Diversified  Equity  <<Distinct Keyword>> Passive FOF|<<Name of Mutual Fund>> Diversified Equity <<Distinct Keyword>> Omni FOF<br>If the investment in the underlying schemes is across upto 2 caps i.e. large +midcap or flexicap+multicap, then name of the underlying caps i.e.<br>large +midcap or flexicap+multicap will be used. However, if the investment in the underlying schemes is across more than 2 caps than the<br>word "all cap" will be used.|
+|· Sectoral /Thematic FOF|<<Name of Mutual Fund>> <<name of sector/theme/multi sector>>  Active FOF|<<Name of Mutual Fund>> <<name of sector/theme/multi sector>>   Passive FOF|<<Name of Mutual Fund>> <<name of sector/theme/multi sector>> Omni FOF|
+||_Based on single debt category -_<<Name of Mutual Fund>> <<name of category of debt fund>> Active  FOF<br>or|_Based on single debt category -_<<Name of Mutual Fund>> <<name of category of debt fund>>Passive FOF|_Based on single debt category -_<<Name of Mutual Fund>> <<name of category of debt fund>> Omni  FOF<br>or|
+|2<br>**Debt oriented FOF(Domestic)**|_Based on diversified debt category_- <<Name of Mutual Fund>> diversified debt <<Distinct Keyword>>Active FOF<br>For Example : Distinct Keyword could be ' Short Duration + Credit Risk', 'Overnight+Liquid', etc.|or<br>_Based on diversified debt category_- <<Name of Mutual Fund>> diversified debt <<Distinct Keyword>> Passive FOF|_Based on diversified debt category_- <<Name of Mutual Fund>> diversified debt <<Distinct Keyword>>Omni FOF<br>For Example : Distinct Keyword could be ' Short Duration + Credit Risk', 'Overnight+Liquid', etc.|
+|**Hybrid FoF(Domestic)**||||
+|·  Aggressive Hybrid|<<Name of Mutual Fund>> <<Aggressive Hybrid>> Active FOF|<<Name of Mutual Fund>> <<Aggressive Hybrid>>  Passive FOF|<<Name of Mutual Fund>> <<Aggressive Hybrid>> Omni FOF|
+|·  Conservative Hybrid<br>3|<<Name of Mutual Fund>><<Conservative Hybrid>> Active FOF|<<Name of Mutual Fund>><<Conservative Hybrid>>  Passive FOF|<<Name of Mutual Fund>><<Conservative Hybrid>>Omni FOF|
+|·  Dynamic Asset Allocation|<<Name of Mutual Fund>> <<Dynamic Asset Allocation>>  Active FOF|<<Name of Mutual Fund>> <<Dynamic Asset Allocation>>  Passive FOF|<<Name of Mutual Fund>> <<Dynamic Asset Allocation>>  Omni FOF|
+|· Income plus Arbitrage|<<Name of Mutual Fund>> <<Income plus Arbitrage>> Active FOF|<<Name of Mutual Fund>> <<Income plus Arbitrage>> Passive FOF|<<Name of Mutual Fund>> <<Income plus Arbitrage>>Omni FOF|
+|·  Multi – Asset|<<Name of Mutual Fund>> <<Multi – Asset>>  Active FOF|<<Name of Mutual Fund>> <<Multi – Asset>>  Pssive FOF|<<Name of Mutual Fund>> <<Multi – Asset>> Omni FOF|
+|4<br>**Commodity based FoF(Domestic)**|-|<<Name of Mutual Fund>> <<Name of commodity/commodities >> Passive FOF|-|
+|**Overseas FoF**||||
+|·  Country specific Equity FoF|<<Name of Mutual Fund>> <<name of country>> specific Equity Active FOF|<<Name of Mutual Fund>> <<name of country>> specific equity Passive FOF|<<Name of Mutual Fund>> <<name of country>> specific Equity Omni FOF|
+|· Thematic/Sector based Equity FoF<br>|<<Name of Mutual Fund>> <<name of theme/sector>> overseas Equity Active FOF|<<Name of Mutual Fund>> <<name of theme/sector>>overseas Equity Passive FOF|<<Name of Mutual Fund>> <<name of theme/sector>> overseas Equity Omni FOF|
+|·  Region specific Equity FoF<br>5|<<Name of Mutual Fund>> <<name of region>>specific Equity Active FOF|<<Name of Mutual Fund>> <<name of region>>specific Equity Passive FOF|<<Name of Mutual Fund>> <<name of region>>specific Equity Omni FOF|
+|·  Country specific Debt FoF|<<Name of Mutual Fund>> <<name of country>> specific Debt Active FOF|<<Name of Mutual Fund>> <<name of country>> specific Debt Passive FOF|<<Name of Mutual Fund>> <<name of country>> specific Debt Omni FOF|
+|·  Region specific Debt FoF|<<Name of Mutual Fund>> <<name of region>> specific Debt Active FOF|<<Name of Mutual Fund>> <<name of region>> specific Debt Passive FOF|<<Name of Mutual Fund>> <<name of region>> specific Debt Omni FOF|
+|**Domestic and overseas FOF**||||
+|·  Diversified Equity FOF|<<Name of Mutual Fund>> domestic and overseas diversified  equity<<Distinct Keyword>>Active FOF<br>If the investment in the underlying schemes is across upto 2 caps i.e. large +midcap or flexicap+multicap, then name of the underlying caps i.e.<br>large +midcap or flexicap+multicap will be used. However, if the investment in the underlying schemes is across more than 2 caps than the word<br>"all cap" will be used.|<<Name of Mutual Fund>> domestic and overseas diversified equity <<Distinct Keyword>>Passive FOF|<<Name of Mutual Fund>> domestic and overseas diversified equity <<Distinct Keyword>>Omni FOF<br>If the investment in the underlying schemes is across upto 2 caps i.e. large +midcap or flexicap+multicap, then name of the underlying caps i.e.<br>large +midcap or flexicap+multicap will be used. However, if the investment in the underlying schemes is across more than 2 caps than the<br>word "all cap" will be used.|
+|·  Sectoral /Thematic based Equity FOF<br>6|<<Name of Mutual Fund>> domestic and overseas <<name of sector/theme/multi sector>>  Active FOF|<<Name of Mutual Fund>> domestic and overseas <<name of sector/theme/multi sector>>  Passive FOF|<<Name of Mutual Fund>> domestic and overseas <<name of sector/theme/multi sector>>  Omni FOF|
+||_Based on single debt category -_<<Name of Mutual Fund>> <<name of category of debt fund>> Active  FOF<br>or|_Based on single debt category -_<<Name of Mutual Fund>> <<name of category of debt fund>>Passive FOF|_Based on single debt category -_<<Name of Mutual Fund>> domestic and overseas<<name of category of debt fund>> Omni  FOF<br>or|
+|Debt oriented FOF|_Based on diversified debt category_- <<Name of Mutual Fund>> diversified debt <<Distinct Keyword>>Active FOF|or<br>|_Based on diversified debt category_- <<Name of Mutual Fund>> domestic and overseas diversified <<Distinct Keyword>>Omni FOF|
+||<br>For Example : Distinct Keyword could be ' Short Duration + Credit Risk', 'Overnight+Liquid', etc.|_Based on diversified debt category_- <<Name of Mutual Fund>> diversified debt <<Distinct Keyword>> Passive FOF|<br>For Example : Distinct Keyword could be ' Short Duration + Credit Risk', 'Overnight+Liquid', etc.|
+
+**Annexure- IV** 
+
+|**S No**|**Te of FoF**|**Numbe**|**r of FoFspermitted to be launched**|**by an AMC**|
+|---|---|---|---|---|
+|**. .**|**yp**|**Active option**|**Passive option**|**Active and Passive option**|
+||**Equity oriented**<br>**FOF(Domestic)**||||
+|1|· Diversified FOF|2|2|2|
+||· Sectoral /Thematic FOF|Sector / themes- 1 scheme per sector/<br>theme|Sector / themes- 1 scheme per<br>sector/ theme|Sector / themes- 1 scheme per sector/<br>theme|
+|||Multi Sector - 1 scheme|Multi Sector- 1 scheme|Multi Sector- 1 scheme|
+|2|**Debt**<br>**oriented**<br>**FOF(Domestic)**|2|2|2|
+||**Hybrid FoF(Domestic)**||||
+||· Aggressive Hybrid|1|1|1|
+|3|· Conservative Hybrid|1|1|1|
+||· Dynamic Asset Allocation|1|1|1|
+||· Incomeplus Arbitrage|1|1|1|
+||· Multi – Asset|1|1|1|
+|4|**Commodity based**<br>**FoF(Domestic)**|N.A|1|N.A|
+||**Overseas FoF**||||
+||· Country specific Equity FoF|1 scheme per country|1 scheme per country|1 scheme per country|
+|5|· Thematic/Sector<br>based<br>Eit FF|Sector / themes- 1 scheme per sector/<br>theme|Sector / themes- 1 scheme per<br>sector/ theme|Sector / themes- 1 scheme per sector/<br>theme|
+||quy o|Multi-Sector- 1 scheme|Multi-Sector- 1 scheme|Multi-Sector- 1 scheme|
+||· Region specific EquityFoF|1 schemeper region|1 schemeper region|1 schemeper region|
+||· Countryspecific Debt FoF|1 schemeper country|1 schemeper country|1 schemeper country|
+||· Region specific Debt FoF|1 schemeper region|1 schemeper region|1 schemeper region|
+||**Domestic and overseas FOF**||||
+||· Diversified EquityFOF|2|2|2|
+|6|· Sectoral /Thematic based<br>Equity FOF|Sector / themes/multi-sector- 1 scheme<br>per sector/ theme/multi-sector|Sector<br>/<br>themes/multi-sector-<br>1<br>scheme<br>per<br>sector/<br>theme/multi-<br>sector|Sector / themes/multi-sector- 1 scheme<br>per sector/ theme/multi-sector|
+||· Debt orientedFOF|2|2|2|

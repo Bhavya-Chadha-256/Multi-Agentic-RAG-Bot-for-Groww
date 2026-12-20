@@ -8,3 +8,5 @@ pyyaml
 python-dotenv
 mcp
 jinja2
+numpy
+fastembed

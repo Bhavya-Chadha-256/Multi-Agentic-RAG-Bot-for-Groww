@@ -1,0 +1,7 @@
+# Customer Support
+
+# Why did my purchase order fail?
+
+- If any amount was deducted, it will be refunded to your source account within 7-10 business days.
+- KYC Verification: Your order will remain pending until your KYC is fully verified. Please try placing the order again after your KYC is complete.
+- Payment Not Received by BSE: The exchange may not have received the payment for your order, causing it to stay pending.

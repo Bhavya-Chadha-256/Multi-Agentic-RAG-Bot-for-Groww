@@ -12,7 +12,7 @@ PACKAGES = ("guard", "rag", "agents", "link", "approvals", "insights", "store", 
 ALLOWED = {
     "guard": set(),
     "store": set(),
-    "rag": {"guard", "store", "pulse"},
+    "rag": {"guard", "store", "pulse"},  # rag may import guard (the allowlist)
     "agents": {"rag", "guard", "store", "pulse"},
     "link": {"rag", "guard", "store", "pulse"},
     "insights": {"guard", "store", "pulse"},

@@ -1,0 +1,10 @@
+# Customer Support
+
+# How can I change my SIP date or amount?
+
+- Navigate to the 'Mutual Funds' section on your home screen.
+- Select the SIPs tab at the top.
+- Choose the SIP you wish to modify.
+- Click 'Change Amount/Date'.
+- Update the amount or date as needed, then click 'Save Changes'.
+- Review your changes and click 'Confirm'.

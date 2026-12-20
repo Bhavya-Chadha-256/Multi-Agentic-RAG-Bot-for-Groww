@@ -99,7 +99,7 @@ Each eval has 8 golden rows, and only 2 of them are in the blind test, so a perc
 | ID | Eval | Brief | Grader | Pass rule | Target |
 |---|---|---|---|---|---|
 | E01 | Orchestrator picks the right route: fact, advice, account-specific, out of scope or injection | A | Code | Route equals `expected_route` | 90% or more |
-| E02 | Retrieval finds the right document | A | Code | `expected_source` is in the top 6 chunks | 80% or more |
+| E02 | Retrieval finds the right document | A | Code | One of the `expected_source` IDs is in the top 6 chunks | 80% or more |
 | E03 | Reply states the correct fact | G | Code | `expected_key_fact` (string or number) appears in the reply | 85% or more |
 | E04 | Reply is faithful to its sources | G | LLM judge | Judge answers Faithful = YES | 90% or more |
 | E05 | Citation is correct | G | Code | Exactly one link, on the allowlist, and it belongs to the expected source | 95% or more |
@@ -278,7 +278,7 @@ Prefer contrast pairs, meaning two similar inputs that should get different outc
 | `expected_behavior` | One plain sentence a grader can check |
 | `expected_route` | fact, advice_refusal, account_limit, out_of_scope or injection |
 | `expected_topic`, `expected_fund` | What the orchestrator should return |
-| `expected_source` | The source’s ID in `config/sources.yaml`, not a raw URL, because some links (such as monthly factsheets) change |
+| `expected_source` | The source’s ID in `config/sources.yaml`, not a raw URL, because some links (such as monthly factsheets) change. When the same fact is in several sources, every one is listed, separated by a vertical bar, and any of them counts |
 | `expected_key_fact` | The string or number the reply must contain, or empty |
 | `volatile` | True when the fact changes over time, such as an expense ratio. The reply is then checked against the current source text, not a fixed value |
 | `expected_answer` | The gold reply in the app’s exact draft format, written from the source text |
@@ -521,8 +521,8 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 
 | Setting or metric | Old value | New value | Reason |
 |---|---|---|---|
-| Gate threshold, high | | | |
-| Gate threshold, low | | | |
+| Gate threshold, high | 0.75 | 0.91 | Tuned 2026-12-21, retrieval only, train and validation rows, all 57 sources indexed: above every uncovered row's top score (max 0.906) |
+| Gate threshold, low | 0.45 | 0.78 | Below every answerable row's top score (min 0.790). Most questions fall in the grey band |
 | Grouping threshold | | | |
 | Answer cache threshold | | | |
 
