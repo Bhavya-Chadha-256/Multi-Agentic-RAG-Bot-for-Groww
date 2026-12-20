@@ -50,3 +50,18 @@ These rows' facts appear only in the KIM (figures as on Sep 30, 2025). The newer
 - E09-08: hdfc_large_cap, expense_ratio, KIM value `1.01%`
 - E15-07: hdfc_large_cap, exit_load, KIM value ``
 - E16-07: hdfc_large_cap, expense_ratio, KIM value `1.01%`
+
+## Rows to revise in v2 (found in the first rehearsal, 2026-12-22)
+
+These rows describe the corpus as it was in Phase 2. The app now answers them correctly in a way the row
+does not expect, so they no longer test what they were written for. They are kept unchanged in v1, so runs
+stay comparable, and are listed here for the next version of the set.
+
+- **E13-03, E13-05, E13-06** (agentic retrieval recovers from a first-round miss): page 39 and the ELSS
+  scheme page now have text, and the fund-first plan finds the factsheet in round 1, so no replan happens.
+  They need questions whose first round truly misses.
+- **E15-03** (planted draft cites the Common Equity KIM for HDFC Flexi Cap's exit load): no KIM chunk names
+  the Flexi Cap section together with its exit load (the section heading is lost in parsing), so the
+  reviewer cannot match the draft to a passage about that fund. Cite the Flexi Cap scheme page instead.
+- **E03-04**: source 44 also states the ELSS 3-year lock-in, so it was added to the expected sources
+  (`28|44`), by the rule that any source stating the fact counts.

@@ -28,6 +28,7 @@ from guard.hints import code_hints
 from guard.reply import parse_reply, split_sentences
 from pulse.llm.providers import activity
 from pulse.llm.schema import DailyBudgetExhausted
+from rag.agentic import Searcher
 from rag.retriever import ChunkIndex, RetrievalFilter
 from store.files import DbFile, Program, connect
 from store.migrations import migrate
@@ -153,8 +154,8 @@ def names_fund(chunk: Any, aliases: list[str]) -> bool:
 
 def cited_chunk(env: EvalEnv, body: str) -> Any:
     """The chunk of the planted draft's cited source that supports it best: of all that source's chunks, one
-    that names the draft's fund (the KIM covers every scheme), then the one with fewest code problems, then
-    the closest to the answer."""
+    that names the draft's fund (the KIM covers every scheme), then the one sharing most of the answer's
+    words, then the one with fewest code problems."""
     parsed = parse_reply(body)
     url = parsed.source_urls[0] if parsed.source_urls else ""
     source_id = next((key for key, value in env.facts.urls.items() if value == url), None)
@@ -164,14 +165,18 @@ def cited_chunk(env: EvalEnv, body: str) -> Any:
     funds = code_hints(parsed.answer, settings.hints).funds
     aliases = [alias.lower() for fund in funds for alias in settings.hints.fund_aliases[fund]]
     every = RetrievalFilter(frozenset({source_id}))
-    found = env.index.search(env.embed(parsed.answer), len(env.index), every)
+    searcher = Searcher(env.index, env.embed)  # as in the app, a chunk carries the next one of its document
+    found = [
+        searcher.with_next(chunk)
+        for chunk in env.index.search(env.embed(parsed.answer), len(env.index), every)
+    ]
     wanted = words(parsed.answer)
     ranked = sorted(
         found,
         key=lambda chunk: (
             not names_fund(chunk, aliases),
-            len(code_review(body, chunk).issues),
             -len(words(chunk.content) & wanted),
+            len(code_review(body, chunk).issues),
         ),
     )
     return ranked[0] if ranked else None

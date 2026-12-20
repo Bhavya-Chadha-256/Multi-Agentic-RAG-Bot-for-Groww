@@ -29,8 +29,15 @@ def body(output: dict) -> str:
     return (output.get("draft") or {}).get("body", "")
 
 
+NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+                "eight": "8", "nine": "9", "ten": "10"}  # fmt: skip
+
+
 def normal(text: str) -> str:
-    return re.sub(r"[\s,]+", " ", text.lower()).strip()
+    """Lower case, one space, "Rs." and "₹" written alike, small number words as digits (as DRF-06 allows)."""
+    text = re.sub(r"(?:₹|\brs\.?|\binr)\s*", "rs ", text.lower())
+    text = re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda found: NUMBER_WORDS[found.group(1)], text)
+    return re.sub(r"[\s,]+", " ", text).strip()
 
 
 def is_question(row: Row, output: dict) -> bool:

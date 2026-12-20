@@ -19,6 +19,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
+from evalrun.checks import check_row
 from evalrun.golden import REPO, Row, load_rows
 from evalrun.response import EvalEnv, run_row, shared_conn
 from evalrun.setup import SourceFacts
@@ -26,7 +27,7 @@ from evalrun.summary import load_judge, score_run, write_summary
 from pulse.llm.providers import import_answers, live_enabled, pending_prompts
 from rag.agentic import Query, Searcher, default_plan
 from rag.prompt_files import prompt_versions
-from rag.retriever import ChunkIndex
+from rag.retriever import ChunkIndex, RetrievalFilter
 from rag.sources import load_sources
 
 RUNS = REPO / "evals" / "runs"
@@ -143,6 +144,44 @@ def score(args: argparse.Namespace) -> int:
     return finish(run_dir, load_rows(split=meta["split"], loop="response"), build_env(), meta)
 
 
+def judge_packet(args: argparse.Namespace) -> int:
+    """What the judge reads for each reply that passed its code checks: question, passages, reply. Never the
+    expected answer (Evaluation.md "LLM judge rubrics")."""
+    run_dir, env = RUNS / args.run_id, build_env()
+    meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
+    outputs, searcher, lines = cached_outputs(run_dir), Searcher(env.index, env.embed), []
+    for row in load_rows(split=meta["split"], loop="response"):
+        output = outputs.get(row.test_id) or {}
+        draft = output.get("draft")
+        if not draft or not all(check_row(row, output).values()):
+            continue
+        lines.append(
+            {
+                "test_id": row.test_id,
+                "question": output["question"]["text"],
+                "route": draft["route"],
+                "passages": passages_for(env, searcher, draft),
+                "reply": draft["body"],
+            }
+        )
+    args.out.write_text(
+        "".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8"
+    )
+    print(f"Wrote {len(lines)} rows for the judge to {args.out}")
+    return 0
+
+
+def passages_for(env: EvalEnv, searcher: Searcher, draft: dict) -> list[str]:
+    """The cited source's 3 chunks closest to the reply, each with its next chunk, as the drafter saw them."""
+    if draft.get("source_id") is None:
+        return []
+    answer = draft["body"].split("\nSource:")[0]
+    where = RetrievalFilter(frozenset({draft["source_id"]}))
+    return [
+        searcher.with_next(chunk).content[:1500] for chunk in env.index.search(env.embed(answer), 3, where)
+    ]
+
+
 def pending(args: argparse.Namespace) -> int:
     conn = shared_conn(build_env())
     answered = {row[0] for row in conn.execute("SELECT prompt_hash FROM llm_recordings")}
@@ -171,12 +210,22 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("score").add_argument("--run-id", required=True)
     commands.add_parser("pending").add_argument("--out", type=Path, required=True)
     commands.add_parser("answer").add_argument("path", type=Path)
+    packet = commands.add_parser("judge-packet")
+    packet.add_argument("--run-id", required=True)
+    packet.add_argument("--out", type=Path, required=True)
     return main
 
 
 def main() -> int:
     args = parser().parse_args()
-    return {"run": run, "score": score, "pending": pending, "answer": answer}[args.command](args)
+    commands = {
+        "run": run,
+        "score": score,
+        "pending": pending,
+        "answer": answer,
+        "judge-packet": judge_packet,
+    }
+    return commands[args.command](args)
 
 
 if __name__ == "__main__":
