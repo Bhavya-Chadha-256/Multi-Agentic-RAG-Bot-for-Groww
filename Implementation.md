@@ -20,7 +20,7 @@ Update this section at the end of every session.
 | Before the build: reuse map | Done | 2026-12-20 | `docs/reuse-map.md`; its seven questions were settled on the recommended answers |
 | 0. Setup | In progress | | Tasks 0.1 to 0.5 and 0.7 are built and tested. 0.6, 0.8 and 0.9 need the first deploy |
 | 1. Weekly loop live | Code done; exit checks open | | All 14 tasks built and tested with stubs. The exit checks need the deployed app, the data repo, GitHub Actions and the redeployed MCP server |
-| 2. Corpus and RAG baseline | Code done; exit checks open | | All 57 sources indexed (3,417 chunks; 10 saved by hand, the factsheet PDF read from its page). Golden set: 200 rows, 8 weeks; 7 rows flagged for a value check. E02 retrieval: 55 of 62 (89%). Gate thresholds 0.91 / 0.78. The index is in the private data repo. Open: the deployed app showing it |
+| 2. Corpus and RAG baseline | Code done; exit checks open | | 53 sources, all indexed (4,895 chunks, 1,470 of them from the SEBI Master Circular, source 15; 10 saved by hand, the factsheet PDF read from its page, Groww help answers read from the page data). Sources 20, 24, 31 and 49 were removed: no usable text. Golden set: 200 rows, 8 weeks; 7 rows flagged for a value check. E02 retrieval: 54 of 62 (87%). Gate thresholds 0.91 / 0.78, unchanged. The index is in the private data repo. Open: the deployed app showing it |
 | 3. Agents | Not started | | |
 | 4. Connection | Not started | | |
 | 5. Additions | Not started | | |
@@ -30,16 +30,16 @@ Update this section at the end of every session.
 
 **Handoff note** (replace each session):
 
-- Last task finished: Phase 2's code, merged into `main`; the index uploaded to the private data repo.
-- Built in Phase 2: `config/sources.yaml` (57 sources); `rag/index.py` (copied parsing and chunking, ONNX embeddings, stored in `pipeline.db`); the factsheet read from its page; the translated retrieval pipeline in `rag/`; `guard/allowlist.py`; the Sources screen; the golden set in `evals/golden/` (200 rows, 8 weeks); `jobs.retrieval_eval`.
-- Results: all 57 sources indexed, 3,417 chunks. E02 retrieval 55 of 62 (89%). Gate thresholds 0.91 / 0.78.
-- Data repo: `Bhavya-Chadha-256/groww-capstone-data` (private), cloned at `../groww-capstone-data`. It holds `pipeline.db` and an `app.db` with one "setup check" row from the sync test. The app's sync was checked against it on 2026-12-21: download, upload and a fresh start all work.
-- Next steps, for the user:
-  1. Create a fine-grained GitHub token with contents read and write on `groww-capstone-data` and actions write on the main repo.
-  2. Streamlit secrets: `DATA_REPO = "Bhavya-Chadha-256/groww-capstone-data"`, `DATA_REPO_TOKEN`, and the others from the Phase 1 list.
-  3. GitHub Actions on the main repo: variable `DATA_REPO`, secrets `DATA_REPO_TOKEN` and `GROQ_API_KEY`.
-- Next steps, for Claude: when the deployed Sources screen shows all 57 sources, tick the Phase 0 to 2 exit checks with the user, then start Phase 3. Seven golden rows wait for a value check (`evals/golden/README.md`).
-- Tests: all pass; `ruff check .` is clean.
+- Last task finished: the index rebuild. The Sources screen had shown "44 of 57 sources indexed" because 13 sources had no text.
+- Fixes: `rag/index.py` reads Groww help answers from the page's `__NEXT_DATA__` JSON (`answerHtml`; `embedded_answer()`, `parse_raw()`, two tests). Source 15 now points at the SEBI Master Circular for Mutual Funds (748-page PDF, saved to `corpus/raw/15.pdf`, which is git-ignored).
+- Removed from the corpus: sources 20, 24, 31 and 49, because none has usable text. 20 is an image-only KYC infographic PDF, 24 is a glossary loaded client-side, and on 31 and 49 Groww returns no answer in the page data. IDs are not renumbered, so the list has gaps at those four numbers.
+- Results: 53 sources, all indexed, 4,895 chunks (1,470 from source 15). E02 retrieval 54 of 62 (87%), down from 55 of 62. The one new miss is E01-04: it expects source 21, and source 15 now takes ranks 1 and 2. The other seven misses are the same as before. Suggested gate thresholds are still 0.91 / 0.78.
+- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/
+- Data repo: `Bhavya-Chadha-256/groww-capstone-data` (private), cloned at `../groww-capstone-data`. It holds the rebuilt `pipeline.db` (53 sources, 4,895 chunks) and the app's `app.db`. The app's sync was checked against it on 2026-12-21: download, upload and a fresh start all work.
+- GitHub Actions on the main repo: the variable `DATA_REPO` is set. The secrets `DATA_REPO_TOKEN` and `GROQ_API_KEY` are still pending from the user.
+- Next steps, for the user: add the two Actions secrets above; check that the Streamlit secrets include `DATA_REPO`, `DATA_REPO_TOKEN` and the others from the Phase 1 list.
+- Next steps, for Claude: when the deployed Sources screen shows all 53 sources, tick the Phase 0 to 2 exit checks with the user, then start Phase 3. Seven golden rows wait for a value check (`evals/golden/README.md`). E01-04 may need source 15 down-weighted or the row's expected sources widened; this is left for threshold tuning in Phase 6.
+- Tests: all pass; `ruff check .` and `ruff format --check .` are clean.
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 
 **Open questions** (add as they come up; remove when answered):
@@ -170,7 +170,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 ## Phase 2: Corpus and RAG baseline
 
-**Goal:** the 57 sources are indexed, a question retrieves the right source, and the golden set exists to tune against.
+**Goal:** the 53 sources are indexed, a question retrieves the right source, and the golden set exists to tune against.
 
 **Read first:** problem statement *Knowledge corpus*, *Source list*, *Starting point: existing repos*; Evaluation.md *Golden set* and *Split*.
 
@@ -192,7 +192,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 **Exit checks**
 
-- [ ] All 57 sources are indexed or recorded as downloaded by hand; none is silently missing
+- [ ] All 53 sources are indexed or recorded as downloaded by hand; none is silently missing
 - [ ] The Sources screen lists every source with its last-checked date and chunk count
 - [ ] The retrieval hit rate on the golden set is measured and recorded (target: 80% or more)
 - [ ] Thresholds are set in config from that measurement

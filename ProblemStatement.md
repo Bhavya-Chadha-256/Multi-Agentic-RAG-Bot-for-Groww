@@ -249,7 +249,7 @@ Templates (wording to refine during the build):
 
 ### Source list
 
-The corpus is the 57 official sources below, above the course’s minimum of 30. Rows are grouped by what they answer. The Topics column uses the orchestrator’s topic names, so the table is also the starting topic-to-source map. Per-scheme SIDs and KIMs are not indexed separately: the Common Equity KIM (row 7) covers all five schemes, and each scheme page links to the full documents. Before indexing, the build agent checks that each URL still loads and shows the expected content, and replaces any that moved with the same document’s new official URL.
+The corpus is the 53 official sources below, above the course’s minimum of 30. Numbers 20, 24, 31 and 49 were dropped on 2026-12-21 because they have no usable text (an image-only PDF, a glossary that loads its text in the browser, and two Groww help pages that send no answer); the other numbers are kept so citations and the golden set still match. Rows are grouped by what they answer. The Topics column uses the orchestrator’s topic names, so the table is also the starting topic-to-source map. Per-scheme SIDs and KIMs are not indexed separately: the Common Equity KIM (row 7) covers all five schemes, and each scheme page links to the full documents. Before indexing, the build agent checks that each URL still loads and shows the expected content, and replaces any that moved with the same document’s new official URL.
 
 | # | Source | Publisher | Topics | URL |
 |---|---|---|---|---|
@@ -274,11 +274,9 @@ The corpus is the 57 official sources below, above the course’s minimum of 30.
 | 17 | Investor Charter for Mutual Funds | SEBI | Investor rights, complaints | `investor.sebi.gov.in/pdf/investor-charter/mf_amc_amfi.pdf` |
 | 18 | KYC guide and status checks | AMFI | kyc | `amfiindia.com/kyc` |
 | 19 | Know Your Customer | AMFI | kyc | `amfiindia.com/investor/knowYourCustomer` |
-| 20 | KYC infographic | AMFI | kyc (validated, registered, on hold) | `amfiindia.com/Themes/Theme1/downloads/KYC-Infographic.pdf` |
 | 21 | Mutual Funds Made Simple (booklet) | AMFI | expense_ratio, exit_load, NAV, direct and regular plans | `amfiindia.com/uploads/AMFI_Understanding_Mutual_Funds_IAP_Booklet...pdf` |
 | 22 | Types of mutual fund schemes | AMFI | category | `amfiindia.com/investor-corner/knowledge-center/types-of-mutual-fund-schemes.html` |
 | 23 | Your Questions | AMFI (Mutual Funds Sahi Hai) | kyc, sip_changes, exit_load | `mutualfundssahihai.com/en/your-questions` |
-| 24 | Glossary of Mutual Fund Terms | AMFI (Mutual Funds Sahi Hai) | expense_ratio, exit_load | `mutualfundssahihai.com/en/glossary?page=1` |
 | | **Explainers** | | | |
 | 25 | Mutual fund fees and charges | HDFC AMC | charges, exit_load | `hdfcfund.com/learn/blog/mutual-fund-fees-and-charges-india` |
 | 26 | Different types of mutual fund schemes | HDFC AMC | category | `hdfcfund.com/learn/beginner/mutual-funds/different-types-mutual-funds` |
@@ -287,7 +285,6 @@ The corpus is the 57 official sources below, above the course’s minimum of 30.
 | 29 | SEBI revises mutual fund cut-off timings | Groww | cut_off_nav | `groww.in/blog/sebi-revises-mutual-fund-cut-off-timings` |
 | 30 | Understanding unit allotment and NAV process | Groww | orders, cut_off_nav | `groww.in/blog/unit-allotment-and-nav-process` |
 | | **Groww platform: KYC and orders** | | | |
-| 31 | How can I get my full KYC done? | Groww Help | kyc | `groww.in/help/my-account/ma-kyc/how-can-i-get-my-full-kyc-done` |
 | 32 | Why do I need to reverify my KYC? | Groww Help | kyc | `groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63` |
 | 33 | How many days does it take for units to be allocated? | Groww Help | orders | `groww.in/help/mutual-funds/order/how-many-days-does-it-take-for-the-units-to-be-allocated--61` |
 | 34 | Why did my order fail? | Groww Help | orders | `groww.in/help/mutual-funds/order/why-did-my-order-fail--83` |
@@ -308,7 +305,6 @@ The corpus is the 57 official sources below, above the course’s minimum of 30.
 | 47 | Why did my redeem order fail? | Groww Help | withdrawals | `groww.in/help/payments/payments/why-did-my-redeem-order-fail--42` |
 | | **Statements, tax reports, nominees and complaints** | | | |
 | 48 | Download account statement | HDFC AMC | statements | `hdfcfund.com/services/consolidated-account-statement` |
-| 49 | How to download the capital gains report | Groww Help | tax_reports | `groww.in/help/mutual-funds/mf-others/how-to-download-capital-gain-report--50` |
 | 50 | What is a mutual funds ELSS report? | Groww Help | tax_reports | `groww.in/help/mutual-funds/order/how-to-download-tax-statement--for-elss--77` |
 | 51 | How do I add a nominee on Groww? | Groww Help | nominee | `groww.in/help/complete-setup/completesetupfaq/how-to-add-nominee-on-groww--43` |
 | 52 | KYC and redressal of complaints | HDFC AMC | kyc, complaints | `hdfcfund.com/services/kyc-redressal-complaints` |

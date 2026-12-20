@@ -28,7 +28,7 @@ flowchart TB
   GROQ[Groq free tier:<br/>3 models and a guard model]
   MCP[MCP server on Render]
   GOOG[Google Docs and Gmail drafts]
-  WEB[Play Store, App Store,<br/>57 official sources]
+  WEB[Play Store, App Store,<br/>53 official sources]
 
   ACT -->|writes pipeline.db| DATA
   ACT -->|reads app.db| DATA

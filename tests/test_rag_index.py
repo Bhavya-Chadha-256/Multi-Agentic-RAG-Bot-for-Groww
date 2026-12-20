@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from rag.index import doc_date, drop_performance, load_script
+from rag.index import doc_date, drop_performance, embedded_answer, load_script
 from rag.sources import Source, fetch_source, load_sources
 
 
@@ -20,12 +20,13 @@ def source(**fields: object) -> Source:
     return Source(**(defaults | fields))
 
 
-def test_the_source_list_has_57_official_sources_with_known_topics() -> None:
+def test_the_source_list_has_53_official_sources_with_known_topics() -> None:
     import yaml
 
     topics = set(yaml.safe_load(open("config/topics.yaml"))["topics"])
     sources = load_sources()
-    assert [item.id for item in sources] == list(range(1, 58))
+    removed = {20, 24, 31, 49}  # no usable text; IDs are not renumbered
+    assert [item.id for item in sources] == [n for n in range(1, 58) if n not in removed]
     assert all(item.url and item.url.startswith("https://") for item in sources)
     assert all(set(item.topics) <= topics for item in sources)
 
@@ -111,3 +112,28 @@ def test_the_latest_factsheet_is_read_from_the_page_and_index_factsheets_are_ski
     )
     assert latest_factsheet_url(page).endswith("November%202026.pdf?VersionId=abc")
     assert latest_factsheet_url("<p>no links</p>") is None
+
+
+GROWW_HELP_PAGE = """<html><head><title>My order failed | Groww</title></head><body><h1>Customer Support</h1>
+<script id="__NEXT_DATA__" type="application/json">{"props": {"pageProps": {"initialLandingData": [{},
+{"questionTitle": "My order failed, what should I do now?",
+ "answerHtml": "<span>Your money is safe.</span><div>The amount is refunded in 3-4 working days.</div>"}]}}}
+</script></body></html>"""
+
+
+def test_a_groww_help_answer_is_read_from_the_page_data(tmp_path) -> None:
+    page = tmp_path / "35.html"
+    page.write_text(GROWW_HELP_PAGE, encoding="utf-8")
+    text = embedded_answer(page)
+    assert text.startswith("# My order failed, what should I do now?")
+    assert "Your money is safe." in text
+    assert "refunded in 3-4 working days" in text
+
+
+def test_a_page_without_embedded_answer_gives_nothing(tmp_path) -> None:
+    page = tmp_path / "31.html"
+    page.write_text(GROWW_HELP_PAGE.replace('"answerHtml"', '"other"'), encoding="utf-8")
+    assert embedded_answer(page) == ""
+    plain = tmp_path / "01.html"
+    plain.write_text("<html><body><p>Plain page</p></body></html>", encoding="utf-8")
+    assert embedded_answer(plain) == ""

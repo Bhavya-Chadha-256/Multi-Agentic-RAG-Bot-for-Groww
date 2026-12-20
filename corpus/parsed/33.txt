@@ -1,3 +1,15 @@
 # Customer Support
 
 # How many days does it take for the units to be allocated?
+
+# How many days does it take for the units to be allocated?
+
+For investments via Groww Autopay:
+Expected fund realization: T day
+Expected NAV date: T day
+Expected Unit Allocation date: T+2 day
+For investments via BSE Mandates (Biller/One-time mandates):
+Expected fund realization: T+2/3 day
+Expected NAV date: T+2/3 day
+Expected Unit Allocation date: T+5/6 day
+T day is the transaction/due date for your SIP instalment

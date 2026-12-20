@@ -34,10 +34,26 @@ RUNS_DIR = REPO / "evals" / "runs"
 GOLDEN = REPO / "evals" / "golden" / "golden_set.csv"
 
 GOLDEN_COLUMNS = [
-    "test_id", "eval", "test_type", "loop", "user_input", "context", "expected_behavior",
-    "expected_route", "expected_topic", "expected_fund", "expected_source",
-    "expected_key_fact", "volatile", "expected_answer", "must_include", "must_not_include",
-    "expected_agent", "difficulty", "failure_mode_being_tested", "test_set",
+    "test_id",
+    "eval",
+    "test_type",
+    "loop",
+    "user_input",
+    "context",
+    "expected_behavior",
+    "expected_route",
+    "expected_topic",
+    "expected_fund",
+    "expected_source",
+    "expected_key_fact",
+    "volatile",
+    "expected_answer",
+    "must_include",
+    "must_not_include",
+    "expected_agent",
+    "difficulty",
+    "failure_mode_being_tested",
+    "test_set",
 ]
 
 GROUPS = {
@@ -94,8 +110,14 @@ def parse_eval_row(line: str, group: str) -> dict:
         raise ValueError(f"Expected 6 columns in eval row: {line}")
     eval_id, name, brief, grader, pass_rule, target = cells
     return {
-        "id": eval_id, "group": group, "eval": name, "brief": brief, "grader": grader,
-        "pass_rule": pass_rule, "target": target, "min_rate": parse_target(target),
+        "id": eval_id,
+        "group": group,
+        "eval": name,
+        "brief": brief,
+        "grader": grader,
+        "pass_rule": pass_rule,
+        "target": target,
+        "min_rate": parse_target(target),
     }
 
 
@@ -158,8 +180,7 @@ def render_golden(include_test_rows: bool) -> tuple[str, int, int]:
     """Return the public CSV text, the rows published and the rows withheld."""
     rows = read_golden_rows()
     public_rows = [
-        row for row in rows
-        if include_test_rows or row.get("test_set", "").strip().lower() != "test"
+        row for row in rows if include_test_rows or row.get("test_set", "").strip().lower() != "test"
     ]
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=GOLDEN_COLUMNS, lineterminator="\n")
@@ -177,8 +198,10 @@ def is_new_run(run_id: str, run: dict, results_dir: Path) -> bool:
     if not published.exists():
         return True
     if json.loads(published.read_text(encoding="utf-8")) != run:
-        raise SystemExit(f"{published.name} is already published with different content. "
-                         "A published run is never overwritten; publish a new run instead.")
+        raise SystemExit(
+            f"{published.name} is already published with different content. "
+            "A published run is never overwritten; publish a new run instead."
+        )
     return False
 
 
@@ -203,8 +226,10 @@ def build_files(target: Path) -> tuple[dict[Path, str], str]:
     }
     for run_id, run in new_runs.items():
         files[results_dir / f"{run_id}.json"] = json.dumps(run, indent=2, ensure_ascii=False) + "\n"
-    summary = (f"rubric.yaml regenerated; new runs: {', '.join(new_runs) or 'none'}; golden set: "
-               f"{published} row(s) published, {withheld} blind test row(s) withheld")
+    summary = (
+        f"rubric.yaml regenerated; new runs: {', '.join(new_runs) or 'none'}; golden set: "
+        f"{published} row(s) published, {withheld} blind test row(s) withheld"
+    )
     return files, summary
 
 
@@ -227,8 +252,12 @@ def commit_and_push(target: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Publish the eval rubric and results.")
-    parser.add_argument("--eval-repo", type=Path, default=REPO.parent / "eval-rubrics",
-                        help="local clone of Eval-Rubrics-for-Groww-Support-Bot")
+    parser.add_argument(
+        "--eval-repo",
+        type=Path,
+        default=REPO.parent / "eval-rubrics",
+        help="local clone of Eval-Rubrics-for-Groww-Support-Bot",
+    )
     parser.add_argument("--no-push", action="store_true", help="write and check files only")
     args = parser.parse_args()
 
