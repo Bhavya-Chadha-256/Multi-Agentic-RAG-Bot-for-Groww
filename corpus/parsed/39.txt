@@ -1,3 +1,12 @@
 # Customer Support
 
 # Can I pause SIP for next month?
+
+# Can I pause SIP for next month?
+
+You can pause your upcoming SIPs on Groww. Follow these steps:
+1. Click on the button below to go to the "My SIPs" section
+2. Select the SIP you wish to pause
+3. Click the "Edit SIP" button
+4. Choose "Skip Installment"
+5. On the confirmation pop-up, please check the month for which the installment is being skipped. Click on confirm.

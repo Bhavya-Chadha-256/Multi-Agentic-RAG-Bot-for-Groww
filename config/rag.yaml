@@ -3,7 +3,7 @@ chunk_tokens: 400        # the copied index scripts' maximum chunk size, lowered
 top_k: 6
 gate:
   # Tuned on 2026-12-21 on the golden set's train and validation rows, retrieval only (no model call),
-  # with all 57 sources indexed. Jina scores bunch up: answerable rows scored 0.790-0.953 and uncovered
+  # with all 57 sources indexed (four empty ones were dropped later; the corpus is now 53). Jina scores bunch up: answerable rows scored 0.790-0.953 and uncovered
   # rows 0.803-0.906, so most questions land in the grey band and the small-model sufficiency check decides.
   high: 0.91             # at or above: pass with no LLM call (above every uncovered row's top score)
   low: 0.78              # below: fail (below every answerable row's top score)

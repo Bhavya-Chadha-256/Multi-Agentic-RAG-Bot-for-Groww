@@ -1,3 +1,17 @@
 # Customer Support
 
 # Why did my installment fail?
+
+# Why did my installment fail?
+
+Your SIP installment may have failed due to one of the following reasons:
+1. Groww AutoPay not set up: For monthly SIPs, we recommend setting up Groww AutoPay. This ensures automatic and on-time payment of your monthly installments.
+2. Insufficient balance in your bank account: Ensure sufficient balance in your bank account 4 days prior to the SIP installment date so that AutoPay is successful.
+3. SIP is linked to an unapproved AutoPay: To resolve this, please link this SIP to an approved AutoPay.
+If you would like to manually pay for this missed installment:
+1. Go to My SIPs
+2. Choose the SIP whose installment you wish to pay
+3. Choose "Pay one-time"
+4. Enter the SIP amount
+5. Complete the payment
+Note: NAV will be applicable based on the time of payment completion.

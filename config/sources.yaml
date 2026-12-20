@@ -1,4 +1,6 @@
-# The official source corpus: the 57 sources in ProblemStatement.md "Source list".
+# The official source corpus: the 53 sources in ProblemStatement.md "Source list".
+# IDs 20, 24, 31 and 49 were removed on 2026-12-21: no usable text (an image-only PDF, a page that
+# loads its text in the browser, and two Groww help pages that send no answer). IDs are not renumbered.
 # id is the row number there. Golden-set rows name a source by its id, not its URL.
 # url: null means the brief gave a shortened URL; find_hint is what it gave.
 # Topics use the orchestrator's topic names (config/topics.yaml), so this is also the topic-to-source map.
@@ -114,7 +116,8 @@ sources:
     type: circular
     fund: none
     topics: [charges, exit_load, withdrawals, riskometer, cut_off_nav]
-    url: "https://www.sebi.gov.in/legal/master-circulars/mar-2026/master-circular-for-mutual-funds_100491.html"
+    url: "https://www.sebi.gov.in/sebi_data/attachdocs/mar-2026/1774024028162.pdf"
+    url_note: "the circular PDF that SEBI's page (master-circular-for-mutual-funds_100491.html) shows in a viewer; the page itself has no text; checked on 2026-12-21"
   - id: 16
     name: "Categorization and Rationalization of MF Schemes (Feb 26, 2026)"
     publisher: "SEBI"
@@ -145,13 +148,6 @@ sources:
     fund: none
     topics: [kyc]
     url: "https://www.amfiindia.com/investor/knowYourCustomer"
-  - id: 20
-    name: "KYC infographic"
-    publisher: "AMFI"
-    type: amfi
-    fund: none
-    topics: [kyc]
-    url: "https://www.amfiindia.com/Themes/Theme1/downloads/KYC-Infographic.pdf"
   - id: 21
     name: "Mutual Funds Made Simple (booklet)"
     publisher: "AMFI"
@@ -175,13 +171,6 @@ sources:
     fund: none
     topics: [kyc, sip_changes, exit_load]
     url: "https://www.mutualfundssahihai.com/en/your-questions"
-  - id: 24
-    name: "Glossary of Mutual Fund Terms"
-    publisher: "AMFI (Mutual Funds Sahi Hai)"
-    type: amfi
-    fund: none
-    topics: [expense_ratio, exit_load]
-    url: "https://www.mutualfundssahihai.com/en/glossary?page=1"
   - id: 25
     name: "Mutual fund fees and charges"
     publisher: "HDFC AMC"
@@ -225,13 +214,6 @@ sources:
     fund: none
     topics: [orders, cut_off_nav]
     url: "https://groww.in/blog/unit-allotment-and-nav-process"
-  - id: 31
-    name: "How can I get my full KYC done?"
-    publisher: "Groww Help"
-    type: help
-    fund: none
-    topics: [kyc]
-    url: "https://groww.in/help/my-account/ma-kyc/how-can-i-get-my-full-kyc-done"
   - id: 32
     name: "Why do I need to reverify my KYC?"
     publisher: "Groww Help"
@@ -351,13 +333,6 @@ sources:
     fund: none
     topics: [statements]
     url: "https://www.hdfcfund.com/services/consolidated-account-statement"
-  - id: 49
-    name: "How to download the capital gains report"
-    publisher: "Groww Help"
-    type: help
-    fund: none
-    topics: [tax_reports]
-    url: "https://groww.in/help/mutual-funds/mf-others/how-to-download-capital-gain-report--50"
   - id: 50
     name: "What is a mutual funds ELSS report?"
     publisher: "Groww Help"

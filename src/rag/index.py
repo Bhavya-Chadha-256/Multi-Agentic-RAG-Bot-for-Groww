@@ -33,6 +33,7 @@ PERFORMANCE = re.compile(
     r"rating|ranked?|calculator|past performance|top holdings|sip returns)\b",
     re.IGNORECASE,
 )
+NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.DOTALL)
 DATE_IN_NAME = re.compile(r"\(([A-Z][a-z]{2,8} \d{1,2}, \d{4})")
 
 
@@ -72,6 +73,34 @@ class Parsed:
     checked: str
 
 
+def embedded_answer(path: Path) -> str:
+    """Groww help pages send the answer as page data that the browser renders; the parser sees only
+    the heading. Read the question and its answer from that data. Empty when the page has none."""
+    match = NEXT_DATA.search(path.read_text(encoding="utf-8", errors="ignore"))
+    if match is None:
+        return ""
+    try:
+        landing = json.loads(match.group(1))["props"]["pageProps"].get("initialLandingData") or []
+    except (ValueError, KeyError, TypeError):
+        return ""
+    for record in landing:
+        if isinstance(record, dict) and record.get("answerHtml"):
+            return f"# {record.get('questionTitle', '')}\n\n{html_to_text(record['answerHtml'])}"
+    return ""
+
+
+def html_to_text(fragment: str) -> str:
+    from bs4 import BeautifulSoup  # corpus extra; only the laptop index build needs it
+
+    return BeautifulSoup(fragment, "html.parser").get_text("\n", strip=True)
+
+
+def parse_raw(parser: ModuleType, path: Path) -> str:
+    if path.suffix == ".pdf":
+        return parser.parse_pdf(path)
+    return "\n\n".join(part for part in (parser.parse_html(path), embedded_answer(path)) if part.strip())
+
+
 def raw_file(source: Source, corpus: Path) -> Path | None:
     for kind in ("pdf", "html"):
         path = corpus / "raw" / f"{source.id:02d}.{kind}"
@@ -94,7 +123,7 @@ def parse_sources(sources: list[Source], corpus: Path = CORPUS) -> tuple[list[Pa
         if out.exists() and out.stat().st_mtime >= path.stat().st_mtime:
             text = out.read_text(encoding="utf-8")  # parsed already; the KIM alone takes minutes
         else:
-            text = parser.parse_pdf(path) if path.suffix == ".pdf" else parser.parse_html(path)
+            text = parse_raw(parser, path)
         if source.type in FUND_PAGE_TYPES:
             text = drop_performance(text)
         fetched = report.get(source.id, {})

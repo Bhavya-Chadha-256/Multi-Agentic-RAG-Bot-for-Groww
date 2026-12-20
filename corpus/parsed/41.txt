@@ -1,3 +1,14 @@
 # Customer Support
 
 # Can I change step-up amount after placing the request?
+
+# Can I change step-up amount after placing the request?
+
+Yes, you can change the step-up amount after placing the request by following these steps:
+1. From the home screen, go to the 'Mutual Funds' section.
+2. Navigate to the 'SIPs' tab at the top.
+3. Select the SIP you want to edit; this will take you to the SIP details page.
+4. Choose the 'Step-up added' option.
+5. Click the 'Edit' button at the bottom of the screen.
+6. Enter the new step-up amount.
+Click the button below to go directly to the 'SIPs' section.
