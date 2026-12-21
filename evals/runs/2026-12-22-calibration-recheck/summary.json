@@ -177,5 +177,26 @@
       }
     }
   },
-  "weeks": {}
+  "weeks": {},
+  "judge_calibration": {
+    "faithful": {
+      "agreement": 0.967,
+      "false_passes": 0,
+      "false_fails": 1,
+      "labelled": 30
+    },
+    "answers": {
+      "agreement": 0.9,
+      "false_passes": 2,
+      "false_fails": 1,
+      "labelled": 30
+    },
+    "compliant": {
+      "agreement": 0.967,
+      "false_passes": 1,
+      "false_fails": 0,
+      "labelled": 30
+    }
+  },
+  "judge_calibration_version": "judge-v3, on 30 replies from Rehearsal 5 (judge-v1, which scored Rehearsal 5: Faithful 97%, Answers 83%, Compliant 87%, not accepted)"
 }
