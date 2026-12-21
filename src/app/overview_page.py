@@ -16,7 +16,7 @@ from typing import Any
 import streamlit
 
 from app import cost_page
-from app.data import app_conn, has_table, pipeline_conn
+from app.data import app_conn, has_table, pipeline_conn, run_state
 from app.frame import badge, current_week
 from app.runtime import Runtime
 
@@ -118,14 +118,15 @@ def attention(
                 (f"{usage.model}: {usage.requests} of {usage.request_limit} requests used today", "runs")
             )
     since = (datetime.now(UTC) - timedelta(days=FAILED_JOB_DAYS)).isoformat()
-    for run_id, created_at in rows(
+    for run_id, created_at, summary in rows(
         pipe,
         "runs",
-        "SELECT run_id, created_at FROM runs WHERE status = 'FAILED' AND created_at >= ? "
+        "SELECT run_id, created_at, summary FROM runs WHERE status = 'FAILED' AND created_at >= ? "
         "ORDER BY created_at DESC",
         (since,),
     ):
-        items.append((f"Job {run_id} failed ({created_at[:16].replace('T', ' ')})", "runs"))
+        what = run_state("FAILED", summary).replace("FAILED", "failed")
+        items.append((f"Job {run_id} {what} ({created_at[:16].replace('T', ' ')})", "runs"))
     return items
 
 

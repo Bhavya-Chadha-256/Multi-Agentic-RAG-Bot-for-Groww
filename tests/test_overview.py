@@ -45,3 +45,12 @@ def test_a_pulse_with_no_decision_is_pending_and_a_failed_one_says_so(tmp_path: 
     conn = app_db(tmp_path)
     assert pulse_status(conn, "7", passed=True) == "pending"
     assert pulse_status(conn, "7", passed=False) == "failed"
+
+
+def test_a_run_stopped_by_the_switch_is_not_shown_as_a_fault() -> None:
+    from app.data import run_state
+
+    stopped = '{"served_models": {}, "tokens_total": 0}'
+    assert run_state("FAILED", stopped) == "stopped before its first model call"
+    assert run_state("FAILED", '{"served_models": {"x": 1}, "tokens_total": 500}') == "FAILED"
+    assert run_state("VALIDATED", stopped) == "VALIDATED"

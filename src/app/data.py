@@ -149,9 +149,24 @@ def last_weekly_run(folder: Path) -> str:
     conn = pipeline_conn(folder)
     if conn is None or not has_table(conn, "runs"):
         return "none yet"
-    row = conn.execute("SELECT run_id, status FROM runs ORDER BY created_at DESC LIMIT 1").fetchone()
+    row = conn.execute("SELECT status, summary FROM runs ORDER BY created_at DESC LIMIT 1").fetchone()
     conn.close()
-    return f"{row[1] or 'running'}" if row else "none yet"
+    return run_state(row[0], row[1]) if row else "none yet"
+
+
+def run_state(status: str | None, summary: str | None) -> str:
+    """A run that failed before any model answered stopped on the switch or the ledger, not on a fault."""
+    if status == "FAILED" and no_model_call(summary):
+        return "stopped before its first model call"
+    return status or "running"
+
+
+def no_model_call(summary: str | None) -> bool:
+    try:
+        detail = json.loads(summary or "{}")
+    except json.JSONDecodeError:
+        return False
+    return not detail.get("served_models") and not detail.get("tokens_total")
 
 
 def file_age_minutes(path: Path) -> float | None:
