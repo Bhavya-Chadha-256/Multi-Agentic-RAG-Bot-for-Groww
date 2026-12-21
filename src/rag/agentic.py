@@ -190,8 +190,8 @@ class RetrievalRun:
 
     def apply(self, move: Move, query: Query, scope: Scope) -> tuple[Query, Scope | None]:
         """The query and scope for the next round, or no scope to stop. Invalid choices fall back (RAG-05)."""
-        if move.kind == "stop":
-            return query, None
+        if move.kind == "stop":  # code overrides: a broader step of the default plan is tried first (RAG-12)
+            return query, self.next_plan_scope()
         if move.kind == "rewrite" and move.query.strip():
             return Query(move.query.strip(), query.topic, query.fund, query.topic_terms), scope
         allowed = {item["id"] for item in self.candidates(query)}

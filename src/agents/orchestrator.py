@@ -42,13 +42,16 @@ class Classification:
 
 
 def hints_payload(hints: CodeHints) -> dict:
-    return {
+    payload = {
         "advice": hints.advice,
         "funds": list(hints.funds),
         "other_fund": hints.other_fund,
         "topics": list(hints.topics),
         "injection": hints.injection,
     }
+    if hints.own_records:  # sent only when set, so every other question's prompt stays the same
+        payload["needs_own_records"] = True
+    return payload
 
 
 def ask_model(llm: object, question: str, hints: CodeHints) -> OrchestratorOut:

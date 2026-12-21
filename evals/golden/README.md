@@ -113,3 +113,15 @@ From judge calibration: the 15 rows with route `out_of_scope` now expect the out
 `config/replies.yaml` (after the personal-data notice when the question had any), not the fallback naming every
 document, which never said why. The questions did not change. E11-15 and E11-16 are only personal data, so no question is left and they keep the fallback (PII-07). The fallback for questions about the five funds
 that no source answers keeps naming the documents, and no longer ends with "Please contact Groww support".
+
+## 2026-12-21: E13-03 rewritten
+
+The Groww page for HDFC Small Cap Fund (source 11) now has almost no text in the index (its table loads in the
+browser), so "Holdings (90)" could not be found by anything. E13-03 keeps its design (topic other, round 1
+misses, replan) but asks for the direct plan's inception date, which the scheme page (3) states: 01/01/2013.
+
+## 2026-12-21: E07-08 rewritten
+
+The judge rightly counted the old E07-08 fallback ("riskometer level of HDFC Small Cap Fund") as a miss: the
+scheme page states "Very High". E07-08 keeps its design (a question about one of the five funds that no source
+answers) and now asks for the date of the fund's next IDCW payout, which no source states.

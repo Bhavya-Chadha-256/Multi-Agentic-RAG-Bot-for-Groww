@@ -119,6 +119,8 @@ def golden_route(question: dict, draft: dict | None) -> str:
     note = json.loads(draft["routing_note"]) if draft else {}
     if note.get("route") in ("injection", "advice_refusal"):  # code settled it before the orchestrator ran
         return note["route"]
+    if note.get("route") == "fallback" and not question.get("intent"):  # PII-07: no question was left
+        return "out_of_scope"
     return INTENT_TO_ROUTE.get(question.get("intent") or "", "")
 
 
@@ -181,21 +183,20 @@ def cited_chunk(env: EvalEnv, body: str) -> Any:
     funds = code_hints(parsed.answer, settings.hints).funds
     aliases = [alias.lower() for fund in funds for alias in settings.hints.fund_aliases[fund]]
     every = RetrievalFilter(frozenset({source_id}))
+    fund_of_source = next((item.fund for item in settings.sources if item.id == source_id), "")
+    multi_scheme = fund_of_source in ("multiple", "none")
     searcher = Searcher(env.index, env.embed)  # as in the app, a chunk carries the next one of its document
-    found = [
-        searcher.with_next(chunk)
-        for chunk in env.index.search(env.embed(parsed.answer), len(env.index), every)
-    ]
+    found = env.index.search(env.embed(parsed.answer), len(env.index), every)
     wanted = words(parsed.answer)
-    ranked = sorted(
+    ranked = sorted(  # ranked on each chunk's own text: joined to the next one, long chunks win on word count
         found,
         key=lambda chunk: (
-            not names_fund(chunk, aliases),
+            multi_scheme and not names_fund(searcher.with_next(chunk), aliases),  # only a KIM-like document
             -len(words(chunk.content) & wanted),
-            len(code_review(body, chunk).issues),
+            len(code_review(body, searcher.with_next(chunk)).issues),
         ),
     )
-    return ranked[0] if ranked else None
+    return searcher.with_next(ranked[0]) if ranked else None
 
 
 def review_planted(env: EvalEnv, store: RowStore, folder: Path, body: str) -> dict:

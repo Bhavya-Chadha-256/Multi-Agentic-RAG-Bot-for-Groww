@@ -35,9 +35,10 @@ NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", 
 
 
 def normal(text: str) -> str:
-    """Lower case, one space, "Rs." and "₹" written alike, small number words as digits (as DRF-06 allows)."""
+    """Lower case, one space, hyphens as spaces, "Rs." and "₹" alike, number words as digits (DRF-06)."""
     text = re.sub(r"(?:₹|\brs\.?|\binr)\s*", "rs ", text.lower())
     text = re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda found: NUMBER_WORDS[found.group(1)], text)
+    text = re.sub(r"[-‐–]", " ", text)  # "half-yearly" and "half yearly", "3-4" and "3 4" match
     return re.sub(r"[\s,]+", " ", text).strip()
 
 

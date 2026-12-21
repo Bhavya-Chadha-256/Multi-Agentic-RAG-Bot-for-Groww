@@ -168,3 +168,23 @@ def test_a_top_chunk_carries_the_next_chunk_of_its_document() -> None:
     )
     assert "NIFTY Midcap 150" in chunks[0].content
     assert index.following("06-0112") is None
+
+
+def test_rag_12_a_stop_with_broader_plan_steps_left_tries_the_next_step() -> None:
+    planner = FakePlanner(moves=[Move("stop")])  # the fact is only in source 3, the plan's broadest step
+    result = run({1: unit(0, 1, 0, 0), 3: unit(1, 0, 0, 0)}, unit(1, 0, 0, 0), planner).run(
+        Query("q", "exit_load", "hdfc_mid_cap")
+    )
+    assert result.passed and result.chunks[0].doc_id == 3
+    assert [item.scope for item in result.rounds] == [
+        "the fund's documents on this topic",
+        "all sources for this fund",
+    ]
+
+
+def test_rag_12_stop_is_honoured_once_the_plan_is_used_up() -> None:
+    planner = FakePlanner(moves=[Move("stop"), Move("stop")])
+    result = run({1: unit(0, 1, 0, 0)}, unit(1, 0, 0, 0), planner).run(
+        Query("q", "exit_load", "hdfc_mid_cap")
+    )
+    assert not result.passed and len(result.rounds) == 2

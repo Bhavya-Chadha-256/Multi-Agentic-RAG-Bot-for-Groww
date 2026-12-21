@@ -10,7 +10,7 @@ sources:
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_large_cap
-    topics: [expense_ratio, exit_load]
+    topics: [expense_ratio, exit_load, min_investment]  # the page states "Min SIP ₹ 100" (added 2026-12-21)
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct"
   - id: 2
     name: "HDFC Mid Cap Fund (Direct)"
@@ -24,7 +24,7 @@ sources:
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_small_cap
-    topics: [expense_ratio, exit_load]
+    topics: [expense_ratio, exit_load, min_investment]  # the page states "Min SIP ₹ 100" (added 2026-12-21)
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct"
   - id: 4
     name: "HDFC Flexi Cap Fund (Direct)"
@@ -38,7 +38,7 @@ sources:
     publisher: "HDFC AMC"
     type: scheme_page
     fund: hdfc_elss
-    topics: [expense_ratio, min_investment, lock_in]
+    topics: [expense_ratio, min_investment, lock_in, cut_off_nav]  # the page states the 3 p.m. cut-off (added 2026-12-21)
     url: "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct"
     url_note: "the page moved here; saved by hand on 2026-12-21 because the site blocks automated downloads"
   - id: 6

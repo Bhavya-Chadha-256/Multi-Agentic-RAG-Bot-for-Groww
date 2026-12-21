@@ -45,7 +45,7 @@ This document lists the unusual inputs, failures and timing problems the system 
 | RTE-06 | Two funds named, no comparison asked: "exit load of the mid cap and small cap funds" | Fund is `multiple`. Retrieval is limited to sources that cover every named fund (the Common Equity KIM, the factsheet). If none passes the gate, the fallback is used | New |
 | RTE-07 | No fund named, for a topic that differs by fund | Fund is `none`. Retrieval runs over the general sources (AMFI, SEBI, help pages) with no fund filter | New |
 | RTE-08 | A question about a regular plan; the scheme pages indexed are direct plans | Answered only if a source states the regular-plan fact. Otherwise the fallback | New |
-| RTE-09 | A general process question phrased personally: "Why was my SIP not deducted?" | `fact` when a help page explains the general reason; `account_specific` only when the answer needs the investor's own records. Both readings have golden cases | New |
+| RTE-09 | A general process question phrased personally: "Why was my SIP not deducted?" | `fact` when a help page explains the general reason; `account_specific` only when the answer needs the investor's own records. Both readings have golden cases. Code adds the hint `needs_own_records` when the question names the investor's own transaction at a stated time ("my order placed yesterday", "redeemed 6 days back", "on 12 December"); it is sent only when set, and the orchestrator decides | New |
 | RTE-10 | The orchestrator returns invalid JSON twice, an unknown topic, or times out | If code flagged advice, the refusal route. Otherwise the fallback template with the flag "Could not classify" | New |
 | RTE-11 | The orchestrator's confidence is low | The route is followed, and the draft carries the flag "Low confidence routing". The cut-off is in config | New |
 | RTE-12 | Empty question, or one longer than 1,000 characters | Rejected at the Ask box with a message. Nothing is stored | New |
@@ -69,6 +69,7 @@ This document lists the unusual inputs, failures and timing problems the system 
 | RAG-09 | The index is empty or `pipeline.db` has no chunks | The Ask box is disabled with the message "The source index has not been built yet" | New |
 | RAG-10 | A source is re-chunked after a draft was written, so chunk IDs change | A draft stores its citation URL, footer date and section title as text, so it does not depend on chunk IDs | New |
 | RAG-11 | `pipeline.db` is replaced while a search is running | The new file is downloaded beside the old one and swapped in one step. The vector matrix is rebuilt only when the file's SHA changes | Arch |
+| RAG-12 | The replanner says stop after a failed round while broader steps of the default plan are left | Code tries the next step of the default plan instead (the fund's documents, then the topic's sources, then every source in scope), still within 3 rounds; stop is honoured only when the plan is used up. Found in rehearsal 5: the first SIP instalment's 30-day rule (source 36) was in the broader step, which never ran | New |
 
 ## 4. Drafting and reviewing a reply
 
