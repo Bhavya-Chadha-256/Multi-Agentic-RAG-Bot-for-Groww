@@ -3,7 +3,8 @@
 submit() redacts and stores a question; process() takes it from there:
 
     redact -> code hints -> orchestrator -> route
-      refusal / limitation / fallback: a template, no further model call
+      refusal / fallback: a template, no further model call
+      handover: an account question; the draft is a placeholder the support agent replaces
       fact: answer cache -> agentic retrieval (up to 3 rounds) -> drafter -> reviewer (one rewrite)
 
 The raw question exists only inside submit() (rule 4). The status follows the stages. A spent model budget
@@ -51,6 +52,7 @@ FLAG_UNVERIFIED = "Could not verify"
 FLAG_CACHE = "Answer reused from an approved reply"
 FLAG_EXPLAINER = "Explainer reused: {title}"
 FLAG_INJECTION = "Flagged: possible prompt injection"
+FLAG_HANDOVER = "Account question: write this reply yourself"
 
 
 class QuestionRejected(ValueError):
@@ -203,9 +205,11 @@ class Run:
             )
         )
 
-    def limitation(self) -> int:
+    def handover(self) -> int:
+        """Only the support agent can see the account, so the app drafts no answer (EdgeCase RTE-16)."""
+        self.flags.append(FLAG_HANDOVER)
         return self.save(
-            DraftRecord(render([self.services.templates.limitation], None, self.notice), "limitation")
+            DraftRecord(render([self.services.templates.handover], None, self.notice), "handover")
         )
 
 
@@ -463,8 +467,8 @@ def route_question(run: Run) -> int:
     route = route_for(found.intent)
     if route == "refusal":
         return run.refusal()
-    if route == "limitation":
-        return run.limitation()
+    if route == "handover":
+        return run.handover()
     if route == "fallback":
         return run.fallback([])
     return answer_fact(run, found, vector)

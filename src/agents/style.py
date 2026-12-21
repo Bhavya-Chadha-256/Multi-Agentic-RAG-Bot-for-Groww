@@ -27,7 +27,8 @@ def answer_only(body: str) -> str:
 def style_examples(conn: sqlite3.Connection, topic: str) -> list[str]:
     """The newest usable edited replies on the topic, answer text only."""
     rows = conn.execute(
-        "SELECT after FROM edits WHERE topic = ? AND reason != ? ORDER BY id DESC LIMIT 20",
+        "SELECT e.after FROM edits e LEFT JOIN drafts d ON d.id = e.draft_id WHERE e.topic = ? "
+        "AND e.reason != ? AND COALESCE(d.route, '') != 'handover' ORDER BY e.id DESC LIMIT 20",
         (topic, WRONG_FACT),
     ).fetchall()
     examples = []
@@ -55,7 +56,8 @@ def weekly_edit_rate(conn: sqlite3.Connection, weeks: int = 8, today: date | Non
     since = ((today or date.today()) - timedelta(weeks=weeks)).isoformat()
     rows = conn.execute(
         "SELECT q.week, SUM(q.status = 'edited'), SUM(q.status IN ('approved', 'edited')) FROM questions q "
-        "WHERE q.tag IS NULL AND q.received_at >= ? GROUP BY q.week ORDER BY q.week",
+        "WHERE q.tag IS NULL AND q.received_at >= ? AND COALESCE(q.intent, '') != 'account_specific' "
+        "GROUP BY q.week ORDER BY q.week",  # the agent writes every account reply, so those never count
         (since,),
     ).fetchall()
     return [

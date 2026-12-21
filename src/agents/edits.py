@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from agents.templates import awaits_agent, load_templates
 from guard.advice import advice_wording
 from guard.allowlist import is_allowed_url
 from guard.redact import redact
@@ -41,7 +42,7 @@ def split_meta(body: str) -> tuple[str, list[str]]:
 
 
 def template_problems(body: str) -> list[str]:
-    """Refusal, limitation and fallback edits: brevity, advice wording and official links only."""
+    """Refusal, handover and fallback edits: brevity, advice wording and official links only."""
     parsed = parse_reply(body)
     problems = [issue.detail for issue in sentence_issues(parsed.answer) if issue.code != "no_answer"]
     problems += [f"Advice wording: '{phrase}'" for phrase in advice_wording(parsed.answer)]
@@ -61,4 +62,6 @@ def vet_edit(
         check.problems = [issue.detail for issue in check_reply(check.body, supporting)]
     else:
         check.problems = template_problems(check.body)
+    if route == "handover" and awaits_agent(check.body, load_templates().handover):
+        check.problems.append("Replace the placeholder with your reply")
     return check

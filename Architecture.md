@@ -232,7 +232,7 @@ flowchart TB
   HINT --> ORC[2 Orchestrator: small model]
   ORC --> ROUTE{3 Route: code}
   ROUTE -->|advice, comparison, performance| REF[Refusal template]
-  ROUTE -->|account_specific| LIM[Limitation template]
+  ROUTE -->|account_specific| LIM[Handover to the support agent]
   ROUTE -->|out_of_scope| FB[Fallback template]
   ROUTE -->|fact| CACHE{Answer cache hit?}
   CACHE -->|yes| DRAFT

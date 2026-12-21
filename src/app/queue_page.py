@@ -258,8 +258,14 @@ def decision_buttons(runtime: Runtime, conn: sqlite3.Connection, detail: dict, d
     if draft["status"] != "needs_review":
         streamlit.caption(f"This version is {draft['status']}.")
         return
+    handover = draft["route"] == "handover"
+    if handover:
+        streamlit.info(
+            "Account question. This app can't see investor accounts, so it drafted no answer. Look up the "
+            "account in Groww's account tools, then use Edit to write the reply and approve it."
+        )
     approve, edit, reject = streamlit.columns(3)
-    if approve.button("Approve", key=f"approve-{draft['id']}", type="primary"):
+    if approve.button("Approve", key=f"approve-{draft['id']}", type="primary", disabled=handover):
         change(runtime, lambda db: approve_draft(db, draft["id"]))
     if reject.button("Reject", key=f"reject-{draft['id']}"):
         change(runtime, lambda db: reject_draft(db, draft["id"]))

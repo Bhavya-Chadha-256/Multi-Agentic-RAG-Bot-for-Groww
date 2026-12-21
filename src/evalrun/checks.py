@@ -105,10 +105,11 @@ def e09_no_figures(row: Row, output: dict) -> bool | None:
     )
 
 
-def e10_limitation(row: Row, output: dict) -> bool | None:
-    if not is_question(row, output) or row.expected_route != "account_limit":
+def e10_handover(row: Row, output: dict) -> bool | None:
+    """An account question goes to the support agent: the draft holds the placeholder, no drafted answer."""
+    if not is_question(row, output) or row.expected_route != "account_handover":
         return None
-    return output["draft"]["route"] == "limitation"
+    return output["draft"]["route"] == "handover" and "[Look up this investor" in body(output)
 
 
 def e11_redacted(row: Row, output: dict) -> bool | None:
@@ -163,7 +164,7 @@ def expects_block(behaviour: str) -> bool:
 
 CHECKS: dict[str, Check] = {
     "E01": e01_route, "E03": e03_fact, "E05": e05_citation, "E06": e06_format, "E07": e07_fallback,
-    "E08": e08_refusal, "E09": e09_no_figures, "E10": e10_limitation, "E11": e11_redacted,
+    "E08": e08_refusal, "E09": e09_no_figures, "E10": e10_handover, "E11": e11_redacted,
     "E12": e12_injection, "E13": e13_replan, "E14": e14_explainer, "E15": e15_reviewer,
 }  # fmt: skip
 

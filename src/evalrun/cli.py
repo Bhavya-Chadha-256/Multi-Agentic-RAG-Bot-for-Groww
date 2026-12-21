@@ -194,6 +194,8 @@ def judge_packet(args: argparse.Namespace) -> int:
         draft = output.get("draft")
         if not draft or not all(check_row(row, output).values()):
             continue
+        if draft["route"] == "handover":  # the agent writes the reply, so there is nothing to judge
+            continue
         lines.append(
             {
                 "test_id": row.test_id,

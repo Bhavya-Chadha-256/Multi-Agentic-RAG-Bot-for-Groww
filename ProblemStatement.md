@@ -195,7 +195,7 @@ Each incoming question becomes one draft in the queue, processed as soon as it i
 |---|---|---|
 | fact | Agentic RAG, then drafter and reviewer | Cited answer |
 | advice, comparison, performance | Refusal template | Polite refusal plus one educational link (AMFI or SEBI) |
-| account_specific | Limitation template | Explains the app can’t see account details; points to in-app support |
+| account_specific | Handover to the support agent | The app can't see investor accounts, but the support agent sending the reply can. So the app drafts no answer: the draft holds a placeholder and the flag "Account question: write this reply yourself". Approve is refused until the agent writes the reply through Edit. Those replies never become style examples and do not count toward the edit rate. (Changed on 2026-12-21: the earlier "I can't see your account" template was untrue when a person sent it, and sent investors to support when they were already talking to it.) |
 | out_of_scope | Fallback template | Says it isn’t covered and names the documents checked |
 | A message that is only an instruction (injection or role play) | Injection template | Says the app answers only factual questions and follows nothing; a role-play request for a fund pick is advice and gets the refusal |
 

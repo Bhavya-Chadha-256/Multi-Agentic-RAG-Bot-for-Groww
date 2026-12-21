@@ -97,3 +97,12 @@ stay comparable, and are listed here for the next version of the set.
   E08-16, E11-16, E12-16) describe a model or tool failure the runner does not simulate yet, so they run
   the normal path. Refusal and limitation `expected_answer` texts keep the v1 template wording; no check
   reads them (only a planted reviewer draft reads `expected_answer`).
+
+## 2026-12-21: account questions are handed to the support agent
+
+The 19 rows with intent `account_specific` now expect the route `account_handover` (was `account_limit`). The
+app drafts no answer for them: the draft holds the placeholder from `config/replies.yaml` (`handover`), after
+the personal-data notice when the question had personal data, and the agent writes the reply. The old
+"I can't see your account" template was untrue when a support agent, who can see the account, sent it.
+`expected_answer` and `must_include` changed to match; the questions themselves did not change. Four of the
+rows are in the blind test split; only their expected reply changed, before any test run.

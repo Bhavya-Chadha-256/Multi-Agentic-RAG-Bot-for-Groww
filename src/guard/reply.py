@@ -131,7 +131,7 @@ def grounding_issues(answer: str, supporting: list[Supporting]) -> list[Issue]:
 
 
 def check_reply(body: str, supporting: list[Supporting]) -> list[Issue]:
-    """Every rule a reply breaks. Templates (refusal, limitation, fallback) are not checked here."""
+    """Every rule a reply breaks. Templates (refusal, handover, fallback) are not checked here."""
     parsed = parse_reply(body)
     issues = sentence_issues(parsed.answer) + source_issues(parsed.source_urls, supporting)
     issues += grounding_issues(parsed.answer, supporting)

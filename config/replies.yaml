@@ -4,9 +4,12 @@ refusal_source: 21   # AMFI, Mutual Funds Made Simple (booklet)
 refusal: >-
   I can't give investment advice, compare funds or share performance figures such as returns or NAVs, but I
   can share facts from official documents. This AMFI guide explains how mutual funds work and what to check before choosing one.
-limitation: >-
-  I can't see your account or transaction details, so I can't check this for you. Please contact Groww
-  support from the help section in the Groww app.
+# Account questions (intent account_specific) go to the support agent, who can see the account and this app
+# cannot. The draft holds only the placeholder below (after the notice, if any); code refuses to approve it
+# until the agent replaces the placeholder with their own reply.
+handover: >-
+  [Look up this investor's account in Groww's account tools, then write your reply here. Nothing in this
+  draft comes from documents.]
 fallback: >-
   I can share only facts from official documents, and I couldn't find this in the ones I checked:
   {documents}. Please contact Groww support in the app for help.

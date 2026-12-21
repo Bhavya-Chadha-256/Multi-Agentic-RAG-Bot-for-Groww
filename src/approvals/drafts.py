@@ -63,6 +63,9 @@ def mark_question(conn: sqlite3.Connection, question_id: int, status: str) -> No
 
 def approve_draft(conn: sqlite3.Connection, draft_id: int) -> None:
     question_id = question_of(conn, draft_id)
+    route = conn.execute("SELECT route FROM drafts WHERE id = ?", (draft_id,)).fetchone()[0]
+    if route == "handover":  # an account question: the agent writes the reply through Edit (vetted there)
+        raise DecisionRefused("Write the reply first: only you can see the investor's account.")
     claim(conn, draft_id, APPROVED)
     record_decision(conn, DRAFT, str(draft_id), APPROVED)
     mark_question(conn, question_id, APPROVED)

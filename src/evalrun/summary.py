@@ -61,7 +61,7 @@ def score_judge(tallies: dict[str, Tally], row: Row, output: dict, code: dict, v
         "rag",
         "refusal",
         "fallback",
-        "limitation",
+        "limitation",  # runs before the handover change; a handover draft has no reply to judge
         "injection",
     )
     if not replied or row.planted_draft:

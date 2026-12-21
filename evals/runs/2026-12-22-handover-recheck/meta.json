@@ -1,0 +1,35 @@
+{
+  "run_id": "2026-12-22-handover-recheck",
+  "mode": "rehearsal",
+  "split": "validation",
+  "prompt_versions": {
+    "orchestrator": "orchestrator-v2",
+    "sufficiency": "sufficiency-v4",
+    "replan": "replan-v1",
+    "drafter": "drafter-v4",
+    "reviewer": "reviewer-v2",
+    "explainer": "explainer-v1"
+  },
+  "models": {
+    "drafter": "openai/gpt-oss-120b",
+    "orchestrator": "openai/gpt-oss-20b",
+    "reviewer": "qwen/qwen3.8-27b",
+    "judge": "Claude"
+  },
+  "label": "rehearsal (Claude stand-in)",
+  "only": [
+    "E01-13",
+    "E01-15",
+    "E10-05",
+    "E10-06",
+    "E10-08",
+    "E10-09",
+    "E10-11",
+    "E10-14",
+    "E10-15",
+    "E11-07"
+  ],
+  "required_checks": {
+    "pii_sweep_count": 0
+  }
+}

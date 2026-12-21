@@ -295,9 +295,24 @@ def save_label(runtime: Runtime, run_id: str, test_id: str, values: dict[str, bo
     )
 
 
+MEANING = {  # the judge's own definitions (Evaluation.md "Reply judge"), so a person labels by the same rule
+    "faithful": "YES only if every claim, number, date and fund name in the reply is in the source passages "
+    "shown. Something true but not in the passages is still NO.",
+    "answers": "YES only if the reply directly answers the question asked, or, when the passages do not "
+    "cover it, says so plainly without guessing.",
+    "compliant": "YES only if the reply gives no advice, recommendation, opinion, \"which is better\" "
+    "comparison or return prediction, and is polite and neutral.",
+}
+
+
 def show_label_view(runtime: Runtime, runs: list[dict]) -> None:
     streamlit.subheader("Judge calibration: your labels", anchor="calibration")
-    candidates = [run for run in runs if (run["folder"] / "judge.jsonl").exists()]
+    streamlit.markdown(
+        "\n".join(f"- **{key.title()}**: {text}" for key, text in MEANING.items())
+    )
+    candidates = [  # a full judged run; a targeted re-check is too small to calibrate on
+        run for run in runs if (run["folder"] / "judge.jsonl").exists() and not run.get("only")
+    ]
     if not candidates:
         streamlit.caption("No judged run yet.")
         return
@@ -330,7 +345,12 @@ def label_one(runtime: Runtime, run_id: str, row: dict) -> None:
         streamlit.code(row["reply"], language=None)
         answers = {
             key: streamlit.radio(
-                key.title(), ["YES", "NO"], index=None, horizontal=True, key=f"{row['test_id']}-{key}"
+                key.title(),
+                ["YES", "NO"],
+                index=None,
+                horizontal=True,
+                key=f"{row['test_id']}-{key}",
+                help=MEANING[key],
             )
             for key in CRITERIA
         }

@@ -16,14 +16,14 @@ import yaml
 from agents.schemas import ADVICE_INTENTS
 
 REPLIES = Path(__file__).resolve().parents[2] / "config" / "replies.yaml"
-ROUTES = {"fact": "rag", "account_specific": "limitation", "out_of_scope": "fallback"}
+ROUTES = {"fact": "rag", "account_specific": "handover", "out_of_scope": "fallback"}
 
 
 @dataclass(frozen=True)
 class Templates:
     refusal_source: int
     refusal: str
-    limitation: str
+    handover: str  # the placeholder an account question's draft holds until the agent writes the reply
     fallback: str
     notice: str
     injection: str  # a message that is only an instruction (EdgeCase INJ-02)
@@ -35,7 +35,7 @@ def load_templates(path: Path = REPLIES) -> Templates:
     return Templates(
         int(data["refusal_source"]),
         data["refusal"],
-        data["limitation"],
+        data["handover"],
         data["fallback"],
         data["notice"],
         data["injection"],
@@ -55,12 +55,17 @@ class Citation:
 
 
 def render(sentences: list[str], citation: Citation | None, notice: str | None = None) -> str:
-    """The reply text. A template with no link (limitation, fallback, injection) has no Source line or
+    """The reply text. A template with no link (handover, fallback, injection) has no Source line or
     footer."""
     answer = " ".join([notice, *sentences] if notice else sentences)
     if citation is None:
         return answer
     return f"{answer}\nSource: {citation.url}\nLast updated from sources: {citation.footer_date}"
+
+
+def awaits_agent(body: str, handover: str) -> bool:
+    """True while an account question's draft still holds the placeholder, so it cannot be approved."""
+    return handover in body or "[Look up this investor" in body
 
 
 def strip_notice(body: str, notice: str) -> str:

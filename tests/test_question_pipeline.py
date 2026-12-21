@@ -167,9 +167,11 @@ def test_rte_02_code_overrides_the_orchestrator_on_advice(tmp_path: Path) -> Non
 def test_account_specific_and_out_of_scope_use_their_templates(tmp_path: Path) -> None:
     llm = StubLLM({"orchestrate": [route("account_specific"), route("out_of_scope")]})
     svc = services(tmp_path, llm)
-    _, limitation = ask(svc, "Where is my redemption money?")
+    _, handover = ask(svc, "Where is my redemption money?")
     _, fallback = ask(svc, "How do I buy a car loan?")
-    assert limitation["route"] == "limitation" and "Source:" not in limitation["body"]
+    assert handover["route"] == "handover" and "Source:" not in handover["body"]
+    assert handover["body"] == load_templates().handover  # no drafted answer: the agent writes it (RTE-16)
+    assert "Account question: write this reply yourself" in json.loads(handover["flags"])
     assert fallback["route"] == "fallback" and "couldn't find this" in fallback["body"]
 
 

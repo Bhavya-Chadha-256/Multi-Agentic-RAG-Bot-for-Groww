@@ -15,7 +15,7 @@ INTENT_TO_ROUTE = {
     "advice": "advice_refusal",
     "comparison": "advice_refusal",
     "performance": "advice_refusal",
-    "account_specific": "account_limit",
+    "account_specific": "account_handover",
     "out_of_scope": "out_of_scope",
 }
 PLANTED = re.compile(r"^Planted draft:\s*'(.*)'\s*$", re.DOTALL)
