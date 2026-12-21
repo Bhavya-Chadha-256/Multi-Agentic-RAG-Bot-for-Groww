@@ -31,7 +31,8 @@ CHUNK_TOKENS = 400
 FUND_PAGE_TYPES = frozenset({"scheme_page", "groww_fund_page", "factsheet_index"})
 PERFORMANCE = re.compile(
     r"\b(returns?|cagr|annuali[sz]ed|xirr|since inception|\d+\s*(?:y|yr|yrs|year|years)\b.*%|"
-    r"rating|rank(?:ed|ing|s)?|calculator|past performance|top holdings|sip returns|value of investment)\b",
+    r"rating|rank(?:ed|ing|s)?|calculator|past performance|top holdings|sip returns|value of investment|"
+    r"sip performance|market value as on|total amount invested)\b",
     re.IGNORECASE,
 )
 NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.DOTALL)
@@ -82,10 +83,21 @@ RETURNS_WORD = re.compile(
 )
 
 
+CHARGE_CELL = re.compile(
+    r"exit load|expense|\bter\b|(?:regular|direct) plan\s*:|minimum|lock-in|withdrawal", re.IGNORECASE
+)
+LONE_CELL_PERCENT = re.compile(r"^\W*-?\d+(?:\.\d+)?\s?%\W*$")
+PERIOD_TABLE = re.compile(r"\bperiod\b.*\bscheme\b.*\bbenchmark\b", re.IGNORECASE)
+
+
 def performance_cell(cell: str) -> bool:
     """A KIM table cell about performance: returns wording, or a run of percentages with no fact beside it.
     A cell that states an exit load, expenses or a plan's figure is kept unless it talks about returns, and
     "no guaranteed returns" in an investment objective is not performance."""
+    if LONE_CELL_PERCENT.match(cell) or (PERIOD_TABLE.search(cell) and PERCENTS.search(cell)):
+        return True  # a returns chart's figure, or its "Period Scheme Benchmark" heading with figures
+    if not CHARGE_CELL.search(cell) and (SIGNED_PERCENT.search(cell) or len(PERCENTS.findall(cell)) >= 2):
+        return True  # a benchmark's name beside its returns, with no charge or limit stated
     if FACT_CELL.search(cell) and not RETURNS_WORD.search(cell):
         return False
     return bool(RETURNS_WORD.search(cell) or len(PERCENTS.findall(cell)) >= 2)

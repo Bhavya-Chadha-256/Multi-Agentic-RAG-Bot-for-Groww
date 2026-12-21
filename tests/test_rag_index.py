@@ -237,3 +237,15 @@ def test_the_eval_runner_reads_the_index_the_deployed_app_searches(monkeypatch: 
     assert cli.pipeline_path() == expected
     monkeypatch.setenv("EVAL_PIPELINE", "/tmp/x.db")
     assert str(cli.pipeline_path()) == "/tmp/x.db"
+
+
+def test_rte_15_returns_chart_cells_and_sip_performance_rows_are_removed() -> None:
+    from rag.index import drop_performance, performance_cell
+
+    assert performance_cell("59.31%")
+    assert performance_cell("#BSE 250 SmallCap Index (TRI)  0.00% -3.14%")
+    assert not performance_cell("• Regular Plan : 1.58%  p.a.   • Direct Plan : 0.70%  p.a.")
+    assert not performance_cell("an Exit Load of 1.00% is payable")
+    table = "|**SIP PERFORMANCE ^ - Regular Plan**|\n|Total Amount Invested|22.40|\nPLANS : Regular"
+    kept = drop_performance(table)
+    assert kept == "PLANS : Regular"
