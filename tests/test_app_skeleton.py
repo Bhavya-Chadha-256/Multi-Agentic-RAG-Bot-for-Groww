@@ -29,7 +29,7 @@ def test_the_overview_opens_with_no_sign_in(app: AppTest) -> None:  # UI-01, UI-
     app.run()
     assert not app.exception
     text = page_text(app)
-    assert "Overview" in text and "Nothing to show yet" in text
+    assert "Overview" in text and "No pulse yet" in text  # the Overview screen (task 7.1), empty data
     assert "Data sync is not set up" in text and not app.text_input
 
 

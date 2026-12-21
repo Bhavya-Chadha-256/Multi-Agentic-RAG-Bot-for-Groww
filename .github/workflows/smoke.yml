@@ -20,7 +20,7 @@ jobs:
           token: ${{ secrets.DATA_REPO_TOKEN }}
           path: data-repo
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --extra eval --extra corpus
+      - run: uv sync --frozen --extra eval --extra corpus --extra dev  # dev: pytest, for the state-diff suite (E25)
       - name: Run the smoke subset
         env:
           LLM_LIVE: "off"

@@ -1,4 +1,4 @@
-"""The nine screens. Weekly pulse and Approvals are built; the rest show their empty state."""
+"""The nine screens, each dispatched to its page module."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from app import (
     cost_page,
     evals_page,
     explainers_page,
+    overview_page,
     pulse_page,
     queue_page,
     sources_page,
@@ -71,11 +72,13 @@ def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[]
         if screen.path == "sources":
             sources_page.show(runtime)
             return
-        streamlit.title(screen.title)
-        streamlit.info(screen.empty)
         if screen.path == "overview":
             show_budget_warning(runtime)
+            overview_page.show(runtime)
             show_storage_check(runtime)
+            return
+        streamlit.title(screen.title)
+        streamlit.info(screen.empty)
 
     show.__name__ = f"show_{screen.path}"
     return show

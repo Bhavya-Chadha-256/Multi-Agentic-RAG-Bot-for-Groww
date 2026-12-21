@@ -24,8 +24,8 @@ Update this section at the end of every session.
 | 3. Agents | Done | 2026-12-21 | All 14 tasks; exit checks shown in rehearsal, and approve, edit and reject checked by the user on the deployed Queue screen. The model-backed checks are confirmed live on day 1 |
 | 4. Connection | Code done; exit checks need live models | | All 9 tasks built and tested with stubbed models. Grouping threshold 0.76. The exit checks need processed questions and a weekly run, so they are confirmed on day 1 (rehearsal is not proof) |
 | 5. Additions | Code done; exit checks partly live | | All 9 tasks built and tested. Freshness workflow run once from Actions. The model-backed checks (comparison, style example in a live draft) are confirmed on day 1 |
-| 6. Evals | In progress | | Runner, all 25 evals' checks, sweep (count 0), state-diff suite, five rehearsals of the validation split, the Evals screen with every question per phase, the Sunday smoke workflow and judge calibration (judge-v3) done; report and 6.11 to do |
-| 7. Hardening and going live (day 1) | Not started | | |
+| 6. Evals | In progress | | Runner, all 25 evals' checks, sweep (count 0), state-diff suite, five rehearsals of the validation split, the Evals screen with every question per phase, the Sunday smoke workflow (run once from Actions, 2026-12-21), judge calibration (judge-v3), the report generator (`python -m evalrun.cli report` writes `evals/report.md`) and the live-validation allocation reset from Rehearsal 5 (6.11) done |
+| 7. Hardening and going live (day 1) | In progress | | 7.1 Overview screen built. 7.2: Google re-authorised, Render redeployed, the weekly workflow run once from Actions (stops cleanly with `LLM_LIVE` off), the smoke workflow fixed (recordings committed, pytest installed) and run, ledger allocations reset. Still to do: the real running Doc in Streamlit secrets, 7.3 demo rehearsal, then day 1 |
 | After submission: full validation and blind test | Not started | | |
 
 **Handoff note** (replace each session):
@@ -159,7 +159,7 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 **Exit checks**
 
-- [ ] The daily and weekly workflows have each run once from GitHub Actions and pushed `pipeline.db`. With `LLM_LIVE` off, the weekly workflow stops cleanly at its first LLM stage
+- [x] The daily and weekly workflows have each run once from GitHub Actions and pushed `pipeline.db`. With `LLM_LIVE` off, the weekly workflow stops cleanly at its first LLM stage (daily 2026-12-20 and 2026-12-21; weekly 2026-12-21)
 - [ ] The weekly loop runs to "awaiting approval" on a fixture week in rehearsal
 - [ ] The Weekly pulse screen shows a valid pulse with its themes, quotes and the reviews behind them
 - [ ] Approving the pulse creates two pending actions; approving each runs only that one
@@ -319,7 +319,7 @@ Two limits were stated twice with different numbers in the original brief. Both 
 - [ ] The validation split meets its targets in rehearsal, and the scoreboard labels the run as rehearsal
 - [x] The judge is calibrated against your 30 labels (judge-v3, 2026-12-21)
 - [ ] The sweep script reports 0
-- [ ] The Sunday smoke job has run once from GitHub Actions with no Groq calls
+- [x] The Sunday smoke job has run once from GitHub Actions with no Groq calls (2026-12-21, after committing `evals/recordings.jsonl` and installing pytest in the job)
 
 ## Phase 7: Hardening and going live (day 1)
 

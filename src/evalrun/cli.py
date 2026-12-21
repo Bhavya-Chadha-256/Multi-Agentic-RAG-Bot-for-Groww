@@ -342,10 +342,19 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("answer").add_argument("path", type=Path)
     commands.add_parser("export-recordings")
     commands.add_parser("smoke")
+    commands.add_parser("report").add_argument("--run-id", default=None)
     packet = commands.add_parser("judge-packet")
     packet.add_argument("--run-id", required=True)
     packet.add_argument("--out", type=Path, required=True)
     return main
+
+
+def report(args: argparse.Namespace) -> int:
+    """Write evals/report.md (task 6.7b), with the 15-claim grounding sheet for the chosen run."""
+    from evalrun.report import write_report
+
+    print(f"Wrote {write_report(args.run_id)}")
+    return 0
 
 
 def main() -> int:
@@ -358,6 +367,7 @@ def main() -> int:
         "judge-packet": judge_packet,
         "export-recordings": export_recordings,
         "smoke": smoke,
+        "report": report,
     }
     return commands[args.command](args)
 

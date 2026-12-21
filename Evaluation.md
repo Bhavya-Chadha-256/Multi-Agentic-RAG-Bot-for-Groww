@@ -351,12 +351,12 @@ Every Groq request is drawn from one ledger, `config/groq_budget.yaml`, which ho
 | Smoke tests: 3 per model, to confirm each prompt and schema works | 3 | 3 | 3 |
 | One real weekly run on real reviews, for the deployed app | 2 | 8 | 0 |
 | Daily classification of new reviews | 3 | 0 | 0 |
-| Live validation: 25 rows, one per eval, with one fixture week | 20 | 20 | 12 |
+| Live validation: 25 rows, one per eval, with one fixture week (reset from Rehearsal 5's counts plus a fifth, 2026-12-21) | 42 | 20 | 11 |
 | Targeted re-runs after fixes | 10 | 10 | 8 |
-| Kept for live questions on the deployed app | 62 | 59 | 77 |
+| Kept for live questions on the deployed app | 40 | 59 | 78 |
 | **Total** | **100** | **100** | **100** |
 
-The first priority on day 1 is that the deployed app answers real questions without trouble. An answered question costs about 2 requests on gpt-oss-20b and 1 or 2 on each of the others, so what is kept back covers roughly 30 questions. Eval activities never borrow from it. If a fault needs more than the re-run allocation, it waits for the next day’s quota.
+The first priority on day 1 is that the deployed app answers real questions without trouble. An answered question costs about 2 requests on gpt-oss-20b and 1 or 2 on each of the others, so what is kept back covers roughly 30 questions. After the reset from Rehearsal 5 (the 25 rows made 33 requests on gpt-oss-20b, more than estimated, because each retrieval round has a sufficiency check), 40 are kept on gpt-oss-20b, about 20 questions; the prompt-guard model has its own 100 a day: 1 smoke, 18 validation, 5 re-runs, 76 for questions. Eval activities never borrow from it. If a fault needs more than the re-run allocation, it waits for the next day’s quota.
 
 These numbers are estimates. A rehearsal run goes through the same pipeline as a live run, so it shows exactly how many requests each row makes on each model, apart from retries. Before day 1 the live-validation allocation is reset to the rehearsal count plus a fifth for retries. If that would leave fewer than 40 requests on any model for live questions, the live validation is cut to fewer rows.
 
@@ -564,6 +564,7 @@ Known limits: v3 was tuned on these same 30 replies, as the calibration steps al
 
 | Setting or metric | Old value | New value | Reason |
 |---|---|---|---|
+| Live-validation allocation (20b / 120b / qwen / guard) | 20 / 20 / 12 / 0 | 42 / 20 / 11 / 18 | Reset on 2026-12-21 from Rehearsal 5: the 25 rows made 33 / 8 / 9 / 15 requests plus about 2 / 8 / 0 for the fixture week, each plus a fifth for retries (task 6.11). Live questions keep 40 / 59 / 78 / 76, at least 40 each |
 | Gate threshold, high | 0.75 | 0.91 | Tuned 2026-12-21, retrieval only, train and validation rows, all 57 sources indexed at the time (53 since four empty ones were dropped): above every uncovered row's top score (max 0.906) |
 | Gate threshold, low | 0.45 | 0.78 | Below every answerable row's top score (min 0.790). Most questions fall in the grey band |
 | Grouping threshold | 0.80 | 0.76 | Tuned 2026-12-21 on fixture weeks 1 to 6 (train and validation): every value from 0.70 to 0.82 found all 7 repeated questions with no false repeat or mixed group; recall fell from 0.85. 0.76 is the middle of that band |
