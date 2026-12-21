@@ -211,6 +211,8 @@ def chunk_sources(parsed: list[Parsed], corpus: Path = CORPUS) -> list[dict]:
         for chunk in builder.process_document(meta):
             chunk["source"] = item.source
             document.append(chunk)
+        if item.source.type == "sai":
+            document = [chunk for chunk in document if not per_unit_statistics(chunk["content"])]
         if (
             item.source.fund == "multiple"
         ):  # the factsheet is page-structured; the KIM is trusted by heading only
@@ -219,6 +221,21 @@ def chunk_sources(parsed: list[Parsed], corpus: Path = CORPUS) -> list[dict]:
             chunk["embed_content"] = without_repeated_lead(chunk["content"], before and before["content"])
         chunks.extend(document)
     return chunks
+
+
+PER_UNIT_STATS = re.compile(
+    r"historical per unit statistics|nav at (?:the )?beginning of the year|"
+    r"returns from the date of allotment|computed as absolute returns|absolute returns \(%\)|"
+    r"returns on investment of rs|"
+    r"net assets at the end of the year/period|benchmark \(in rs\.?\)",
+    re.IGNORECASE,
+)
+
+
+def per_unit_statistics(text: str) -> bool:
+    """A chunk of the SAI's "Historical Per Unit Statistics": NAV history and returns of each scheme, year by
+    year. Performance data is never indexed (EdgeCase RTE-15), and these tables hold no other fact."""
+    return bool(PER_UNIT_STATS.search(text))
 
 
 REPEATED_LEAD_CHARS = 120  # an opening paragraph this long, copied from the chunk before, is the chunker's

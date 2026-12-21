@@ -213,3 +213,27 @@ def test_a_paragraph_the_chunker_repeats_is_left_out_of_what_is_embedded() -> No
     assert without_repeated_lead(first, None) == first
     assert without_repeated_lead(second, first) == "Actual expenses: Direct Plan : 0.65% p.a."
     assert without_repeated_lead("Short line\nfact", "Short line\nother") == "Short line\nfact"
+
+
+def test_rte_15_the_sais_per_unit_statistics_are_never_indexed() -> None:
+    from rag.index import per_unit_statistics
+
+    table = (
+        "|Particulars||HDFC Fund|| |NAV at beginning of the year/period (Rs.)|10.000|"
+        " |Absolute returns (%)||| |Scheme|35.59|36.44|"
+    )
+    assert per_unit_statistics(table)
+    assert per_unit_statistics("|Scheme (in Rs.)|8,930| |Benchmark (in Rs.)|8,986|")
+    assert not per_unit_statistics("The AMC shall provide the account statement within 5 business days.")
+    assert not per_unit_statistics("Past performance of the Sponsor does not indicate future performance.")
+
+
+def test_the_eval_runner_reads_the_index_the_deployed_app_searches(monkeypatch: pytest.MonkeyPatch) -> None:
+    from evalrun import cli
+
+    monkeypatch.delenv("EVAL_PIPELINE", raising=False)
+    local = cli.REPO / "data" / "pipeline.db"
+    expected = cli.DATA_REPO_PIPELINE if cli.DATA_REPO_PIPELINE.exists() else local
+    assert cli.pipeline_path() == expected
+    monkeypatch.setenv("EVAL_PIPELINE", "/tmp/x.db")
+    assert str(cli.pipeline_path()) == "/tmp/x.db"

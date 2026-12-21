@@ -40,8 +40,15 @@ RUNS = REPO / "evals" / "runs"
 SHARED = RUNS / ".store"
 
 
+DATA_REPO_PIPELINE = REPO.parent / "groww-capstone-data" / "pipeline.db"
+
+
 def pipeline_path() -> Path:
-    return Path(os.environ.get("EVAL_PIPELINE", REPO / "data" / "pipeline.db"))
+    """EVAL_PIPELINE if set; else the data repo's pipeline.db, the index the deployed app searches; else the
+    local copy. A stale local copy once held return cells the data repo had already removed (2026-12-21)."""
+    if os.environ.get("EVAL_PIPELINE"):
+        return Path(os.environ["EVAL_PIPELINE"])
+    return DATA_REPO_PIPELINE if DATA_REPO_PIPELINE.exists() else REPO / "data" / "pipeline.db"
 
 
 def build_env() -> EvalEnv:
