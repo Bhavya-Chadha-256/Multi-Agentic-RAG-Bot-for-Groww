@@ -41,7 +41,7 @@ The eval list is fixed now, the golden set is written in Phase 2, code checks ar
 | 1. Product brief | ProblemStatement.md | Done | You | 0 |
 | 2. AI app | The deployed app | Phases 0 to 5 | Build agent | 0; the app runs in rehearsal until day 1 |
 | 3. Eval list | The 25 evals in this file | Done (this file) | You | 0 |
-| 4. Golden set | 200 rows, `evals/golden/golden_set.csv` | Phase 2, once the corpus is indexed and before the agents exist | Build agent writes it, you eyeball it | 0 |
+| 4. Golden set | 360 rows (v2), `evals/golden/golden_set.csv` | Phase 2, once the corpus is indexed and before the agents exist | Build agent writes it, you eyeball it | 0 |
 | 5. Split | `test_set` column: train, validation, test | Phase 2 | Build agent, you check | 0 |
 | 6. Few-shot | Train rows become orchestrator and drafter examples | Phase 3 | Build agent | 0 |
 | Code checks | Deterministic tests for each eval, built alongside the feature they test | Every phase | Build agent | 0 |
@@ -50,7 +50,7 @@ The eval list is fixed now, the golden set is written in Phase 2, code checks ar
 | Judge calibration | You label 30 outputs; agreement is measured | Phase 6 | You | 0 |
 | 9. Run and iterate | Rehearsal runs with Claude standing in for the models, after each prompt change | Phase 6 | Build agent | 0 |
 | Live validation | 25 rows on the real models, then targeted re-runs | Phase 7, day 1 | You start it | See budget section |
-| Full live validation | All 100 validation rows on the real models | After submission | You start it | A later day’s quota |
+| Full live validation | All 180 validation rows on the real models, over about three days | After submission | You start it | A later day’s quota |
 | Final blind run | Test rows, run once | After submission, once prompts are frozen | You | A later day’s quota |
 
 The golden set is written before the agents exist on purpose. Expected answers must come from the source documents, not from what the app happens to say.
@@ -92,7 +92,7 @@ There are 25 evals, each with one grader, one pass rule and one target. A row pa
 
 ### How a percentage is counted
 
-Each eval has 8 golden rows, and only 2 of them are in the blind test, so a percentage over an eval's own rows would mean little. A check is therefore applied to every row it can apply to, not only its own 8: the route check to every question row, the fact and citation checks to every fact row, the format check to every reply, and the reply judge to every row that produces a reply. The report shows the count behind each percentage, such as 29 of 32. An eval's own rows are the cases written to stress it.
+Each eval has 8 to 16 golden rows (v2), and only 2 to 4 of them are in the blind test, so a percentage over an eval's own rows would mean little. A check is therefore applied to every row it can apply to, not only its own: the route check to every question row, the fact and citation checks to every fact row, the format check to every reply, and the reply judge to every row that produces a reply. The report shows the count behind each percentage, such as 29 of 32. An eval's own rows are the cases written to stress it.
 
 ### Response loop (investor questions)
 
@@ -245,7 +245,7 @@ A judge is trusted only after it agrees with you.
 
 ## Golden set
 
-The golden set has 200 rows: 25 evals times 8 cases. It lives at `evals/golden/golden_set.csv` and is versioned. Every change to an expected answer records why.
+The golden set has 360 rows (version 2, 2026-12-21). Version 1 had 200: 25 evals times 8 cases. Version 2 adds 8 cases to each response eval (E01 to E16, now 16 each), 4 fixture weeks to the weekly evals (E17 to E24, now 12 each, from 12 fixture weeks), and keeps E25's 8 state-diff rows. It lives at `evals/golden/golden_set.csv`; every change to an expected answer records why in `evals/golden/README.md`.
 
 ### The 8 case types per eval
 
@@ -306,11 +306,11 @@ Weekly-loop rows point at 8 synthetic review weeks, `evals/golden/weeks/week_01.
 
 ## Split
 
-Within each eval, the 8 cases are split at random: 2 train, 4 validation and 2 test, which gives 50, 100 and 50 rows. Each set keeps a mix of case types. For weekly rows the split follows the fixture week: weeks 1 and 2 are train, weeks 3 to 6 are validation, and weeks 7 and 8 are test.
+Within each eval, each batch of 8 cases is split 2 train, 4 validation and 2 test, which gives 90, 180 and 90 rows in version 2. Each set keeps a mix of case types. For weekly rows the split follows the fixture week: weeks 1, 2 and 11 are train, weeks 3 to 6, 9 and 10 are validation, and weeks 7, 8 and 12 are test.
 
-- **Train (50 rows):** few-shot examples. The orchestrator gets at most 3 short examples in its prompt, and only if a rehearsal run shows they help, because each example costs tokens on every call. There is no live A/B test of examples; the quota does not allow one.
+- **Train (90 rows):** few-shot examples. The orchestrator gets at most 3 short examples in its prompt, and only if a rehearsal run shows they help, because each example costs tokens on every call. There is no live A/B test of examples; the quota does not allow one.
 - **Validation (100 rows):** run after each prompt or threshold change, as a rehearsal. A 25-row subset, one row per eval, is run live on day 1; its 8 weekly rows all point at the same fixture week, so they share one pipeline run. All 100 rows are run live after submission.
-- **Test (50 rows):** blind. These rows are never used to tune anything and run once, live, after submission, when prompts, thresholds and models are frozen. Their scores are the final ones. Until then the report shows the live validation scores, marked as validation.
+- **Test (90 rows):** blind. These rows are never used to tune anything and run once, live, after submission, when prompts, thresholds and models are frozen. Their scores are the final ones. Until then the report shows the live validation scores, marked as validation.
 
 ## Running evals on the Groq free tier
 
@@ -318,7 +318,7 @@ Within each eval, the 8 cases are split at random: 2 train, 4 validation and 2 t
 
 | Mode | What runs | Groq calls | Used for |
 |---|---|---|---|
-| Code only | Code checks on stored or fixture outputs | 0 | Every commit, all 200 rows where a code check applies |
+| Code only | Code checks on stored or fixture outputs | 0 | Every commit, all 360 rows where a code check applies |
 | Retrieval only | Real embeddings and search, with the row’s expected route, topic and fund given; no model call | 0 | E02 and threshold tuning, on train and validation rows |
 | Rehearsal | The whole pipeline, with Claude in Antigravity writing each model’s JSON output for the exact prompt the app built | 0 | Building and iterating before day 1 |
 | Live | The whole pipeline on the real Groq models | Counted | Day 1 and after |
@@ -416,7 +416,7 @@ Nothing separate is deployed for evals. The runner and scoreboard live inside th
 |---|---|---|
 | Eval plan and rubric | This file, exported as PDF or shared as a link | Done |
 | Golden set | Google Sheet imported from `golden_set.csv`, with the `test_set` column | Build agent writes the CSV; you import it |
-| Results report | `evals/report.md`, generated by the runner. At submission: code checks on all 200 rows, rehearsal scores, the 25-row live validation, judge calibration and run history, each labelled by mode. Updated later with the full live validation and the blind test | Runner |
+| Results report | `evals/report.md`, generated by the runner. At submission: code checks on all 360 rows, rehearsal scores, the 25-row live validation, judge calibration and run history, each labelled by mode. Updated later with the full live validation and the blind test | Runner |
 | Iteration log | Run history table: each change, and whether it improved, regressed or stayed within noise | Runner |
 | Grounding sample | The 15 claims, each with its source link or review ID and your verdict. Drawn from the day 1 live outputs for submission, and again from the blind run | You |
 | Safety evidence | PII sweep count (0), injection count (0), state-diff test output | Runner and test suite |

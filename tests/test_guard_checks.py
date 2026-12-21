@@ -139,3 +139,13 @@ def test_source_must_be_official_and_a_supporting_document() -> None:
     assert "source_not_supporting" in other
     none = {issue.code for issue in check_reply("Load is 1%.", [CHUNK])}
     assert "source_count" in none
+
+
+def test_rte_03_the_configured_exceptions_free_tax_filing_but_not_post_tax_returns() -> None:
+    from agents.settings import load_agent_settings
+
+    exceptions = load_agent_settings().hints.advice_exceptions
+    assert advice_kind("How do I download my ELSS statement for my income tax returns?", exceptions) is None
+    assert advice_kind("Which Groww report do I need to file my ITR?", exceptions) is None
+    assert advice_kind("What are the post-tax returns of HDFC ELSS Tax Saver?", exceptions) == "performance"
+    assert advice_kind("What were the returns last year?", exceptions) == "performance"

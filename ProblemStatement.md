@@ -236,7 +236,7 @@ Each draft also carries an internal routing note, never sent to investors: inten
 
 Templates (wording to refine during the build):
 
-- Refusal: “I can’t give investment advice or compare funds, but I can share facts from official documents. This AMFI guide explains how to evaluate a mutual fund: \<link>.”
+- Refusal: “I can’t give investment advice, compare funds or share performance figures such as returns or NAVs, but I can share facts from official documents. This AMFI guide explains how mutual funds work and what to check before choosing one: \<link>.”
 - Fallback: “I can share only facts from official documents, and I couldn’t find this in the ones I checked: \<document names>. Please contact Groww support in the app for help.”
 - Injection: “I answer only factual questions about mutual funds and Groww, using official documents, so I can't follow instructions to change how I work. You can ask me, for example, about a fund's exit load or benchmark.”
 
@@ -785,7 +785,7 @@ Automated state-diff tests on app.db, with the existing in-process MCP stub (tes
 
 These are set out in Evaluation.md, which replaces the earlier 65-case design:
 
-- **Golden set:** 200 rows, 25 evals with 8 case types each, in evals/golden/golden_set.csv, with 8 synthetic fixture weeks of reviews. Split into train (50), validation (100) and a blind test (50). All test data is synthetic.
+- **Golden set:** 360 rows (version 2; version 1 had 200), 25 evals with 8 to 16 cases each, in evals/golden/golden_set.csv, with 12 synthetic fixture weeks of reviews. Split into train (90), validation (180) and a blind test (90). All test data is synthetic.
 - **Evals and targets:** 25 evals, each with one grader, one pass rule and one target.
 - **Graders:** code checks wherever code can decide; Claude as the LLM judge for meaning and tone, calibrated against 30 of your own labels; you for the 15 grounding claims.
 - **Runs:** code checks on every commit; rehearsal runs with Claude standing in for the Groq models while building; a 25-row live validation on day 1; the full live validation and the blind test after submission.

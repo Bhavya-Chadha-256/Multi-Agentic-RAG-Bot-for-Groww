@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T01:57:58+00:00",
+    "week": "2026-W52",
+    "text": "What is the benchmark of HDFC Mid Cap Fund?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "benchmark",
+    "fund": "hdfc_mid_cap",
+    "confidence": 0.97,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-4",
+    "updated_at": "2026-12-21T01:57:58+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "The benchmark of HDFC Mid Cap Fund is NIFTY MIDCAP 150(TRI).\nSource: https://www.hdfcfund.com/mutual-funds/factsheets\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://www.hdfcfund.com/mutual-funds/factsheets",
+    "footer_date": "2026-12-20",
+    "section": "**FUND DETAILS**",
+    "source_id": 6,
+    "source_hash": "1431b835f599b1a8f97d911efcc86462a9af3d7983f91c90acb2b766aff6c80d",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"benchmark\", \"fund\": \"hdfc_mid_cap\", \"confidence\": 0.97, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"Factsheet (monthly, all schemes)\", \"Common Equity KIM (Nov 28, 2025)\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v3\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T01:57:58+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic benchmark, fund hdfc_mid_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 645
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: the fund's documents on this topic, top 0.9012, grey",
+      "docs_searched": "[\"Factsheet (monthly, all schemes)\", \"Common Equity KIM (Nov 28, 2025)\"]",
+      "scores": "[0.9012]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "1 sentences citing 06-0112",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1516
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 535
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 2,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E13-05"
+}

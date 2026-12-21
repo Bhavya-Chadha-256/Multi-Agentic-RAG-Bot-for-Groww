@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 GOLDEN = REPO / "evals" / "golden" / "golden_set.csv"
-GOLDEN_VERSION = "v1"
+GOLDEN_VERSION = "v2"
 INTENT_TO_ROUTE = {
     "fact": "fact",
     "advice": "advice_refusal",

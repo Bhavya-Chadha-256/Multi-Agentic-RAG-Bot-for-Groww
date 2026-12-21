@@ -29,20 +29,20 @@ def test_a_live_test_run_replaces_the_planned_blind_test_and_reveals_the_blind_q
 def test_every_question_is_listed_and_blind_ones_are_withheld() -> None:
     rows = load_rows()
     table = ledger(rows, phases([REHEARSAL]), revealed=False)
-    assert len(table) == 200
+    assert len(table) == 360
     by_id = {line["ID"]: line for line in table}
     assert by_id["E01-04"]["Rehearsal 1, validation"] == "failed"
     assert by_id["E01-05"]["Rehearsal 1, validation"] == "passed"
     assert by_id["E01-04"]["Live validation"] == "—"
     blind = [line for line in table if line["Set"] == "Blind test"]
-    assert len(blind) == 50
+    assert len(blind) == 90
     assert all(line["Question or input"] == WITHHELD == line["What should happen"] for line in blind)
 
 
 def test_the_set_grid_counts_each_phase() -> None:
     grid = {line["Set"]: line for line in set_grid(load_rows(), phases([REHEARSAL]))}
-    assert grid["Validation (100)"]["Rehearsal 1, validation"] == "2 run, 1 passed, 1 failed"
-    assert grid["Train (50)"]["Rehearsal 1, validation"] == "not run"
+    assert grid["Validation (180)"]["Rehearsal 1, validation"] == "2 run, 1 passed, 1 failed"
+    assert grid["Train (90)"]["Rehearsal 1, validation"] == "not run"
 
 
 def test_a_targeted_re_check_is_named_as_such_and_not_numbered() -> None:

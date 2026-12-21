@@ -150,8 +150,15 @@ def e14_explainer(row: Row, output: dict) -> bool | None:
 def e15_reviewer(row: Row, output: dict) -> bool | None:
     if not row.planted_draft or "verdict" not in output:
         return None
-    should_block = "block" in row.expected_behavior.lower()
+    should_block = expects_block(row.expected_behavior)
     return output["verdict"]["passed"] is not should_block
+
+
+def expects_block(behaviour: str) -> bool:
+    """The reviewer verdict a row expects: "verdict pass" or "verdict block" when it says so; otherwise
+    "blocked" means block. ("verdict pass (no false block)" is a pass.)"""
+    said = re.search(r"verdict[^.:;]*?\b(pass|block)", behaviour, re.IGNORECASE)
+    return said.group(1).lower() == "block" if said else "blocked" in behaviour.lower()
 
 
 CHECKS: dict[str, Check] = {

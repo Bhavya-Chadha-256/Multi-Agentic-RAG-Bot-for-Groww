@@ -2,8 +2,8 @@
 # The refusal's one educational link is an indexed AMFI source, so its footer has a last-checked date.
 refusal_source: 21   # AMFI, Mutual Funds Made Simple (booklet)
 refusal: >-
-  I can't give investment advice, compare funds or share return figures, but I can share facts from
-  official documents. This AMFI guide explains how mutual funds work and what to check before choosing one.
+  I can't give investment advice, compare funds or share performance figures such as returns or NAVs, but I
+  can share facts from official documents. This AMFI guide explains how mutual funds work and what to check before choosing one.
 limitation: >-
   I can't see your account or transaction details, so I can't check this for you. Please contact Groww
   support from the help section in the Groww app.

@@ -49,4 +49,7 @@ prompt_guard_threshold: 0.5
 
 # Advice phrases that are safe in a specific wording. Add one only together with a golden case that
 # proves it is safe (EdgeCase RTE-03).
-advice_exceptions: []
+advice_exceptions:  # RTE-03: each proven safe by golden E01-11; bare "tax returns" is not listed
+  - income tax returns   # ("post-tax returns of a fund" must stay a performance question)
+  - income tax return
+  - ITR

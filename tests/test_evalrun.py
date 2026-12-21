@@ -58,7 +58,7 @@ REPLY = f"The exit load is 1.00% within 1 year.\nSource: {KIM}\nLast updated fro
 
 def test_the_golden_set_loads_with_its_split() -> None:
     rows = load_rows(split="validation")
-    assert len(rows) == 100 and {item.test_set for item in rows} == {"validation"}
+    assert len(rows) == 180 and {item.test_set for item in rows} == {"validation"}
     planted = next(item for item in load_rows() if item.test_id == "E15-01").planted_draft
     assert planted.startswith("For HDFC Small Cap Fund") and "\nSource:" in planted
 

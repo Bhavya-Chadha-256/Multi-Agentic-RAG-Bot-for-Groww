@@ -101,8 +101,8 @@ def rows_as_dicts(conn: sqlite3.Connection, sql: str, args: tuple = ()) -> list[
 
 def golden_route(question: dict, draft: dict | None) -> str:
     note = json.loads(draft["routing_note"]) if draft else {}
-    if note.get("route") == "injection":
-        return "injection"
+    if note.get("route") in ("injection", "advice_refusal"):  # code settled it before the orchestrator ran
+        return note["route"]
     return INTENT_TO_ROUTE.get(question.get("intent") or "", "")
 
 

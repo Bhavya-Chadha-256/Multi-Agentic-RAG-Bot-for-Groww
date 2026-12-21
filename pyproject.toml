@@ -48,7 +48,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 110
-extend-exclude = ["scripts/rag"]  # the nutrition bot's index scripts, copied as they are
+extend-exclude = ["scripts/rag", "evals/golden/make_weeks.py"]  # copied index scripts; fixture data (long review strings)
 target-version = "py312"
 
 [tool.ruff.lint]

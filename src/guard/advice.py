@@ -44,7 +44,7 @@ COMPILED_REPLY = tuple(re.compile(pattern, re.IGNORECASE) for pattern in REPLY_P
 
 def without_exceptions(text: str, exceptions: Iterable[str]) -> str:
     for phrase in exceptions:
-        text = re.sub(re.escape(phrase), " ", text, flags=re.IGNORECASE)
+        text = re.sub(rf"(?<!\w){re.escape(phrase)}(?!\w)", " ", text, flags=re.IGNORECASE)  # whole words
     return text
 
 
