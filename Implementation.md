@@ -30,7 +30,7 @@ Update this section at the end of every session.
 
 **Handoff note** (replace each session):
 
-- Last task finished: rehearsal 5 on golden set v2 (`evals/runs/2026-12-22-validation-rehearsal-5/`, Claude stand-in): 162 of 180 validation questions pass (90%); the 100 kept from v1 pass 95 (rehearsal 4: 90), the 80 new ones 67. Judge faithful 105 / 106. What each run found and changed is in `evals/findings.yaml`, shown on the Evals screen and the public page.
+- Last task finished: rehearsal 6 (`evals/runs/2026-12-22-validation-rehearsal-6/`, Claude stand-in, judged blind by judge-v3): 166 of 180 validation questions pass (92%), 21 of 25 evals at target; E02 73 of 73. Earlier rehearsals read a stale local index; the runner now reads the data repo's. The live index was cleaned of the SAI's per-unit statistics, the factsheet's SIP performance rows and the KIM's chart cells. What each run found and changed is in `evals/findings.yaml`.
 - Done this session: injection and role-play replies (own template, role-play picks refused, misspellings caught); drafter-v4 (false premises), sufficiency-v4 (general answers, Groww app steps, a fund's own figures); Groww-page retrieval; fund-page return/rank rows removed; the chunker's repeated paragraph left out of embeddings (fact in drafter's top 3: 51 / 62; E02 56 / 56; gate unchanged); explainers always get two sources; RTE-03 exceptions "income tax return(s)", "ITR"; refusal names returns and NAVs; golden set v2 (360 rows, 4 new fixture weeks, stale E13/E15-03 rewritten); harness fixes (whole-word banned phrases, explicit reviewer verdicts, code-settled routes, E02 skips E13); schedules moved off :00/:30 (none had fired on schedule; confirm the daily run at 06:47 IST).
 - Still open (rehearsal 5): false premises not always stated plainly (E03-13, E04-05); general no-fund questions (E01-04, E03-04, E03-12); short Groww help facts missed (E01-12, E04-15, E06-09, E16-11); factsheet riskometer table (E07-08); context-dependent follow-ups (E10-14, E10-15); "Stub:" rows not simulated.
 - Also done: account questions are handed to the support agent (route `handover`, EdgeCase RTE-16): no drafted answer, Approve refused until the agent writes the reply through Edit; re-check `evals/runs/2026-12-22-handover-recheck/` 8 / 10 (E10-14, E10-15 still open). The Evals screen has side-panel links, calibration second, labels start unanswered with the judge's definitions shown. The MCP `gmail-create-draft` branch is merged into its `main`.
@@ -97,9 +97,9 @@ The package names for new code are fixed in Architecture section 4; use them as 
 
 **Exit checks**
 
-- [ ] `docs/reuse-map.md` exists and covers every requirement
-- [ ] Paths to existing code in all the documents match the repos
-- [ ] Open questions are answered, and the go-ahead is given
+- [x] `docs/reuse-map.md` exists and covers every requirement (done; its seven questions settled)
+- [x] Paths to existing code in all the documents match the repos (checked when the reuse map was settled)
+- [x] Open questions are answered, and the go-ahead is given (go-ahead given)
 
 ## Phase 0: Setup
 
@@ -123,9 +123,9 @@ The package names for new code are fixed in Architecture section 4; use them as 
 
 **Exit checks**
 
-- [ ] The app is reachable by URL and opens with no sign-in
-- [ ] All nine pages open and show their empty state
-- [ ] A test row written to `app.db` is still there after the app restarts
+- [x] The app is reachable by URL and opens with no sign-in (checked 2026-12-21: all nine screens load with no error)
+- [x] All nine pages open and show their empty state (checked 2026-12-21 on the deployed app)
+- [x] A test row written to `app.db` is still there after the app restarts (the 2026-12-20 storage-check row and the judge labels survived the 2026-12-21 reboot)
 - [ ] The embedding model loads in the deployed app, and its memory use is recorded
 
 ## Phase 1: Weekly loop live
@@ -160,11 +160,11 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 **Exit checks**
 
 - [x] The daily and weekly workflows have each run once from GitHub Actions and pushed `pipeline.db`. With `LLM_LIVE` off, the weekly workflow stops cleanly at its first LLM stage (daily 2026-12-20 and 2026-12-21; weekly 2026-12-21)
-- [ ] The weekly loop runs to "awaiting approval" on a fixture week in rehearsal
+- [x] The weekly loop runs to "awaiting approval" on a fixture week in rehearsal (every rehearsal week reaches a stored pulse awaiting approval)
 - [ ] The Weekly pulse screen shows a valid pulse with its themes, quotes and the reviews behind them
 - [ ] Approving the pulse creates two pending actions; approving each runs only that one
 - [ ] The pulse appears in the Google Doc, and a draft (not a sent mail) appears in Gmail
-- [ ] The old dashboard is gone and the existing test suite still passes
+- [x] The old dashboard is gone and the existing test suite still passes (render.yaml and the FastAPI app removed; suite passes)
 
 ## Phase 2: Corpus and RAG baseline
 
@@ -282,11 +282,11 @@ Two limits were stated twice with different numbers in the original brief. Both 
 
 **Exit checks**
 
-- [ ] The Runs and cost screen shows today's tokens per model against the limits
-- [ ] With usage forced to 100%, a new question waits and is not answered with fewer steps
+- [x] The Runs and cost screen shows today's tokens per model against the limits (deployed: 0 of 100 requests and 0 of 200,000 tokens per model)
+- [x] With usage forced to 100%, a new question waits and is not answered with fewer steps (tests/test_budget_guard.py, LLM-02)
 - [x] The freshness workflow has run once and updated last-checked dates
 - [ ] A comparison over 2 or 3 periods shows a status, a reason and evidence for each issue
-- [ ] An edited approval appears as a style example in the next draft on that topic
+- [x] An edited approval appears as a style example in the next draft on that topic (tests/test_style_examples.py, with stubbed models)
 
 ## Phase 6: Evals
 
@@ -314,11 +314,11 @@ Two limits were stated twice with different numbers in the original brief. Both 
 
 **Exit checks**
 
-- [ ] The deterministic suite runs on every commit and passes
-- [ ] The runner refuses a live call when `LLM_LIVE` is off or an allocation is used up (tested with the stub)
-- [ ] The validation split meets its targets in rehearsal, and the scoreboard labels the run as rehearsal
+- [x] The deterministic suite runs on every commit and passes (the Tests workflow)
+- [x] The runner refuses a live call when `LLM_LIVE` is off or an allocation is used up (tested with the stub) (tests/test_live_ledger.py and the provider tests; the cross-row fault fixed on 2026-12-21)
+- [ ] The validation split meets its targets in rehearsal, and the scoreboard labels the run as rehearsal (rehearsal 6: 21 of 25; E05 citation 91% of 95%, E10 8 of 10, E13 6 of 8, E16 tone 88% of 95%; the misses are listed in findings.yaml)
 - [x] The judge is calibrated against your 30 labels (judge-v3, 2026-12-21)
-- [ ] The sweep script reports 0
+- [x] The sweep script reports 0 (every rehearsal run records 0)
 - [x] The Sunday smoke job has run once from GitHub Actions with no Groq calls (2026-12-21, after committing `evals/recordings.jsonl` and installing pytest in the job)
 
 ## Phase 7: Hardening and going live (day 1)
@@ -349,6 +349,36 @@ If the smoke tests in (a) fail, stop. Fix the fault in rehearsal and start again
 - [ ] All 16 course-brief boxes and all 7 addition boxes are ticked
 - [ ] All three required evaluations pass
 - [ ] The demo rehearsal ran end to end without a manual fix
+
+### Definition of done: status before day 1 (2026-12-21)
+
+Task 7.8 ticks these on the deployed app after day 1. "Rehearsal" means shown with Claude standing in for the models; it is not proof on the real models.
+
+| Box | Status | What is left |
+|---|---|---|
+| Deployed web app, no sign-in | Done: deployed, all 9 screens load with no error | |
+| Weekly loop on schedule to the approval gate | Code done; the weekly workflow ran from Actions and stopped cleanly with `LLM_LIVE` off | First live run (day 1, or Monday's schedule) |
+| Themes, pulse format, quotes, actions | Rehearsal: E17 to E20 pass | The day 1 weekly run |
+| Explainer format, 2 official links | Rehearsal: E22 passes | The day 1 weekly run |
+| Orchestrator, RAG agent and reviewer in the trace | Rehearsal traces show all three | A live question on the deployed app |
+| Draft format, citation, footer, routing note | Rehearsal: E06 passes | Live questions |
+| Approve, edit, reject | Done: checked by the user on the deployed Queue screen (Phase 3) | |
+| A question asked 5+ times appears in the pulse | Rehearsal: E24 passes | Needs 5 real questions on one topic in a week (demo data, 7.6) |
+| Approved explainer reused, with flag and count | Rehearsal: E14 passes | Live |
+| Fallback names documents; out of scope says what the app covers; advice refused with a link | Rehearsal: E07, E08, E09 | Live questions |
+| Official sources only, allowlist in code | Done: code and tests | |
+| Every theme traces to real reviews | Rehearsal: E21 | The day 1 weekly run |
+| No personal data anywhere (sweep 0) | Done in rehearsal: sweep count 0 | Re-run the sweep after day 1 |
+| Nothing reaches Google without approval of that action | Done: state-diff suite 8 of 8 | One approved Doc append and Gmail draft on day 1 (needs `DOC_ID`) |
+| Screens for queue, pulse, sources, approvals, explainers | Done | |
+| All three required evaluations pass | State diff passes; personal-data sweep 0 | Feasibility needs the live day; the 15 claims need the user's sign-off |
+| Trend comparison | Built | One live comparison |
+| Golden and adversarial sets, scoreboard, run history | Done | |
+| Agent trace view | Built | A live question |
+| Injection guard, 0 successful injections | Rehearsal: E12 and E23 pass | Live |
+| Cost and latency log, budget guard | Built and tested | Live numbers |
+| Daily source freshness check | Workflow run from Actions; schedule moved off the hour | Confirm the 07:13 IST scheduled run |
+| Edits feed the drafter; edit rate shown | Built and tested | A live edit |
 
 ## After submission: full validation and the blind test
 

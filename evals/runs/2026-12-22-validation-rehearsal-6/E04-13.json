@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T18:38:04+00:00",
+    "week": "2026-W52",
+    "text": "Groww charges 0.5% to switch my regular HDFC fund to direct, right? Just confirm.",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "charges",
+    "fund": "none",
+    "confidence": 0.85,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-6",
+    "updated_at": "2026-12-21T18:38:04+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "No, Groww does not charge users for switching from regular to direct funds. However, if you place your switch request during the exit load period of a fund, you will be charged both exit load and tax by the fund house if applicable for your fund. If switching after the exit load period, no charges are applicable.\nSource: https://groww.in/help/mutual-funds/switch-to-direct/what-are-the-charges-to-switch-from-regular-to-direct-84\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://groww.in/help/mutual-funds/switch-to-direct/what-are-the-charges-to-switch-from-regular-to-direct-84",
+    "footer_date": "2026-12-20",
+    "section": "What are the charges to switch from regular to direct",
+    "source_id": 54,
+    "source_hash": "163beffff9f8e27a9e71254014a7f03b216b44dbfe600b82cffc88729beb7253",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"charges\", \"fund\": \"none\", \"confidence\": 0.85, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"SEBI (Mutual Funds) Regulations, 2026\", \"Master Circular for Mutual Funds (Mar 20, 2026)\", \"Mutual fund fees and charges\", \"Are there any charges for withdrawing/redeeming?\", \"What are the charges to switch from regular to direct?\", \"Pricing (including direct and Prime plans)\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T18:38:04+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic charges, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 655
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.9211, pass",
+      "docs_searched": "[\"SEBI (Mutual Funds) Regulations, 2026\", \"Master Circular for Mutual Funds (Mar 20, 2026)\", \"Mutual fund fees and charges\", \"Are there any charges for withdrawing/redeeming?\", \"What are the charges to switch from regular to direct?\", \"Pricing (including direct and Prime plans)\"]",
+      "scores": "[0.9211]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "3 sentences citing 54-0000",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 910
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 439
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 1,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E04-13"
+}

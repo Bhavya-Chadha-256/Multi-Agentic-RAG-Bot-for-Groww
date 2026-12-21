@@ -51,7 +51,7 @@ This document lists the unusual inputs, failures and timing problems the system 
 | RTE-12 | Empty question, or one longer than 1,000 characters | Rejected at the Ask box with a message. Nothing is stored | New |
 | RTE-13 | Several questions in one message | The orchestrator rephrases to the first factual question. The routing note records that others were dropped | New |
 | RTE-14 | A question in Hindi or Hinglish | Out of scope: the out-of-scope template, in English | Brief |
-| RTE-15 | A question about returns, NAV history or ratings | Performance: refusal template. Performance figures are never indexed: return tables are removed from fund pages line by line, and from the Common Equity KIM cell by cell, keeping each scheme's exit load and expenses | Brief |
+| RTE-15 | A question about returns, NAV history or ratings | Performance: refusal template. Performance figures are never indexed: return tables are removed from fund pages line by line, and from the Common Equity KIM cell by cell, keeping each scheme's exit load and expenses. Also removed (2026-12-21): the factsheet's SIP performance rows, the KIM's returns-chart cells (lone percentages, a benchmark with figures), and the SAI's Historical Per Unit Statistics section (NAV history and returns) | Brief |
 | RTE-16 | A question that needs the investor's own records: "Where is my redemption money?" | Handed to the support agent, who can see the account: the draft holds only a placeholder (after the notice, if any) and the flag "Account question: write this reply yourself". Approve is refused until the agent replaces it through Edit; an edit that keeps the placeholder is blocked. These replies never become style examples or count toward the edit rate | New |
 
 ## 3. Retrieval

@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T18:38:05+00:00",
+    "week": "2026-W52",
+    "text": "Is an exit load charged on bonus units of HDFC Large Cap Fund?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "exit_load",
+    "fund": "hdfc_large_cap",
+    "confidence": 0.9,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-6",
+    "updated_at": "2026-12-21T18:38:05+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "No, no exit load is levied on bonus units of HDFC Large Cap Fund. No Entry/Exit Load shall be levied on bonus units and units allotted on dividend reinvestment.\nSource: https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct",
+    "footer_date": "2026-12-20",
+    "section": "Exit Load",
+    "source_id": 1,
+    "source_hash": "67dd94681a8304e6b9e85609a62818a1e78368f1834244d315a150eec21b112d",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"exit_load\", \"fund\": \"hdfc_large_cap\", \"confidence\": 0.9, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"HDFC Large Cap Fund (Direct)\", \"Common Equity KIM (Nov 28, 2025)\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T18:38:05+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic exit_load, fund hdfc_large_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 655
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: the fund's documents on this topic, top 0.9156, pass",
+      "docs_searched": "[\"HDFC Large Cap Fund (Direct)\", \"Common Equity KIM (Nov 28, 2025)\"]",
+      "scores": "[0.9156]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 01-0006",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1717
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 491
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 1,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E05-11"
+}

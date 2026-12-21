@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T18:38:07+00:00",
+    "week": "2026-W52",
+    "text": "What are the steps to switch my regular funds to direct on Groww?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "switch_direct",
+    "fund": "none",
+    "confidence": 0.95,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-6",
+    "updated_at": "2026-12-21T18:38:07+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "Go to the 'Mutual Fund' tab, tap 'Explore', tap 'Import Funds' under 'Quick Access' and enter the OTP sent to you by MF Central to import your funds. On your mutual fund dashboard, tap any fund tagged as 'External' and 'Regular', then tap 'Switch' to see all your external regular funds. Select the funds you want to switch, tap 'Select Direct Fund' and tap 'Confirm Switch' to complete the process.\nSource: https://groww.in/help/mutual-funds/switch-to-direct/how-can-i-switch-from-regular-fund-to-direct-fund-on-groww--30\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://groww.in/help/mutual-funds/switch-to-direct/how-can-i-switch-from-regular-fund-to-direct-fund-on-groww--30",
+    "footer_date": "2026-12-20",
+    "section": "How can I switch from regular fund to direct fund on Groww?",
+    "source_id": 53,
+    "source_hash": "5f39e0317c35ae3df2cf5dc0ffaabe43c7e61ebbcf9d4e5d9a799b18f54c6443",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"switch_direct\", \"fund\": \"none\", \"confidence\": 0.95, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"3 Groww Help pages\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T18:38:07+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic switch_direct, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 650
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.9375, pass",
+      "docs_searched": "[\"3 Groww Help pages\"]",
+      "scores": "[0.9375]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "3 sentences citing 53-0000",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 929
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 519
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 1,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E06-11"
+}

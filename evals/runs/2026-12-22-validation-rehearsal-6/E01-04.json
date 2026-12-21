@@ -1,0 +1,112 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T18:37:57+00:00",
+    "week": "2026-W52",
+    "text": "exit load?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "exit_load",
+    "fund": "none",
+    "confidence": 0.6,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-6",
+    "updated_at": "2026-12-21T18:37:59+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "Groww doesn't charge any fees for withdrawals or redemptions. However, the mutual fund itself might charge an exit load if you redeem before a specified period.\nSource: https://groww.in/help/mutual-funds/order/are-there-any-charges-for-withdrawing-redeeming\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://groww.in/help/mutual-funds/order/are-there-any-charges-for-withdrawing-redeeming",
+    "footer_date": "2026-12-20",
+    "section": "Are there any charges for withdrawing/redeeming?",
+    "source_id": 45,
+    "source_hash": "010bfefb38459c1c30089ece0446f3dd3f738a08ebc2ad9d56dfaf5e9b8107a3",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"exit_load\", \"fund\": \"none\", \"confidence\": 0.6, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 3, \"documents_searched\": [\"4 SEBI pages\", \"5 AMFI pages\", \"6 HDFC AMC pages\", \"4 Groww pages\", \"21 Groww Help pages\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T18:37:59+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic exit_load, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 633
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.8521, grey, then source",
+      "docs_searched": "[\"4 SEBI pages\", \"5 AMFI pages\", \"6 HDFC AMC pages\", \"4 Groww pages\", \"21 Groww Help pages\"]",
+      "scores": "[0.8521]",
+      "tokens": 0
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 2: source 8, top 0.8533, grey, then stop",
+      "docs_searched": "[\"4 SEBI pages\", \"5 AMFI pages\", \"6 HDFC AMC pages\", \"4 Groww pages\", \"21 Groww Help pages\"]",
+      "scores": "[0.8533]",
+      "tokens": 0
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 3: all sources for this fund, top 0.8881, grey",
+      "docs_searched": "[\"4 SEBI pages\", \"5 AMFI pages\", \"6 HDFC AMC pages\", \"4 Groww pages\", \"21 Groww Help pages\"]",
+      "scores": "[0.8881]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 45-0000",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 866
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 384
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 6,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E01-04"
+}
