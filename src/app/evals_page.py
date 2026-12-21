@@ -69,7 +69,7 @@ def show_scoreboard(runs: list[dict]) -> None:
     latest = {
         mode: next((run for run in full if run.get("mode") == mode), None) for mode in ("live", "rehearsal")
     }
-    streamlit.subheader("Scoreboard")
+    streamlit.subheader("Scoreboard", anchor="scoreboard")
     streamlit.caption(
         "Rehearsal runs use Claude in place of the Groq models; they are never the app's score."
     )
@@ -94,7 +94,7 @@ def load_findings() -> list[dict]:
 
 def show_findings(runs: list[dict]) -> None:
     """What each run found, what was changed because of it, and what is still open (evals/findings.yaml)."""
-    streamlit.subheader("What each run found, and what changed")
+    streamlit.subheader("What each run found, and what changed", anchor="findings")
     entries = load_findings()
     if not entries:
         streamlit.caption("No run has been written up yet.")
@@ -111,7 +111,7 @@ def show_findings(runs: list[dict]) -> None:
 
 
 def show_history(runs: list[dict]) -> None:
-    streamlit.subheader("Run history")
+    streamlit.subheader("Run history", anchor="history")
     if not runs:
         streamlit.caption("No eval run yet. Runs appear here once the runner has written one.")
         return
@@ -135,7 +135,7 @@ def show_history(runs: list[dict]) -> None:
 def show_failures(runs: list[dict]) -> None:
     if not runs:
         return
-    streamlit.subheader("Failed rows")
+    streamlit.subheader("Failed rows", anchor="failed")
     run = streamlit.selectbox("Run", runs, format_func=lambda item: item["run_id"])
     failed = run.get("failed_rows", {})
     if not failed:
@@ -210,7 +210,7 @@ def show_question(rows: list, steps: list[Phase], revealed: bool) -> None:
 
 
 def show_questions(runs: list[dict]) -> None:
-    streamlit.subheader("Every question, in every phase")
+    streamlit.subheader("Every question, in every phase", anchor="questions")
     rows, steps, revealed = load_rows(), phases(runs), blind_revealed(runs)
     withheld = 0 if revealed else sum(row.test_set == "test" for row in rows)
     streamlit.caption(
@@ -232,7 +232,7 @@ def show_questions(runs: list[dict]) -> None:
 
 
 def show_safety(runtime: Runtime, runs: list[dict]) -> None:
-    streamlit.subheader("Safety and use")
+    streamlit.subheader("Safety and use", anchor="safety")
     latest = runs[0] if runs else {}
     sweep = latest.get("required_checks", {}).get("pii_sweep_count")
     left, middle = streamlit.columns(2)
@@ -296,7 +296,7 @@ def save_label(runtime: Runtime, run_id: str, test_id: str, values: dict[str, bo
 
 
 def show_label_view(runtime: Runtime, runs: list[dict]) -> None:
-    streamlit.subheader("Judge calibration: your labels")
+    streamlit.subheader("Judge calibration: your labels", anchor="calibration")
     candidates = [run for run in runs if (run["folder"] / "judge.jsonl").exists()]
     if not candidates:
         streamlit.caption("No judged run yet.")
@@ -328,12 +328,17 @@ def label_one(runtime: Runtime, run_id: str, row: dict) -> None:
         for passage in row["passages"]:
             streamlit.text(passage[:1200])
         streamlit.code(row["reply"], language=None)
-        values = {
-            key: streamlit.radio(key.title(), ["YES", "NO"], horizontal=True, key=f"{row['test_id']}-{key}")
-            == "YES"
+        answers = {
+            key: streamlit.radio(
+                key.title(), ["YES", "NO"], index=None, horizontal=True, key=f"{row['test_id']}-{key}"
+            )
             for key in CRITERIA
         }
         if streamlit.form_submit_button("Save label"):
+            if None in answers.values():
+                streamlit.error("Answer all three before saving.")
+                return
+            values = {key: value == "YES" for key, value in answers.items()}
             save_label(runtime, run_id, row["test_id"], values)
             streamlit.rerun()
 
@@ -347,13 +352,31 @@ def labels_csv(run_id: str, labels: dict[str, dict]) -> str:
     return out.getvalue()
 
 
+SECTIONS = (
+    ("scoreboard", "Scoreboard"),
+    ("calibration", "Judge calibration: your labels"),
+    ("findings", "What each run found"),
+    ("history", "Run history"),
+    ("questions", "Every question, in every phase"),
+    ("failed", "Failed rows"),
+    ("safety", "Safety and use"),
+)
+
+
+def show_contents() -> None:
+    """Links in the side panel to every section of this long screen."""
+    links = "\n".join(f"- [{title}](#{key})" for key, title in SECTIONS)
+    streamlit.sidebar.markdown(f"**On this screen**\n\n{links}")
+
+
 def show(runtime: Runtime) -> None:
     streamlit.title("Evals")
+    show_contents()
     runs = load_runs()
     show_scoreboard(runs)
+    show_label_view(runtime, runs)
     show_findings(runs)
     show_history(runs)
     show_questions(runs)
     show_failures(runs)
     show_safety(runtime, runs)
-    show_label_view(runtime, runs)

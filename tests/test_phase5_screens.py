@@ -56,4 +56,6 @@ def test_the_evals_screen_opens_and_shows_the_scoreboard(
     assert any("Scoreboard" in item.value for item in test.subheader)
     assert any("Every question, in every phase" in item.value for item in test.subheader)
     assert any("What each run found" in item.value for item in test.subheader)
+    assert any("Judge calibration" in item.value for item in test.subheader)
+    assert "(#calibration)" in test.sidebar.markdown[0].value
     assert any("questions shown" in item.value for item in test.caption)
