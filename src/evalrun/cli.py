@@ -21,6 +21,7 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
+from evalrun import response
 from evalrun.checks import check_row
 from evalrun.golden import REPO, Row, load_rows
 from evalrun.response import EvalEnv, run_row, shared_conn
@@ -123,6 +124,11 @@ def meta_for(args: argparse.Namespace) -> dict:
     }
 
 
+def eval_activity(args: argparse.Namespace) -> str:
+    """The ledger activity: a live re-run of chosen or failed rows has its own allocation (reruns)."""
+    return "reruns" if args.mode == "live" and (args.only or args.only_failed) else "live_validation"
+
+
 def run(args: argparse.Namespace) -> int:
     if args.mode == "rehearsal":
         os.environ.pop("LLM_LIVE", None)
@@ -135,6 +141,7 @@ def run(args: argparse.Namespace) -> int:
     env = build_env()
     shared_conn(env).close()
     os.environ["LEDGER_SHARED_DB"] = str(env.shared / "app.db")  # the ledger counts every row's live calls
+    response.EVAL_ACTIVITY = eval_activity(args)
     only = set(args.only.split(",")) if args.only else None
     picked = {row.test_id for row in smoke_rows()} if args.day_one else None
     rows = [

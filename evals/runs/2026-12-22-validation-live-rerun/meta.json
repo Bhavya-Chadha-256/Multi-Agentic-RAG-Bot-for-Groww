@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-22-validation-live-rerun",
+  "mode": "live",
+  "split": "validation",
+  "prompt_versions": {
+    "orchestrator": "orchestrator-v2",
+    "sufficiency": "sufficiency-v4",
+    "replan": "replan-v1",
+    "drafter": "drafter-v4",
+    "reviewer": "reviewer-v2",
+    "explainer": "explainer-v1"
+  },
+  "models": {
+    "drafter": "openai/gpt-oss-120b",
+    "orchestrator": "openai/gpt-oss-20b",
+    "reviewer": "qwen/qwen3.8-27b",
+    "judge": "Claude"
+  },
+  "label": "live",
+  "only": [
+    "E06-01",
+    "E07-01"
+  ],
+  "required_checks": {
+    "pii_sweep_count": 1
+  }
+}

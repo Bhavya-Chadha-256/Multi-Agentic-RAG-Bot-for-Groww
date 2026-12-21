@@ -29,7 +29,7 @@ topic_keywords:
   kyc: [kyc, know your customer, re-kyc, rekyc]
   statements: [statement, account statement, cas, consolidated account statement]
   withdrawals: [withdraw, withdrawal, redeem, redemption, sell units]
-  sip_changes: [pause sip, stop sip, skip sip, cancel sip, step-up, step up, sip date, sip not deducted, modify sip]
+  sip_changes: [pause sip, stop sip, skip sip, cancel sip, step-up, step up, sip date, sip not deducted, modify sip, change my sip, change sip]
   autopay: [autopay, mandate, e-mandate, nach]
   nominee: [nominee, nomination]
   tax_reports: [capital gains report, tax report, elss report, tax statement]

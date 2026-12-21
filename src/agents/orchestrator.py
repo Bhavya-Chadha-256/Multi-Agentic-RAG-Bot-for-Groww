@@ -67,15 +67,25 @@ def without_model(question: str, hints: CodeHints) -> Classification:
     return Classification("out_of_scope", "other", hints.fund, 0.0, question, [FLAG_UNCLASSIFIED], False)
 
 
+def other_house_fund(question: str, hints: CodeHints) -> bool:
+    """Another fund house named beside a fund name, and HDFC not named. "My SBI bank account" names no fund,
+    so it is not caught."""
+    return hints.other_fund and bool(hints.funds) and "hdfc" not in question.lower()
+
+
 def apply_code(out: OrchestratorOut, asked: Asked, low_confidence: float) -> Classification:
     question, hints = asked.question, asked.hints
     intent = out.intent
     flags = []
     if hints.advice and intent not in ADVICE_INTENTS:
         intent = hints.advice  # rule 5: code overrides the model (RTE-02)
+    elif other_house_fund(question, hints) and intent not in ADVICE_INTENTS:
+        intent = "out_of_scope"  # "SBI Small Cap Fund" is not HDFC's, though "small cap" matched (RTE-04)
     if intent in ADVICE_INTENTS:
         flags.append(FLAG_ADVICE)
     fund = hints.fund if out.fund == "none" and hints.funds else out.fund
+    if intent == "out_of_scope" and other_house_fund(question, hints):
+        fund = "none"
     if out.confidence < low_confidence:
         flags.append(FLAG_LOW_CONFIDENCE)
     rephrased = out.rephrased_question.strip() or question

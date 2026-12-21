@@ -105,3 +105,15 @@ def test_a_smoke_test_passes_only_when_each_model_answers_in_schema(monkeypatch:
         "q",
     )
     assert not all(item.passed for item in found)
+
+
+
+def test_a_live_re_run_draws_from_the_reruns_allocation() -> None:
+    from argparse import Namespace
+
+    from evalrun.cli import eval_activity
+
+    assert eval_activity(Namespace(mode="live", only="E07-01", only_failed=False)) == "reruns"
+    assert eval_activity(Namespace(mode="live", only=None, only_failed=True)) == "reruns"
+    assert eval_activity(Namespace(mode="live", only=None, only_failed=False)) == "live_validation"
+    assert eval_activity(Namespace(mode="rehearsal", only="E07-01", only_failed=False)) == "live_validation"

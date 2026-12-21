@@ -141,7 +141,7 @@ class Searcher:
         terms = [term.lower() for term in query.topic_terms]
 
         def ranked(chunk: RetrievedChunk) -> float:
-            text = chunk.content.lower()
+            text = f"{chunk.document_name}\n{chunk.content}".lower()  # a help page's title is its question
             boost = TOPIC_BOOST if any(term in text for term in terms) else 0.0
             boost += GROWW_BOOST if groww and chunk.publisher.startswith("Groww") else 0.0
             return chunk.similarity_score + boost + (FUND_BOOST if fund and chunk.fund == fund else 0.0)
