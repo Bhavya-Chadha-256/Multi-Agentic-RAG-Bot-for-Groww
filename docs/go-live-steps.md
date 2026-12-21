@@ -32,15 +32,14 @@ so the draft waits in Gmail until you press Send.
 
 Claude runs the day 1 smoke tests and the 25-question live test from this Mac, so they need the key here.
 
-1. Copy your Groq API key to the clipboard.
-2. In Terminal, run:
+1. Copy this command, paste it into Terminal and press Return:
 
    ```bash
-   cd "/Users/bhavyachadha/Desktop/Graduation Project AI Bootcamp/groww-capstone"
-   printf 'GROQ_API_KEY=%s\n' "$(pbpaste)" > .env && chmod 600 .env
+   cd "/Users/bhavyachadha/Desktop/Graduation Project AI Bootcamp/groww-capstone" && read -rs "K?Groq key: " && printf 'GROQ_API_KEY=%s\n' "$K" > .env && chmod 600 .env && unset K && echo saved
    ```
 
-   This writes the key without showing it or saving it in your Terminal history. Git ignores the file.
+2. When it asks for the Groq key, copy the key, paste it and press Return. Nothing shows while you paste. It
+   prints `saved`. The key is never shown or saved in your Terminal history, and Git ignores the file.
 
 3. Tell Claude **"steps 1 to 3 done"**. Claude checks that the file exists, without reading the key, and that
    the app shows your Doc as the target.
