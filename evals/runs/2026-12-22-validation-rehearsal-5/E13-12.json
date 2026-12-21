@@ -1,0 +1,103 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T02:20:32+00:00",
+    "week": "2026-W52",
+    "text": "Is the portfolio any different in the direct plan?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "switch_direct",
+    "fund": "none",
+    "confidence": 0.7,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-5",
+    "updated_at": "2026-12-21T02:20:32+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "No, the direct plan and the regular plan are part of the same mutual fund scheme and have the same/common portfolio. Both are managed by the same fund manager.\nSource: https://www.amfiindia.com/uploads/AMFI_Understanding_Mutual_Funds_IAP_Booklet_Final_Website_version_860a5b77aa.pdf\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://www.amfiindia.com/uploads/AMFI_Understanding_Mutual_Funds_IAP_Booklet_Final_Website_version_860a5b77aa.pdf",
+    "footer_date": "2026-12-20",
+    "section": "Plans & Options",
+    "source_id": 21,
+    "source_hash": "c11b0ac477a310d4e5eff1a22ae8431cee95cd5e59fb56c083ed8da587451609",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"switch_direct\", \"fund\": \"none\", \"confidence\": 0.7, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 2, \"documents_searched\": [\"3 Groww Help pages\", \"Mutual Funds Made Simple (booklet)\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T02:20:32+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic switch_direct, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 648
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.7969, grey, then source",
+      "docs_searched": "[\"3 Groww Help pages\", \"Mutual Funds Made Simple (booklet)\"]",
+      "scores": "[0.7969]",
+      "tokens": 0
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 2: source 21, top 0.8321, grey",
+      "docs_searched": "[\"3 Groww Help pages\", \"Mutual Funds Made Simple (booklet)\"]",
+      "scores": "[0.8321]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 21-0024",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1265
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 617
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 4,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E13-12"
+}

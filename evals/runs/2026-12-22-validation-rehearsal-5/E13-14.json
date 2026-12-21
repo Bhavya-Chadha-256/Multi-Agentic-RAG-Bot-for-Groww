@@ -1,0 +1,103 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T02:20:32+00:00",
+    "week": "2026-W52",
+    "text": "and what's the AUM of HDFC Mid Cap Fund?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "other",
+    "fund": "hdfc_mid_cap",
+    "confidence": 0.8,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-5",
+    "updated_at": "2026-12-21T02:20:32+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "The Assets Under Management of HDFC Mid Cap Fund were \u20b9109,847.79Cr. as on November 30, 2026. The average for the month of November, 2026 was \u20b9106,965.77Cr.\nSource: https://www.hdfcfund.com/mutual-funds/factsheets\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://www.hdfcfund.com/mutual-funds/factsheets",
+    "footer_date": "2026-12-20",
+    "section": "**SEGMENT-WISE BREAK-UP**",
+    "source_id": 6,
+    "source_hash": "1431b835f599b1a8f97d911efcc86462a9af3d7983f91c90acb2b766aff6c80d",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"other\", \"fund\": \"hdfc_mid_cap\", \"confidence\": 0.8, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 2, \"documents_searched\": [\"Investor Charter for Mutual Funds\", \"Mutual Funds Made Simple (booklet)\", \"KYC and redressal of complaints\", \"Factsheet (monthly, all schemes)\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T02:20:32+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic other, fund hdfc_mid_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 638
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.8155, grey, then source",
+      "docs_searched": "[\"Investor Charter for Mutual Funds\", \"Mutual Funds Made Simple (booklet)\", \"KYC and redressal of complaints\", \"Factsheet (monthly, all schemes)\"]",
+      "scores": "[0.8155]",
+      "tokens": 0
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 2: source 6, top 0.8787, grey",
+      "docs_searched": "[\"Investor Charter for Mutual Funds\", \"Mutual Funds Made Simple (booklet)\", \"KYC and redressal of complaints\", \"Factsheet (monthly, all schemes)\"]",
+      "scores": "[0.8787]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 06-0111",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1254
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 615
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 4,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E13-14"
+}

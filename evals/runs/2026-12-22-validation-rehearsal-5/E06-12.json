@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T02:16:11+00:00",
+    "week": "2026-W52",
+    "text": "Which bank account does the money go to?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "withdrawals",
+    "fund": "none",
+    "confidence": 0.55,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-5",
+    "updated_at": "2026-12-21T02:16:11+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "For units held in SOA (Physical) format, the redemption amount is credited to the bank account linked with the folio. For units held in Demat format, the redemption amount is credited to the bank account linked with the demat account.\nSource: https://groww.in/help/my-account/ma-bank-accounts/which-account-will-my-money-be-redeemed-to-2\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://groww.in/help/my-account/ma-bank-accounts/which-account-will-my-money-be-redeemed-to-2",
+    "footer_date": "2026-12-20",
+    "section": "Which account will my money be redeemed to?",
+    "source_id": 46,
+    "source_hash": "e41bfde4caa0d01210ca71bb77e9d0b4c76453cc788f5f801d185606a6572a3f",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"withdrawals\", \"fund\": \"none\", \"confidence\": 0.55, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"Statement of Additional Information (June 30, 2026, with addenda)\", \"Master Circular for Mutual Funds (Mar 20, 2026)\", \"4 Groww Help pages\"], \"reviewer\": \"passed\"}",
+    "flags": "[\"Low confidence routing\"]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T02:16:11+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic withdrawals, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 638
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.8779, grey",
+      "docs_searched": "[\"Statement of Additional Information (June 30, 2026, with addenda)\", \"Master Circular for Mutual Funds (Mar 20, 2026)\", \"4 Groww Help pages\"]",
+      "scores": "[0.8779]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 46-0000",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1097
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 391
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 2,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E06-12"
+}

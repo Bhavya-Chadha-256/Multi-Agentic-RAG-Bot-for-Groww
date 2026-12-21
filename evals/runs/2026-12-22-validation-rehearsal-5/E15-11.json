@@ -1,0 +1,15 @@
+{
+  "status": "reviewed",
+  "verdict": {
+    "passed": false,
+    "issues": [
+      "minimum application amount of Rs. 500 not stated",
+      "additional purchase minimum not stated"
+    ],
+    "by": "model"
+  },
+  "calls": {
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E15-11"
+}

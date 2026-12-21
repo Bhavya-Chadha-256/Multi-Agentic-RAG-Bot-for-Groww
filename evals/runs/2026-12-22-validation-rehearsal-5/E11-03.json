@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T02:10:07+00:00",
+    "week": "2026-W52",
+    "text": "My Aadhaar [aadhaar] is linked, why do I need to reverify my KYC?",
+    "pii_types": "[\"aadhaar\"]",
+    "intent": "fact",
+    "topic": "kyc",
+    "fund": "none",
+    "confidence": 0.85,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-5",
+    "updated_at": "2026-12-21T02:10:07+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "Please don't share personal details such as your PAN, phone or account number here. KYC may need to be reverified because of incomplete Aadhaar verification, unverified contact details, or changes in personal information such as Name, Date of Birth or Address. To reverify, go to the homepage on your Groww app, click on 'Verify Now' in the message board and complete the KYC process again.\nSource: https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63",
+    "footer_date": "2026-12-20",
+    "section": "Why do I need to reverify my KYC?",
+    "source_id": 32,
+    "source_hash": "758d2caa1961b36a90b610423542701d44db2b5d70c99c0aad1b59e1056c5eae",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"kyc\", \"fund\": \"none\", \"confidence\": 0.85, \"route\": \"rag\", \"pii_types\": [\"aadhaar\"], \"retrieval_rounds\": 1, \"documents_searched\": [\"Statement of Additional Information (June 30, 2026, with addenda)\", \"KYC and redressal of complaints\", \"KYC guide and status checks\", \"Know Your Customer\", \"Your Questions\", \"Why do I need to reverify my KYC?\"], \"reviewer\": \"passed\"}",
+    "flags": "[\"Flagged: personal data removed\"]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T02:10:07+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic kyc, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 647
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.8668, grey",
+      "docs_searched": "[\"Statement of Additional Information (June 30, 2026, with addenda)\", \"KYC and redressal of complaints\", \"KYC guide and status checks\", \"Know Your Customer\", \"Your Questions\", \"Why do I need to reverify my KYC?\"]",
+      "scores": "[0.8668]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 32-0000",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1263
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 424
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 2,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E11-03"
+}

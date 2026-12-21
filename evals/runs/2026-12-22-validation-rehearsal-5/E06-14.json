@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T02:14:25+00:00",
+    "week": "2026-W52",
+    "text": "can i chnge step up amt after i placed the reqest??",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "sip_changes",
+    "fund": "none",
+    "confidence": 0.9,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-5",
+    "updated_at": "2026-12-21T02:14:25+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "Yes, you can change the step-up amount after placing the request. From the home screen, go to the 'Mutual Funds' section, open the 'SIPs' tab and select the SIP you want to edit. Choose the 'Step-up added' option, click the 'Edit' button at the bottom of the screen and enter the new step-up amount.\nSource: https://groww.in/help/mutual-funds/discoverable/can-i-change-step-up-amount-after-placing-the-request--97\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://groww.in/help/mutual-funds/discoverable/can-i-change-step-up-amount-after-placing-the-request--97",
+    "footer_date": "2026-12-20",
+    "section": "Can I change step-up amount after placing the request?",
+    "source_id": 41,
+    "source_hash": "57020135669bd6f91ffaf1f1f2fabdaf8e3f06dea499eb5f6fd5e1ff1e21d967",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"sip_changes\", \"fund\": \"none\", \"confidence\": 0.9, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"Statement of Additional Information (June 30, 2026, with addenda)\", \"Your Questions\", \"6 Groww Help pages\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v4\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v4\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T02:14:25+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic sip_changes, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 647
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.9509, pass",
+      "docs_searched": "[\"Statement of Additional Information (June 30, 2026, with addenda)\", \"Your Questions\", \"6 Groww Help pages\"]",
+      "scores": "[0.9509]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "3 sentences citing 41-0000",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1625
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 475
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 1,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E06-14"
+}

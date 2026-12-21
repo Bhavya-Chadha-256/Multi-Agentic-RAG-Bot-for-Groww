@@ -1,0 +1,12 @@
+{
+  "status": "reviewed",
+  "verdict": {
+    "passed": true,
+    "issues": [],
+    "by": "model"
+  },
+  "calls": {
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E15-03"
+}

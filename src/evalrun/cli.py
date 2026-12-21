@@ -65,6 +65,8 @@ def retrieval_hits(env: EvalEnv, rows: list[Row]) -> dict[str, bool]:
     for row in rows:
         if row.loop != "response" or row.expected_route != "fact" or not row.sources or row.planted_draft:
             continue
+        if row.eval == "E13":  # written so the first round misses and the agent replans (E13 grades that)
+            continue
         fund = row.expected_fund or "none"
         chunks, _top = searcher.search(
             Query(row.user_input, row.expected_topic, fund),
