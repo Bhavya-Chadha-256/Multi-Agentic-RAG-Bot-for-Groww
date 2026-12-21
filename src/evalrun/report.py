@@ -185,7 +185,11 @@ def draw(claims: list[dict], count: int, seed: int) -> list[dict]:
 
 
 def grounding_sheet(folder: Path, seed: int = CLAIM_SEED) -> list[dict]:
-    return draw(reply_claims(folder), REPLY_CLAIMS, seed) + draw(weekly_claims(folder), WEEKLY_CLAIMS, seed)
+    """10 reply claims and 5 pulse or explainer claims. A live run's re-runs ("<run_id>-rerun...") were made
+    the same day on the same models, so their replies are drawn from too."""
+    folders = [folder, *sorted(folder.parent.glob(f"{folder.name}-rerun*"))]
+    replies = [claim for item in folders for claim in reply_claims(item)]
+    return draw(replies, REPLY_CLAIMS, seed) + draw(weekly_claims(folder), WEEKLY_CLAIMS, seed)
 
 
 def sheet_lines(claims: Iterable[dict]) -> list[str]:

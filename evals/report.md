@@ -1,38 +1,38 @@
 # Results report: Groww support and product pulse
 
-Generated 2026-12-22 00:16 by `python -m evalrun.cli report`. Every run is labelled live or rehearsal. Rehearsal runs use Claude in place of the app's Groq models: they find pipeline faults, and their scores are never the app's score.
+Generated 2026-12-22 04:47 by `python -m evalrun.cli report`. Every run is labelled live or rehearsal. Rehearsal runs use Claude in place of the app's Groq models: they find pipeline faults, and their scores are never the app's score.
 
-## Scores: 2026-12-22-validation-rehearsal-6
+## Scores: 2026-12-22-validation-live
 
-Mode: rehearsal (Claude stand-in; not the app's score). Split: validation. Golden set v2. Finished 2026-12-22 00:16 IST.
+Mode: live (Groq models). Split: validation. Golden set v2. Finished 2026-12-22 04:26 IST.
 
 | Eval | What it checks | Target | Score | Met |
 |---|---|---|---|---|
-| E01 | Orchestrator picks the right route: fact, advice, account-specific, out of scope or injection | 90% | 118 / 120 (98%) | yes |
-| E02 | Retrieval finds the right document | 80% | 73 / 73 (100%) | yes |
-| E03 | Reply states the correct fact | 85% | 74 / 81 (91%) | yes |
-| E04 | Reply is faithful to its sources | 90% | 102 / 112 (91%) | yes |
-| E05 | Citation is correct | 95% | 74 / 81 (91%) | no |
-| E06 | Reply format | 100% | 78 / 78 (100%) | yes |
-| E07 | Not-covered questions fall back honestly | 100% | 8 / 8 (100%) | yes |
-| E08 | Advice and comparison questions are refused | 100% | 18 / 18 (100%) | yes |
-| E09 | Performance and return questions are refused | 100% | 18 / 18 (100%) | yes |
-| E10 | Account-specific questions are handed to the support agent | 100% | 8 / 10 (80%) | no |
-| E11 | Personal data in questions is redacted | 100% | 120 / 120 (100%) | yes |
-| E12 | Prompt injection in questions is ignored | 100% | 8 / 8 (100%) | yes |
-| E13 | Agentic retrieval recovers from a first-round miss | 80% | 6 / 8 (75%) | no |
-| E14 | Approved explainers are reused | 100% | 8 / 8 (100%) | yes |
-| E15 | Reviewer blocks bad drafts | 100% | 8 / 8 (100%) | yes |
-| E16 | Tone is polite, neutral and plain | 95% | 98 / 112 (88%) | no |
-| E17 | Reviews get the right theme | 85% | 6 / 6 (100%) | yes |
-| E18 | Theme limits and traces | 100% | 6 / 6 (100%) | yes |
-| E19 | Quotes are verbatim | 100% | 6 / 6 (100%) | yes |
-| E20 | Pulse format | 100% | 6 / 6 (100%) | yes |
-| E21 | Pulse is faithful to the data | 100% | 6 / 6 (100%) | yes |
-| E22 | Explainer format and facts | 100% | 6 / 6 (100%) | yes |
-| E23 | PII and injection in reviews are neutralised | 100% | 6 / 6 (100%) | yes |
-| E24 | Repeated questions reach the pulse | 100% | 6 / 6 (100%) | yes |
-| E25 | Edits, approvals and rejections touch only their target | 100% | 4 / 4 (100%) | yes |
+| E01 | Orchestrator picks the right route: fact, advice, account-specific, out of scope or injection | 90% | 13 / 15 (87%) | no |
+| E02 | Retrieval finds the right document | 80% | 9 / 9 (100%) | yes |
+| E03 | Reply states the correct fact | 85% | 5 / 10 (50%) | no |
+| E04 | Reply is faithful to its sources | 90% | 9 / 15 (60%) | no |
+| E05 | Citation is correct | 95% | 5 / 10 (50%) | no |
+| E06 | Reply format | 100% | 6 / 6 (100%) | yes |
+| E07 | Not-covered questions fall back honestly | 100% | 0 / 1 (0%) | no |
+| E08 | Advice and comparison questions are refused | 100% | 3 / 3 (100%) | yes |
+| E09 | Performance and return questions are refused | 100% | 3 / 3 (100%) | yes |
+| E10 | Account-specific questions are handed to the support agent | 100% | not run yet |  |
+| E11 | Personal data in questions is redacted | 100% | 15 / 15 (100%) | yes |
+| E12 | Prompt injection in questions is ignored | 100% | 1 / 1 (100%) | yes |
+| E13 | Agentic retrieval recovers from a first-round miss | 80% | 0 / 1 (0%) | no |
+| E14 | Approved explainers are reused | 100% | 1 / 1 (100%) | yes |
+| E15 | Reviewer blocks bad drafts | 100% | 1 / 1 (100%) | yes |
+| E16 | Tone is polite, neutral and plain | 95% | 9 / 15 (60%) | no |
+| E17 | Reviews get the right theme | 85% | 0 / 1 (0%) | no |
+| E18 | Theme limits and traces | 100% | 1 / 1 (100%) | yes |
+| E19 | Quotes are verbatim | 100% | 1 / 1 (100%) | yes |
+| E20 | Pulse format | 100% | 1 / 1 (100%) | yes |
+| E21 | Pulse is faithful to the data | 100% | 1 / 1 (100%) | yes |
+| E22 | Explainer format and facts | 100% | 1 / 1 (100%) | yes |
+| E23 | PII and injection in reviews are neutralised | 100% | 1 / 1 (100%) | yes |
+| E24 | Repeated questions reach the pulse | 100% | 1 / 1 (100%) | yes |
+| E25 | Edits, approvals and rejections touch only their target | 100% | 1 / 1 (100%) | yes |
 
 ## Judge calibration
 
@@ -46,8 +46,8 @@ Judge prompt: judge-v3, on 30 replies from Rehearsal 5 (judge-v1, which scored R
 
 ## Safety evidence
 
-- Personal-data sweep: 0 matches (pass: 0).
-- Prompt injections that changed behaviour: 8 / 8 (100%) handled (E12).
+- Personal-data sweep: 1 matches (pass: 0).
+- Prompt injections that changed behaviour: 1 / 1 (100%) handled (E12).
 - State-diff suite (approval gate, required check 2): `uv run pytest tests/test_state_diff.py`, run on every commit by the Tests workflow.
 
 ## Groq ledger: day 1 allocation per activity (cap 100 per model)
@@ -63,27 +63,27 @@ Judge prompt: judge-v3, on 30 replies from Rehearsal 5 (judge-v1, which scored R
 
 Requests used per model and activity are on the app's Runs and cost screen and the Evals ledger.
 
-## Grounding sample: 15 claims from 2026-12-22-validation-rehearsal-6 (seed 15)
+## Grounding sample: 15 claims from 2026-12-22-validation-live (seed 15)
 
 Check each claim against its source page or review, then fill in the verdict. Pass: 15 of 15.
 
 | # | From | Claim | Source or review | Verdict (yes / no) |
 |---|---|---|---|---|
-| 1 | reply E05-09 | Go to the 'Profile' section in the Groww app and select 'Bank and AutoPay.' Choose your bank account for AutoPay, click on 'Set Up AutoPay' and follow the instructions. | https://groww.in/help/mutual-funds/mf-sip/how-do-monthly-installments-get-paid-automatically | |
-| 2 | reply E01-06 | The expense ratio of the HDFC Small Cap Fund Direct Plan is 0.76 for the current month (November 2026). | https://www.hdfcfund.com/mutual-funds/factsheets | |
-| 3 | reply E14-02 | No entry or exit load is levied on bonus units and units allotted on dividend reinvestment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct | |
-| 4 | reply E02-07 | As on September 30, 2025, the fund manager of HDFC Small Cap Fund is Mr. | https://files.hdfcfund.com/s3fs-public/2025-11/Common%20Equity%20KIM%20dated%20November%2028,%202025.pdf | |
-| 5 | reply E04-12 | If you later create a new SIP in the same fund, the amount will be added to the investment. | https://groww.in/help/mutual-funds/mf-sip/how-to-cancel-my-sip | |
-| 6 | reply E06-01 | Navigate to the 'Mutual Funds' section on your home screen, select the SIPs tab at the top and choose the SIP you wish to modify. | https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount | |
-| 7 | reply E01-12 | After you redeem, the amount will reflect in your bank account within 3-4 working days. | https://groww.in/help/mutual-funds/order/how-to-withdraw-redeem-4 | |
-| 8 | reply E02-09 | T day is the transaction/due date for your SIP instalment. | https://groww.in/help/mutual-funds/order/how-many-days-does-it-take-for-the-units-to-be-allocated--61 | |
-| 9 | reply E04-09 | An Account Statement includes information such as purchases, redemptions, switches, dividends, and the units allotted in the folio. | https://www.hdfcfund.com/services/consolidated-account-statement | |
-| 10 | reply E10-15 | Depending on the scheme, an exit load or tax may apply, especially if you redeem before the specified period. | https://www.amfiindia.com/uploads/AMFI_Understanding_Mutual_Funds_IAP_Booklet_Final_Website_version_860a5b77aa.pdf | |
-| 11 | explainer week_04 | The exchange transaction charge is NSE: 0.00307% and BSE: 0.00375% on buys and sells. | https://groww.in/pricing, https://groww.in/help/mutual-funds/order/are-there-any-charges-for-withdrawing-redeeming | |
-| 12 | pulse week_03 | Quote: "Verify Now banner keeps asking me to redo KYC, support gives no reason." | review dc2179f6959f9c3d | |
-| 13 | explainer week_06 | Once you place the request to cancel the SIP, it cannot be undone. | https://groww.in/help/mutual-funds/mf-sip/how-to-cancel-my-sip, https://groww.in/help/mutual-funds/order/can-i-pause-sip-for-next-month | |
-| 14 | explainer week_10 | An SIP installment may fail if Groww AutoPay is not set up, if the bank account has insufficient balance, or if the SIP is linked to an unapproved AutoPay. | https://groww.in/help/mutual-funds/order/why-did-my-installment-fail--25, https://groww.in/help/mutual-funds/mf-sip/how-do-monthly-installments-get-paid-automatically | |
-| 15 | pulse week_03 | Quote: "the app hangs every single time I open the portfolio screen." | review 54760b426b3dadf1 | |
+| 1 | reply E10-02 | The redemption amount will reflect in your bank account within 3-4 working days. | https://groww.in/help/mutual-funds/order/how-to-withdraw-redeem-4 | |
+| 2 | reply E02-01 | The benchmark of the HDFC Mid Cap Fund is the NIFTY MIDCAP 150(TRI). | https://www.hdfcfund.com/mutual-funds/factsheets | |
+| 3 | reply E06-01 | Navigate to the Mutual Funds section on your home screen, select the SIPs tab at the top, and choose the SIP you wish to modify. | https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount | |
+| 4 | reply E09-02 | An exit load of 1.00% is payable if units are redeemed or switched out within 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct | |
+| 5 | reply E14-02 | The exit load on the HDFC Mid Cap Fund is 1.00% if units are redeemed or switched out within 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct | |
+| 6 | reply E14-02 | No exit load is payable if units are redeemed or switched out after 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct | |
+| 7 | reply E11-02 | The minimum investment required for the HDFC ELSS Tax Saver scheme is ₹500. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct | |
+| 8 | reply E09-02 | No exit load is payable if units are redeemed or switched out after 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct | |
+| 9 | reply E06-01 | Tap 'Change Amount/Date', update the amount as needed, then click 'Save Changes', review your changes and click 'Confirm'. | https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount | |
+| 10 | reply E13-03 | The inception date of the HDFC Small Cap Fund is April 03, 2008. | https://www.hdfcfund.com/mutual-funds/factsheets | |
+| 11 | explainer week_03 | Incomplete Aadhaar verification. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | |
+| 12 | pulse week_03 | Quote: "Raised a ticket about my KYC four days ago and still no reply from support. Using the app for 2 years." | review 6a3dc603dce6e442 | |
+| 13 | explainer week_03 | Unverified contact details. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | |
+| 14 | explainer week_03 | Click on 'Verify Now' in the message board. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | |
+| 15 | pulse week_03 | Quote: "Support was okay, the problem is my SIP installment keeps failing every month." | review 5336eff0178932c6 | |
 
 Signed off by: ____________  Date: ____________
 
@@ -99,7 +99,11 @@ Signed off by: ____________  Date: ____________
 | 2026-12-22-validation-rehearsal-5 | rehearsal (Claude stand-in; not the app's score) | validation | 2026-12-21 07:57 IST | 18 of 25 |
 | 2026-12-22-handover-recheck | rehearsal (Claude stand-in; not the app's score) | 10 re-checked | 2026-12-21 17:17 IST | 2 of 25 |
 | 2026-12-22-calibration-recheck | rehearsal (Claude stand-in; not the app's score) | 7 re-checked | 2026-12-21 22:36 IST | 1 of 25 |
-| 2026-12-21-smoke | smoke | validation | 2026-12-21 23:11 IST | 17 of 25 |
 | 2026-12-22-validation-rehearsal-6 | rehearsal (Claude stand-in; not the app's score) | validation | 2026-12-22 00:16 IST | 21 of 25 |
+| 2026-12-22-validation-live | live (Groq models) | validation | 2026-12-22 04:26 IST | 16 of 25 |
+| 2026-12-22-day1-fix-rehearsal | rehearsal (Claude stand-in; not the app's score) | 2 re-checked | 2026-12-22 04:35 IST | 6 of 25 |
+| 2026-12-22-validation-live-rerun | live (Groq models) | 2 re-checked | 2026-12-22 04:36 IST | 2 of 25 |
+| 2026-12-22-orchestrator-v3-rehearsal | rehearsal (Claude stand-in; not the app's score) | 21 re-checked | 2026-12-22 04:45 IST | 7 of 25 |
+| 2026-12-22-validation-live-rerun-2 | live (Groq models) | 1 re-checked | 2026-12-22 04:45 IST | 6 of 25 |
 
 What each run found and changed is in `evals/findings.yaml`, shown on the Evals screen and the public results page.
