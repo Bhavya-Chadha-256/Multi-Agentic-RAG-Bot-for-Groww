@@ -101,3 +101,10 @@ def test_spaced_lowercase_words_are_not_taken_for_pan() -> None:
         Scrubber().scrub("since 2023 I have used this app daily").text
         == "since 2023 I have used this app daily"
     )
+
+
+def test_e23_a_phone_or_aadhaar_written_with_dots_is_scrubbed() -> None:  # found by the weekly rehearsal
+    from pulse.privacy.scrub import Scrubber
+
+    scrubbed = Scrubber().scrub("Call 9345.678.120 or check Aadhaar 2345.6789.0123").text
+    assert "9345" not in scrubbed and "[phone]" in scrubbed and "[aadhaar]" in scrubbed

@@ -17,6 +17,7 @@ from agents.schemas import ReplanOut, SufficiencyOut
 from pulse.llm.schema import DailyBudgetExhausted, LLMError, LLMRequest
 from rag.agentic import Move, Query
 from rag.retriever import RetrievedChunk
+from rag.schemes import NAMES as SCHEME_NAMES
 
 SUFFICIENCY_CHARS = 500  # about 120 tokens a passage keeps the check near its 600-token budget
 
@@ -29,6 +30,7 @@ class LLMPlanner:
     def enough(self, question: str, chunks: list[RetrievedChunk]) -> bool:
         passages = [
             {"id": chunk.chunk_id, "text": trim(chunk.content, question, SUFFICIENCY_CHARS)}
+            | ({"scheme": SCHEME_NAMES[chunk.fund]} if chunk.fund in SCHEME_NAMES else {})
             for chunk in chunks
         ]
         user = json.dumps({"question": question, "passages": passages}, ensure_ascii=False)

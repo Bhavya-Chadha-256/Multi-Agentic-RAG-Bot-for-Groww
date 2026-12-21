@@ -24,8 +24,11 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.IGNORECASE),
     ),  # unspaced only: spaced + any case hits prose
     ("ifsc", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")),
-    ("aadhaar", re.compile(r"(?<!\d)[2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4}(?!\d)")),
-    ("phone", re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9](?:[\s-]?\d){9}(?!\d)")),  # any 1-char grouping
+    ("aadhaar", re.compile(r"(?<!\d)[2-9]\d{3}[\s.-]?\d{4}[\s.-]?\d{4}(?!\d)")),
+    (
+        "phone",
+        re.compile(r"(?<!\d)(?:\+?91[\s.-]?)?[6-9](?:[\s.-]?\d){9}(?!\d)"),
+    ),  # any 1-char grouping, dots too
     ("account", re.compile(r"(?<!\d)\d{9,18}(?!\d)")),
 )
 DIGIT_KINDS = frozenset({"aadhaar", "phone", "account"})
