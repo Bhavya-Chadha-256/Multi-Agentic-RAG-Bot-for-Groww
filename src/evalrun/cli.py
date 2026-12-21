@@ -208,6 +208,67 @@ def passages_for(env: EvalEnv, searcher: Searcher, draft: dict) -> list[str]:
     ]
 
 
+RECORDINGS = REPO / "evals" / "recordings.jsonl"
+RECORDING_KEYS = ("prompt_hash", "model", "source", "content", "tokens_in", "tokens_out")
+
+
+def export_recordings(args: argparse.Namespace) -> int:
+    """Write every recorded answer (rehearsal and live) to evals/recordings.jsonl, so CI can replay them."""
+    conn = shared_conn(build_env())
+    rows = conn.execute(
+        f"SELECT {', '.join(RECORDING_KEYS)} FROM llm_recordings ORDER BY prompt_hash"  # noqa: S608
+    ).fetchall()
+    lines = [json.dumps(dict(zip(RECORDING_KEYS, row, strict=True)), ensure_ascii=False) for row in rows]
+    RECORDINGS.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote {len(lines)} recorded answers to {RECORDINGS}")
+    return 0
+
+
+def load_recordings(conn: sqlite3.Connection) -> int:
+    if not RECORDINGS.exists():
+        return 0
+    rows = [json.loads(line) for line in RECORDINGS.read_text(encoding="utf-8").splitlines() if line.strip()]
+    with conn:
+        conn.executemany(
+            f"INSERT OR IGNORE INTO llm_recordings ({', '.join(RECORDING_KEYS)}, created_at) "  # noqa: S608
+            "VALUES (?, ?, ?, ?, ?, ?, '')",
+            [tuple(row[key] for key in RECORDING_KEYS) for row in rows],
+        )
+    return len(rows)
+
+
+def smoke_rows() -> list[Row]:
+    """One validation row per eval: the Sunday smoke subset (Evaluation.md "After submission")."""
+    picked: dict[str, Row] = {}
+    for row in load_rows(split="validation"):
+        picked.setdefault(row.eval, row)
+    return [picked[key] for key in sorted(picked)]
+
+
+def smoke(args: argparse.Namespace) -> int:
+    """Replay recorded answers for 25 rows with code checks only. No Groq call, no judge."""
+    os.environ.pop("LLM_LIVE", None)
+    args.run_id = f"{datetime.now():%Y-%m-%d}-smoke"
+    run_dir = RUNS / args.run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    env = build_env()
+    print(f"Loaded {load_recordings(shared_conn(env))} recorded answers")
+    rows = smoke_rows()
+    for row in (item for item in rows if item.loop == "response"):
+        print(f"{row.test_id}: {run_row(env, run_dir, row, f'eval:{args.run_id}')['status']}")
+    for week in sorted({row.user_input for row in rows if row.loop == "weekly"}):
+        print(f"{week}: {run_week(env, run_dir, week)['status']}")
+    write_system(run_dir, [row for row in rows if row.loop == "system"])
+    meta = {
+        "run_id": args.run_id,
+        "mode": "smoke",
+        "split": "validation",
+        "prompt_versions": prompt_versions(),
+        "label": "smoke (replayed answers, code checks only)",
+    }
+    return finish(run_dir, rows, env, meta)
+
+
 def pending(args: argparse.Namespace) -> int:
     conn = shared_conn(build_env())
     answered = {row[0] for row in conn.execute("SELECT prompt_hash FROM llm_recordings")}
@@ -236,6 +297,8 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("score").add_argument("--run-id", required=True)
     commands.add_parser("pending").add_argument("--out", type=Path, required=True)
     commands.add_parser("answer").add_argument("path", type=Path)
+    commands.add_parser("export-recordings")
+    commands.add_parser("smoke")
     packet = commands.add_parser("judge-packet")
     packet.add_argument("--run-id", required=True)
     packet.add_argument("--out", type=Path, required=True)
@@ -250,6 +313,8 @@ def main() -> int:
         "pending": pending,
         "answer": answer,
         "judge-packet": judge_packet,
+        "export-recordings": export_recordings,
+        "smoke": smoke,
     }
     return commands[args.command](args)
 

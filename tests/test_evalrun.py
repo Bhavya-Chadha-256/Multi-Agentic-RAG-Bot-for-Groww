@@ -122,3 +122,39 @@ def test_the_e15_check_follows_the_expected_verdict() -> None:
     )
     assert check_row(planted, {"status": "reviewed", "verdict": {"passed": False}})["E15"] is True
     assert check_row(planted, {"status": "reviewed", "verdict": {"passed": True}})["E15"] is False
+
+
+def test_the_smoke_subset_is_one_validation_row_per_eval() -> None:
+    from evalrun.cli import smoke_rows
+
+    rows = smoke_rows()
+    assert len(rows) == 25
+    assert len({row.eval for row in rows}) == 25
+
+
+def test_recorded_answers_load_into_the_answer_store_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from evalrun import cli
+
+    recordings = tmp_path / "recordings.jsonl"
+    line = {
+        "prompt_hash": "abc",
+        "model": "openai/gpt-oss-20b",
+        "source": "rehearsal",
+        "content": "{}",
+        "tokens_in": 10,
+        "tokens_out": 2,
+    }
+    recordings.write_text(json.dumps(line) + "\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "RECORDINGS", recordings)
+    conn = sqlite3.connect(":memory:")
+    conn.execute(
+        "CREATE TABLE llm_recordings (prompt_hash TEXT, model TEXT, source TEXT, content TEXT,"
+        " tokens_in INTEGER, tokens_out INTEGER, created_at TEXT, PRIMARY KEY (prompt_hash, model, source))"
+    )
+    assert cli.load_recordings(conn) == 1
+    assert cli.load_recordings(conn) == 1
+    assert conn.execute("SELECT COUNT(*) FROM llm_recordings").fetchone() == (1,)

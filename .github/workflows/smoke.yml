@@ -1,0 +1,33 @@
+# Sunday eval smoke, 09:00 IST: 25 validation rows (one per eval) on replayed answers, code checks only.
+# No Groq call (LLM_LIVE is off and the client refuses live calls) and no judge. Reads pipeline.db; writes nothing back.
+name: Eval smoke
+on:
+  schedule:
+    - cron: "30 3 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the data repo (read only)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data-repo
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra eval --extra corpus
+      - name: Run the smoke subset
+        env:
+          LLM_LIVE: "off"
+          EVAL_PIPELINE: data-repo/pipeline.db
+        run: uv run python -m evalrun.cli smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-smoke
+          path: evals/runs/*-smoke/summary.json
