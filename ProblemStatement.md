@@ -143,9 +143,9 @@ Repeated questions flow from the response loop into the weekly pulse, and approv
 
 The weekly loop runs without manual steps from trigger to approval gate (must). Two scheduled jobs drive it.
 
-Daily job, 06:30 IST: fetch only reviews newer than the newest one stored, then ingest and scrub them and classify them on gpt-oss-20b. Older reviews are never fetched again. If the day’s budget runs out, the next run resumes from the cache.
+Daily job, 06:47 IST (off the hour, where GitHub's scheduler is less likely to delay or drop it): fetch only reviews newer than the newest one stored, then ingest and scrub them and classify them on gpt-oss-20b. Older reviews are never fetched again. If the day’s budget runs out, the next run resumes from the cache.
 
-Weekly job, Monday 08:00 IST, for the ISO week that just ended:
+Weekly job, Monday 07:53 IST, for the ISO week that just ended:
 
 1. Rank themes. Aggregate over the 12-week window with the saved taxonomy (at most 5 themes); take the top 3 for the week (reused code).
 2. Pick quotes. Choose 3 quotes that code verifies word for word against stored reviews (reused code). Reviews flagged by the prompt-injection guard are never quoted.

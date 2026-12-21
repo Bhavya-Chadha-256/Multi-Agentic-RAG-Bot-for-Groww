@@ -193,10 +193,10 @@ Two jobs drive it. The steps and limits are in the problem statement under *Week
 
 ```mermaid
 flowchart LR
-  subgraph Daily["Daily job, 06:30 IST"]
+  subgraph Daily["Daily job, 06:47 IST"]
     F[Fetch newer reviews] --> S[Ingest and scrub] --> C[Classify]
   end
-  subgraph Weekly["Weekly job, Monday 08:00 IST"]
+  subgraph Weekly["Weekly job, Monday 07:53 IST"]
     R[1 Rank themes] --> Q[2 Pick quotes] --> G[3 Pull repeated questions]
     G --> N[4 Name the confusion] --> P[5 Compose and validate pulse]
     P --> E[6 Write explainer] --> T[7 Store trend counts] --> W[8 Stop: awaiting approval]

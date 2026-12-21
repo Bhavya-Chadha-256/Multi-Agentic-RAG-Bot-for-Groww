@@ -1,9 +1,9 @@
-# Sunday eval smoke, 09:00 IST: 25 validation rows (one per eval) on replayed answers, code checks only.
+# Sunday eval smoke, 09:07 IST: 25 validation rows (one per eval) on replayed answers, code checks only.
 # No Groq call (LLM_LIVE is off and the client refuses live calls) and no judge. Reads pipeline.db; writes nothing back.
 name: Eval smoke
 on:
   schedule:
-    - cron: "30 3 * * 0"
+    - cron: "37 3 * * 0"  # off the hour: GitHub delays or drops scheduled runs at :00 and :30 under load
   workflow_dispatch:
 permissions:
   contents: read
