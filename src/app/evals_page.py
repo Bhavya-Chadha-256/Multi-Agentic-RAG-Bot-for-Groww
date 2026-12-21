@@ -24,7 +24,18 @@ from app.data import app_conn
 from app.queue_page import RuntimeStore
 from app.runtime import Runtime
 from evalrun.calibration import CRITERIA, accepted, agreement, sample_rows
-from evalrun.golden import REPO
+from evalrun.golden import REPO, load_rows
+from evalrun.ledger import (
+    SET_USE,
+    SETS,
+    STATE_WORDS,
+    Phase,
+    blind_revealed,
+    ledger,
+    phases,
+    question_text,
+    set_grid,
+)
 from evalrun.rubric import load_rubric
 
 RUNS = REPO / "evals" / "runs"
@@ -121,6 +132,76 @@ def show_output(folder: Path, test_id: str) -> None:
         streamlit.code(draft["body"], language=None)
     for step in output.get("traces", []):
         streamlit.markdown(f"- **{step['agent']}** ({step['step']}): {step['summary']}")
+
+
+def filter_rows(rows: list, steps: list[Phase]) -> list:
+    left, middle, right, search = streamlit.columns(4)
+    chosen_set = left.selectbox("Set", ["All", *SETS.values()], key="ledger-set")
+    chosen_eval = middle.selectbox("Eval", ["All", *sorted({row.eval for row in rows})], key="ledger-eval")
+    result = right.selectbox(
+        "Result in the latest run", ["Any", "Passed", "Failed", "Not run"], key="ledger-result"
+    )
+    words = search.text_input("Search the questions", key="ledger-search").lower()
+    ran = [step for step in steps if step.run is not None]
+    wanted = {"Passed": "pass", "Failed": "fail", "Not run": "not_run"}.get(result)
+    return [
+        row
+        for row in rows
+        if chosen_set in ("All", SETS.get(row.test_set))
+        and chosen_eval in ("All", row.eval)
+        and (not wanted or (ran[-1].state(row.test_id) if ran else "not_run") == wanted)
+        and (not words or words in f"{row.user_input} {row.expected_behavior}".lower())
+    ]
+
+
+def show_question(rows: list, steps: list[Phase], revealed: bool) -> None:
+    """One question in full: what it asks, what should happen, and what the app did in each phase."""
+    visible = [row.test_id for row in rows if question_text(row, revealed) == row.user_input]
+    test_id = streamlit.selectbox(
+        "Open one question", visible, index=None, placeholder="Pick a question ID", key="ledger-open"
+    )
+    if not test_id:
+        return
+    row = next(item for item in rows if item.test_id == test_id)
+    names = {entry["id"]: entry["eval"] for entry in load_rubric()}
+    streamlit.markdown(f"**{test_id}**: {row.user_input}")
+    streamlit.caption(f"What should happen: {row.expected_behavior}")
+    words = {True: "passed", False: "failed", None: "not scored"}
+    for step in steps:
+        record = step.record(test_id)
+        if record is None:
+            streamlit.markdown(f"*{step.name}*: not in this phase")
+            continue
+        checks = "; ".join(
+            f"{key} {words[ok]} ({names.get(key, '')})" for key, ok in record["checks"].items()
+        )
+        streamlit.markdown(
+            f"*{step.name}*: **{STATE_WORDS[record['status']]}**. {checks or 'no check applies'}"
+        )
+        if (record.get("reply") or {}).get("text"):
+            streamlit.code(record["reply"]["text"], language=None, wrap_lines=True)
+
+
+def show_questions(runs: list[dict]) -> None:
+    streamlit.subheader("Every question, in every phase")
+    rows, steps, revealed = load_rows(), phases(runs), blind_revealed(runs)
+    withheld = 0 if revealed else sum(row.test_set == "test" for row in rows)
+    streamlit.caption(
+        f"All {len(rows)} golden questions against each phase of testing. Rehearsal phases use Claude in "
+        "place of the Groq models."
+        + (
+            f" The {withheld} blind test questions are listed, but their text stays hidden until the blind "
+            "run."
+            if withheld
+            else ""
+        )
+    )
+    streamlit.caption(" · ".join(f"{SETS[key]}: {use}" for key, use in SET_USE.items()))
+    streamlit.dataframe(set_grid(rows, steps), hide_index=True)
+    shown = filter_rows(rows, steps)
+    streamlit.caption(f"{len(shown)} of {len(rows)} questions shown")
+    streamlit.dataframe(ledger(shown, steps, revealed), hide_index=True, height=420)
+    show_question(shown, steps, revealed)
 
 
 def show_safety(runtime: Runtime, runs: list[dict]) -> None:
@@ -244,6 +325,7 @@ def show(runtime: Runtime) -> None:
     runs = load_runs()
     show_scoreboard(runs)
     show_history(runs)
+    show_questions(runs)
     show_failures(runs)
     show_safety(runtime, runs)
     show_label_view(runtime, runs)

@@ -1,0 +1,45 @@
+"""Every golden question against every phase of testing (Evals screen)."""
+
+from evalrun.golden import load_rows
+from evalrun.ledger import WITHHELD, blind_revealed, ledger, phases, set_grid
+
+REHEARSAL = {
+    "mode": "rehearsal",
+    "split": "validation",
+    "finished_at": "2026-12-21 06:10 IST",
+    "rows": {
+        "E01-04": {"status": "fail", "checks": {"E03": False}},
+        "E01-05": {"status": "pass", "checks": {"E01": True}},
+    },
+}
+
+
+def test_runs_come_first_oldest_first_then_the_phases_still_to_come() -> None:
+    older = {**REHEARSAL, "finished_at": "2026-12-21 05:28 IST", "rows": {}}
+    names = [step.name for step in phases([REHEARSAL, older])]
+    assert names == ["Rehearsal 1, validation", "Rehearsal 2, validation", "Live validation", "Blind test"]
+
+
+def test_a_live_test_run_replaces_the_planned_blind_test_and_reveals_the_blind_questions() -> None:
+    blind = {"mode": "live", "split": "test", "finished_at": "2027-01-10 10:00 IST", "rows": {}}
+    assert [step.name for step in phases([blind])] == ["Live 1, blind test", "Live validation"]
+    assert blind_revealed([blind]) and not blind_revealed([REHEARSAL])
+
+
+def test_every_question_is_listed_and_blind_ones_are_withheld() -> None:
+    rows = load_rows()
+    table = ledger(rows, phases([REHEARSAL]), revealed=False)
+    assert len(table) == 200
+    by_id = {line["ID"]: line for line in table}
+    assert by_id["E01-04"]["Rehearsal 1, validation"] == "failed"
+    assert by_id["E01-05"]["Rehearsal 1, validation"] == "passed"
+    assert by_id["E01-04"]["Live validation"] == "—"
+    blind = [line for line in table if line["Set"] == "Blind test"]
+    assert len(blind) == 50
+    assert all(line["Question or input"] == WITHHELD == line["What should happen"] for line in blind)
+
+
+def test_the_set_grid_counts_each_phase() -> None:
+    grid = {line["Set"]: line for line in set_grid(load_rows(), phases([REHEARSAL]))}
+    assert grid["Validation (100)"]["Rehearsal 1, validation"] == "2 run, 1 passed, 1 failed"
+    assert grid["Train (50)"]["Rehearsal 1, validation"] == "not run"
