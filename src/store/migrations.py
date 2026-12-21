@@ -319,6 +319,18 @@ CREATE TABLE IF NOT EXISTS change_log (
 )
 """
 
+APP_007_JUDGE_LABELS = """
+CREATE TABLE IF NOT EXISTS judge_labels (
+    run_id TEXT NOT NULL,
+    test_id TEXT NOT NULL,
+    faithful INTEGER NOT NULL,
+    answers INTEGER NOT NULL,
+    compliant INTEGER NOT NULL,
+    labelled_at TEXT NOT NULL,
+    PRIMARY KEY (run_id, test_id)
+)
+"""
+
 MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
     DbFile.APP: (
         APP_001_HEARTBEATS,
@@ -327,6 +339,7 @@ MIGRATIONS: dict[DbFile, tuple[str, ...]] = {
         APP_004_QUESTIONS,
         APP_005_EXPLAINERS,
         APP_006_INSIGHTS,
+        APP_007_JUDGE_LABELS,
     ),
     DbFile.PIPELINE: (
         LLM_CALLS,
