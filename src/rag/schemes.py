@@ -21,7 +21,15 @@ OURS = {
     "hdfc_elss": r"HDFC\s+ELSS\s+Tax\s*[Ss]aver|HDFC\s+TaxSaver|HDFC\s+Long\s+Term\s+Advantage|\(HETS\)",
 }
 OUR_PATTERNS = {fund: re.compile(pattern, re.IGNORECASE) for fund, pattern in OURS.items()}
-ANY_SCHEME = re.compile(r"HDFC\s+(?:[A-Z0-9][\w&-]*\s+){0,6}?(?:Fund|FoF|ETF|Saver)\b")
+ANY_SCHEME = re.compile(r"HDFC\s+(?:[A-Z0-9][\w&-]*\s+){0,6}?(?:Fund|FoF|ETF|Saver)\b", re.IGNORECASE)
+SECTION_START = re.compile(r"Date\s+Of\s+Inception", re.IGNORECASE)  # each factsheet scheme page opens so
+BENCHMARKS = {  # benchmarks that name one of our five; the NIFTY 500 (Flexi Cap and ELSS) decides nothing
+    "hdfc_mid_cap": re.compile(r"midcap\s*150", re.IGNORECASE),
+    "hdfc_small_cap": re.compile(
+        r"(?:bse\s*250\s*)?small\s*cap\s*250|bse\s*250\s*small\s*cap", re.IGNORECASE
+    ),
+    "hdfc_large_cap": re.compile(r"nifty\s*100\b(?!\s*low)", re.IGNORECASE),
+}
 HEADING = re.compile(r"NAME\s+OF\s+(?:THE\s+)?SCHEME[^A-Za-z]{0,20}(HDFC[^\n<|()]{3,80})", re.IGNORECASE)
 NAMES = {
     "hdfc_large_cap": "HDFC Large Cap Fund",
@@ -54,6 +62,12 @@ def chunk_scheme(text: str, current: str) -> str:
     if heading:
         return scheme_of(heading.group(1))
     counts = mentioned(text)
+    if SECTION_START.search(text):  # a new scheme's page: its name, else its benchmark, else none of ours
+        named = [fund for fund in counts if fund != "other"]
+        if len(named) == 1 and "other" not in counts:
+            return named[0]
+        by_benchmark = [fund for fund, pattern in BENCHMARKS.items() if pattern.search(text)]
+        return by_benchmark[0] if len(by_benchmark) == 1 else "multiple"
     if not counts:
         return current
     ours = [fund for fund in counts if fund != "other"]

@@ -28,6 +28,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from evalrun.rubric import GROUPS, parse_rubric, parse_target  # noqa: E402, F401  (shared with the Evals screen)
+
 REPO = Path(__file__).resolve().parent.parent
 EVAL_DOC = REPO / "Evaluation.md"
 RUNS_DIR = REPO / "evals" / "runs"
@@ -56,11 +59,6 @@ GOLDEN_COLUMNS = [
     "test_set",
 ]
 
-GROUPS = {
-    "Response loop (investor questions)": "response_loop",
-    "Weekly loop (reviews to pulse)": "weekly_loop",
-    "Approval and edits": "approval_and_edits",
-}
 
 RUBRIC_HEADER = """\
 # Generated from Evaluation.md in the main project repo by
@@ -92,52 +90,6 @@ SECRET_PATTERNS = [
     ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("bearer token", re.compile(r"Bearer\s+[A-Za-z0-9._-]{20,}")),
 ]
-
-
-def parse_target(text: str) -> float:
-    """Turn a target such as '90% or more', '100%' or '0 leaks' into a minimum pass rate."""
-    percent = re.match(r"\s*(\d+)\s*%", text)
-    if percent:
-        return int(percent.group(1)) / 100
-    if re.match(r"\s*0\b", text):
-        return 1.0
-    raise ValueError(f"Cannot read target: {text!r}")
-
-
-def parse_eval_row(line: str, group: str) -> dict:
-    cells = [cell.strip().replace("`", "") for cell in line.strip().strip("|").split("|")]
-    if len(cells) != 6:
-        raise ValueError(f"Expected 6 columns in eval row: {line}")
-    eval_id, name, brief, grader, pass_rule, target = cells
-    return {
-        "id": eval_id,
-        "group": group,
-        "eval": name,
-        "brief": brief,
-        "grader": grader,
-        "pass_rule": pass_rule,
-        "target": target,
-        "min_rate": parse_target(target),
-    }
-
-
-def eval_rows(markdown: str) -> list[tuple[str, str]]:
-    """Return each eval table row with the group of the heading above it."""
-    rows, group = [], None
-    for line in markdown.splitlines():
-        if line.startswith("### "):
-            group = GROUPS.get(line[4:].strip())
-        if group and re.match(r"\| E\d\d \|", line):
-            rows.append((line, group))
-    return rows
-
-
-def parse_rubric(markdown: str) -> list[dict]:
-    evals = [parse_eval_row(line, group) for line, group in eval_rows(markdown)]
-    found = [entry["id"] for entry in evals]
-    if found != [f"E{number:02d}" for number in range(1, 26)]:
-        raise ValueError(f"Expected E01 to E25 in order, found: {found}")
-    return evals
 
 
 def render_rubric(evals: list[dict]) -> str:
