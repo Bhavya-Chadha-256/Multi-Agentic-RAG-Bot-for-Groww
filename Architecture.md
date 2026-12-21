@@ -272,7 +272,7 @@ flowchart LR
 |---|---|---|---|---|
 | Orchestrator | `openai/gpt-oss-20b` | Redacted question, code hints | Intent, topic, fund, confidence, rephrased question | Every question |
 | Agentic RAG | Code, plus `gpt-oss-20b` when unsure | Rephrased question, topic, fund | Up to 3 supporting chunks, or a miss with the documents searched | Fact route |
-| Reviewer | Code, then `qwen/qwen3.8-27b` | The answer and its cited chunk only | Pass, or a list of issues | Every drafted answer |
+| Reviewer | Code, then `qwen/qwen3.8-27b` | The answer, its cited chunk and the fund that chunk's section is about | Pass, or a list of issues | Every drafted answer |
 
 The drafter (`openai/gpt-oss-120b`) is a step, not an agent: it makes no decisions. It returns up to 3 sentences and one chunk ID as JSON, and code renders the reply, the source line and the footer.
 

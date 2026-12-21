@@ -20,13 +20,12 @@ from pathlib import Path
 
 from rag.index import (
     CORPUS,
-    FUND_PAGE_TYPES,
     Parsed,
     chunk_sources,
-    drop_performance,
     embedding_text,
     insert_chunks,
     text_hash,
+    without_performance,
 )
 from rag.sources import Source
 
@@ -150,7 +149,7 @@ def check_source(conn: sqlite3.Connection, source: Source, tools: Tools) -> Outc
         text = tools.parse(source, fetched.path)
     except Exception as error:  # noqa: BLE001 - an unparseable file keeps the old chunks (SRC-06)
         return mark_failed(conn, source, f"could not parse: {type(error).__name__}")
-    text = drop_performance(text) if source.type in FUND_PAGE_TYPES else text
+    text = without_performance(text, source.type)
     before = conn.execute(
         "SELECT COALESCE(SUM(LENGTH(text)), 0) FROM chunks WHERE source_id = ?", (source.id,)
     )

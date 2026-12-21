@@ -54,7 +54,11 @@ def phases(runs: list[dict]) -> list[Phase]:
         counts[mode] = counts.get(mode, 0) + 1
         kind = "Rehearsal" if mode == "rehearsal" else "Live"
         split = SETS.get(run.get("split", ""), run.get("split", "")).lower()
-        named.append(Phase(f"{kind} {counts[mode]}, {split}", run.get("finished_at", ""), run))
+        name = f"{kind} {counts[mode]}, {split}"
+        if run.get("only"):  # a targeted re-check of a few rows, not a full pass over the set
+            counts[mode] -= 1
+            name = f"{kind} re-check, {len(run['only'])} questions"
+        named.append(Phase(name, run.get("finished_at", ""), run))
     done = {(run.get("mode"), run.get("split")) for run in ordered}
     named += [Phase(name, "not run yet", None) for mode, split, name in PLANNED if (mode, split) not in done]
     return named

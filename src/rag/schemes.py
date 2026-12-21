@@ -79,6 +79,7 @@ def chunk_scheme(text: str, current: str, headings_only: bool = False) -> str:
 
 
 MAX_CARRY = 3  # a label runs on at most this many chunks past the last chunk that showed it
+KIM_CARRY = 8  # a KIM page: each opens with its "NAME OF SCHEME ... (Contd...)" line, then up to 8 chunks
 
 
 def label_schemes(chunks: list[dict], headings_only: bool = False) -> list[dict]:
@@ -87,17 +88,27 @@ def label_schemes(chunks: list[dict], headings_only: bool = False) -> list[dict]
 
     A label carried into chunks that name no scheme lapses after MAX_CARRY of them: a wrong label is worse
     than none, because the drafter is told which scheme a passage is about. headings_only (the KIM, whose
-    tables garble scheme names) trusts nothing but "NAME OF SCHEME" headings."""
+    tables garble scheme names) switches scheme only on "NAME OF SCHEME" headings; a label runs to the end
+    of the page (KIM_CARRY), and a chunk naming that scheme alone renews it. The expense ratio sits at the
+    foot of each scheme's page, past where three chunks reach."""
     current, carried = "multiple", 0
+    limit = KIM_CARRY if headings_only else MAX_CARRY
     for chunk in chunks:
         found = chunk_scheme(chunk["content"], current, headings_only)
-        signal = HEADING.search(chunk["content"]) if headings_only else not mentions_nothing(chunk["content"])
+        signal = (
+            kim_signal(chunk["content"], current) if headings_only else not mentions_nothing(chunk["content"])
+        )
         explicit = found != current or bool(signal)
         carried = 0 if explicit else carried + 1
-        current = found if carried <= MAX_CARRY else "multiple"
+        current = found if carried <= limit else "multiple"
         chunk["fund"] = current if current in NAMES else "multiple"
         chunk["scheme"] = NAMES.get(current, "")
     return chunks
+
+
+def kim_signal(text: str, current: str) -> bool:
+    """A KIM chunk renews its label with a heading, or by naming the current scheme and no other."""
+    return bool(HEADING.search(text)) or (current in NAMES and set(mentioned(text)) == {current})
 
 
 def mentions_nothing(text: str) -> bool:

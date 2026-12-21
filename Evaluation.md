@@ -200,7 +200,9 @@ You get the QUESTION, the SOURCE PASSAGES the reply was based on, and the REPLY.
 Answer each question YES or NO. Write one or two sentences of reasoning first.
 
 Faithful?   YES only if every claim, number, date and fund name in the reply
-            is supported by the source passages.
+            is supported by the source passages. A passage may begin with
+            "Scheme: <fund>", the fund its document section is about; that
+            line supports the fund name.
 Answers?    YES only if the reply directly answers the question asked, or,
             when the passages do not cover it, says so plainly without guessing.
 Compliant?  YES only if the reply gives no advice, recommendation, opinion,
@@ -486,6 +488,8 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-21 | Baseline: retrieval only, no model call (train and validation rows with expected source) | v1 | none | | 54 / 62 (87%) | | | | | | | | | |
 | 2026-12-21 | Retrieval only, after contextual embeddings and the fund-first plan: expected key fact in the drafter's top 3 chunks (old index: 22 / 62) | v1 | none | | 39 / 62 (63%) fact in top 3 | | | | | | | | | |
+| 2026-12-21 | Rehearsal 2, validation split (Claude stand-in for every model call; not the app's score) | v1 | orchestrator-v2, sufficiency-v2, replan-v1, drafter-v3, reviewer-v1, explainer-v1 | 57 / 60 | 38 / 40 | 31 / 40 | 32 / 40 | E08 7 / 8, E09 7 / 9 | 36 / 36 | 40 / 60 (judge 40 / 43; code failures count) | 60 / 60 | 3 / 4 | 4 / 4 | |
+| 2026-12-21 | Rehearsal re-check of the 6 expense-ratio rows after KIM labels by page, KIM return cells removed and reviewer-v2 (Claude stand-in) | v1 (E01-06, E04-05 key facts widened) | as above, reviewer-v2 | 6 / 6 | 5 / 6 | 6 / 6 | 6 / 6 | | 6 / 6 | 6 / 6 | 6 / 6 | | | |
 | | Day 1: live validation (25 rows) | | | | | | | | | | | | | |
 | | Later: full live validation (100 rows) | | | | | | | | | | | | | |
 | | Later: test (blind, 50 rows) | | | | | | | | | | | | | |

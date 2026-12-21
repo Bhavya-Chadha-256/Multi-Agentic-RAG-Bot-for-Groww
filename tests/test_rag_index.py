@@ -151,3 +151,40 @@ def test_a_page_without_embedded_answer_gives_nothing(tmp_path) -> None:
     plain = tmp_path / "01.html"
     plain.write_text("<html><body><p>Plain page</p></body></html>", encoding="utf-8")
     assert embedded_answer(plain) == ""
+
+
+KIM_CELLS = [
+    "NAME OF SCHEME  HDFC Small Cap Fund (HSCF)  (Contd...)",
+    "Returns for last 1 year  -1.56  -9.75 120.00% 103.34%",
+    "^ Past performance may or may not be sustained in the future 40.00% 34.35%",
+    "140.00% 127.45%",
+    "#BSE 250 SmallCap Index (TRI)  0.00%",
+    "Expenses of the Scheme Exit Load :",
+    "an Exit Load of 1.00% is payable if Units are redeemed within 1 year",
+    "• Regular Plan : 1.58%  p.a.",
+    "• Direct Plan : 0.68%  p.a.",
+    "objective of the Scheme will be achieved. No guaranteed returns are being offered under the Scheme.",
+]
+KIM_ROW = "<br>".join(KIM_CELLS)
+
+
+def test_rte_15_kim_returns_cells_go_and_its_facts_stay() -> None:
+    from rag.index import without_performance
+
+    kept = without_performance(KIM_ROW, "kim")
+    assert "Returns for last" not in kept and "Past performance" not in kept and "140.00%" not in kept
+    for fact in (
+        "HDFC Small Cap Fund (HSCF)",
+        "Exit Load of 1.00%",
+        "Regular Plan : 1.58%",
+        "Direct Plan : 0.68%",
+        "BSE 250 SmallCap Index (TRI)",
+        "No guaranteed returns",
+    ):
+        assert fact in kept
+
+
+def test_only_fund_pages_and_the_kim_are_filtered() -> None:
+    from rag.index import without_performance
+
+    assert without_performance(KIM_ROW, "amfi_guide") == KIM_ROW

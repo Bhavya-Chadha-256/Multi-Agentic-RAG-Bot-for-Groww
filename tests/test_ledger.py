@@ -43,3 +43,10 @@ def test_the_set_grid_counts_each_phase() -> None:
     grid = {line["Set"]: line for line in set_grid(load_rows(), phases([REHEARSAL]))}
     assert grid["Validation (100)"]["Rehearsal 1, validation"] == "2 run, 1 passed, 1 failed"
     assert grid["Train (50)"]["Rehearsal 1, validation"] == "not run"
+
+
+def test_a_targeted_re_check_is_named_as_such_and_not_numbered() -> None:
+    recheck = {**REHEARSAL, "finished_at": "2026-12-21 07:00 IST", "only": ["E01-04", "E01-05"]}
+    later = {**REHEARSAL, "finished_at": "2026-12-22 07:00 IST"}
+    names = [step.name for step in phases([REHEARSAL, recheck, later])][:3]
+    assert names == ["Rehearsal 1, validation", "Rehearsal re-check, 2 questions", "Rehearsal 2, validation"]

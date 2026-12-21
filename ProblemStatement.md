@@ -207,7 +207,7 @@ Each incoming question becomes one draft in the queue, processed as soon as it i
    6. Replan on a miss (LLM). After a failed round, the agent picks the next move: another source, a rewritten query, or stop. The LLM plans only when the default plan has failed.
    7. Stop. After 3 failed rounds, use the fallback template, naming every document searched (the nutrition bot’s corpus-miss path).
 5. Draft (drafter). Sends at most 3 supporting chunks, each trimmed to about 250 tokens around its best-matching sentences. Returns JSON: up to 3 answer sentences and one citation chunk ID. A Pydantic schema check runs on the output, with one retry on invalid JSON. Code renders the reply.
-6. Review (reviewer agent). The code checks under Guardrails always run. The LLM check runs on qwen3.8-27b, a different model family from the drafter, and sees only the answer and its cited chunk. On failure, the drafter rewrites once with the issues. A second failure becomes the fallback template with the flag “Could not verify”.
+6. Review (reviewer agent). The code checks under Guardrails always run. The LLM check runs on qwen3.8-27b, a different model family from the drafter, and sees only the answer, its cited chunk and the fund that chunk's section is about (the KIM names a fund only in section headings). On failure, the drafter rewrites once with the issues. A second failure becomes the fallback template with the flag “Could not verify”.
 
 ### Orchestrator output
 
@@ -613,7 +613,7 @@ Every runtime LLM call goes to the Groq free tier, with no paid fallback. The ap
 1. Code before any LLM call. Redaction, the scope guard, routing, the relevance gate and every validator are plain code. As in the nutrition bot, a blocked question never reaches search, and a corpus miss never reaches generation.
 2. Call an LLM only when code is unsure: the sufficiency check only in the grey band between the two thresholds, and replanning only after a failed round. The orchestrator is the one exception: it runs on every question, because the brief has it route every query.
 3. Small models for small jobs (orchestrator, sufficiency check and replanning on gpt-oss-20b; the reviewer on qwen3.8-27b). The large model is used only for the drafter, pulse, explainer and comparison. Groq’s limits apply per model, so spreading stages across models also spreads the daily budget.
-4. Trim the context: at most 3 chunks of about 250 tokens each for the drafter; the reviewer sees only the answer and its cited chunk; a comparison gets at most 5 samples per theme per period, each cut to 40 words.
+4. Trim the context: at most 3 chunks of about 250 tokens each for the drafter; the reviewer sees only the answer, its cited chunk and that chunk's fund; a comparison gets at most 5 samples per theme per period, each cut to 40 words.
 5. Short prompts: one system prompt per agent, under 300 tokens. At most 2 edit examples of under 120 tokens each. Short JSON keys, tight max_tokens, low reasoning_effort on gpt-oss models, and include_reasoning: false.
 6. Reuse before recomputing: the answer cache, active explainers, the existing classification cache, saved comparisons, and eval results cached by case, prompt version and model.
 7. Spread work over time: classify new reviews daily, not weekly. Rehearse evals with Claude standing in for the models; spend no Groq before day 1.

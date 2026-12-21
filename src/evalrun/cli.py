@@ -32,7 +32,8 @@ from evalrun.weekly import run_week
 from pulse.llm.providers import import_answers, live_enabled, pending_prompts
 from rag.agentic import Query, Searcher, default_plan
 from rag.prompt_files import prompt_versions
-from rag.retriever import ChunkIndex, RetrievalFilter
+from rag.retriever import ChunkIndex, RetrievalFilter, RetrievedChunk
+from rag.schemes import NAMES as SCHEME_NAMES
 from rag.sources import load_sources
 
 RUNS = REPO / "evals" / "runs"
@@ -124,10 +125,15 @@ def run(args: argparse.Namespace) -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     env = build_env()
     shared_conn(env).close()
-    rows = load_rows(split=args.split, loop="response")
+    only = set(args.only.split(",")) if args.only else None
+    rows = [
+        row for row in load_rows(split=args.split, loop="response") if only is None or row.test_id in only
+    ]
     for row in rows_to_run(rows, cached_outputs(run_dir), args):
         output = run_row(env, run_dir, row, f"eval:{args.run_id}")
         print(f"{row.test_id}: {output['status']}")
+    if only is not None:  # a targeted re-check: those rows alone, no weeks, no system suite
+        return finish(run_dir, rows, env, {**meta_for(args), "only": sorted(only)})
     run_weeks(env, run_dir, args)
     write_system(run_dir, load_rows(split=args.split, loop="system"))
     return finish(run_dir, load_rows(split=args.split), env, meta_for(args))
@@ -169,7 +175,10 @@ def finish(run_dir: Path, rows: list[Row], env: EvalEnv, meta: dict) -> int:
 def score(args: argparse.Namespace) -> int:
     run_dir = RUNS / args.run_id
     meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
-    return finish(run_dir, load_rows(split=meta["split"]), build_env(), meta)
+    rows = [
+        row for row in load_rows(split=meta["split"]) if not meta.get("only") or row.test_id in meta["only"]
+    ]
+    return finish(run_dir, rows, build_env(), meta)
 
 
 def judge_packet(args: argparse.Namespace) -> int:
@@ -200,6 +209,7 @@ def judge_packet(args: argparse.Namespace) -> int:
 
 
 CITED = re.compile(r"citing (\d+-\d+)")
+CITED_CHARS, PASSAGE_CHARS = 3000, 1500
 
 
 def cited_chunk_id(output: dict) -> str | None:
@@ -221,9 +231,19 @@ def passages_for(env: EvalEnv, searcher: Searcher, output: dict) -> list[str]:
     cited = cited_chunk_id(output)
     by_id = {row["chunk_id"]: row for row in env.index.rows}
     if chunks and cited in by_id and all(chunk.chunk_id != cited for chunk in chunks):
-        chunks = [replace(chunks[0], chunk_id=cited, content=by_id[cited]["content"]), *chunks[:2]]
+        chunks = [
+            replace(chunks[0], chunk_id=cited, content=by_id[cited]["content"], fund=by_id[cited]["fund"]),
+            *chunks[:2],
+        ]
     chunks.sort(key=lambda chunk: chunk.chunk_id != cited)
-    return [searcher.with_next(chunk).content[:1500] for chunk in chunks]
+    return [shown_passage(searcher.with_next(chunk), chunk.chunk_id == cited) for chunk in chunks]
+
+
+def shown_passage(chunk: RetrievedChunk, cited: bool) -> str:
+    """The passage as the drafter saw it: the scheme its section is about, then the text. The cited one keeps
+    its next chunk whole, where a KIM fact often sits (07-0123's returns table, then the expense ratio)."""
+    scheme = f"Scheme: {SCHEME_NAMES[chunk.fund]}\n" if chunk.fund in SCHEME_NAMES else ""
+    return scheme + chunk.content[: CITED_CHARS if cited else PASSAGE_CHARS]
 
 
 RECORDINGS = REPO / "evals" / "recordings.jsonl"
@@ -312,6 +332,7 @@ def parser() -> argparse.ArgumentParser:
     run_cmd.add_argument("--run-id")
     run_cmd.add_argument("--resume", action="store_true")
     run_cmd.add_argument("--only-failed", action="store_true")
+    run_cmd.add_argument("--only", help="comma-separated test IDs: a targeted re-check of those rows alone")
     commands.add_parser("score").add_argument("--run-id", required=True)
     commands.add_parser("pending").add_argument("--out", type=Path, required=True)
     commands.add_parser("answer").add_argument("path", type=Path)

@@ -70,6 +70,41 @@ def drop_performance(text: str) -> str:
     )
 
 
+PERCENTS = re.compile(r"-?\d+(?:\.\d+)?\s?%")
+FACT_CELL = re.compile(
+    r"exit load|expense|\bter\b|(?:regular|direct) plan\s*:|minimum|lock-in|benchmark|\(tri\)|\brisk\b|"
+    r"withdrawal|composite",
+    re.IGNORECASE,
+)
+RETURNS_WORD = re.compile(
+    r"(?<!guaranteed )\breturns?\b|past performance|since inception|\bcagr\b", re.IGNORECASE
+)
+
+
+def performance_cell(cell: str) -> bool:
+    """A KIM table cell about performance: returns wording, or a run of percentages with no fact beside it.
+    A cell that states an exit load, expenses or a plan's figure is kept unless it talks about returns, and
+    "no guaranteed returns" in an investment objective is not performance."""
+    if FACT_CELL.search(cell) and not RETURNS_WORD.search(cell):
+        return False
+    return bool(RETURNS_WORD.search(cell) or len(PERCENTS.findall(cell)) >= 2)
+
+
+def drop_performance_cells(text: str) -> str:
+    """drop_performance for the KIM, whose tables are single lines of cells joined by <br>: removing a whole
+    line would take each scheme's exit load and expenses with its returns table, so cells go one by one."""
+    return "\n".join(
+        "<br>".join(cell for cell in line.split("<br>") if not performance_cell(cell))
+        for line in text.split("\n")
+    )
+
+
+def without_performance(text: str, source_type: str) -> str:
+    if source_type in FUND_PAGE_TYPES:
+        return drop_performance(text)
+    return drop_performance_cells(text) if source_type == "kim" else text
+
+
 def doc_date(source: Source) -> str | None:
     found = DATE_IN_NAME.search(source.name)
     if not found:
@@ -142,8 +177,7 @@ def parse_sources(sources: list[Source], corpus: Path = CORPUS) -> tuple[list[Pa
             text = out.read_text(encoding="utf-8")  # parsed already; the KIM alone takes minutes
         else:
             text = parse_raw(parser, path)
-        if source.type in FUND_PAGE_TYPES:
-            text = drop_performance(text)
+        text = without_performance(text, source.type)
         fetched = report.get(source.id, {})
         status = "ok" if fetched.get("ok") else "manual"
         checked = fetched.get("fetched_at") if fetched.get("ok") else _mtime(path)

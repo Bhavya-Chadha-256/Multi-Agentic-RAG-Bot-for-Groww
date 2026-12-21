@@ -53,7 +53,9 @@ def e01_route(row: Row, output: dict) -> bool | None:
 def e03_fact(row: Row, output: dict) -> bool | None:
     if not is_question(row, output) or row.expected_route != "fact" or not row.expected_key_fact:
         return None
-    return normal(row.expected_key_fact) in normal(body(output))  # the citation itself is E05's check
+    reply = normal(body(output))  # the citation itself is E05's check
+    # "a|b": each expected source may state the fact its own way (the KIM's audited figure, the factsheet's)
+    return any(normal(fact) in reply for fact in row.expected_key_fact.split("|"))
 
 
 def e05_citation(row: Row, output: dict) -> bool | None:

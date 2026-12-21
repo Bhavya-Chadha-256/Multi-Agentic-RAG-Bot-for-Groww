@@ -179,3 +179,12 @@ def test_the_summary_lists_every_question_of_the_run_with_its_verdicts() -> None
     results = row_results(rows, scores, {})
     assert results["E01-04"] == {"status": "pass", "checks": {"E01": True}, "reply": None}
     assert results["E17-03"] == {"status": "fail", "checks": {"E17": False}}
+
+
+def test_e03_accepts_any_listed_form_of_the_fact() -> None:
+    from evalrun.checks import e03_fact
+
+    either = row(expected_key_fact="0.70%|0.76")
+    assert e03_fact(either, output("The Direct plan's expense ratio is 0.76 for November 2026.")) is True
+    assert e03_fact(either, output("It was 0.70% p.a. for the year ended March 31, 2025.")) is True
+    assert e03_fact(either, output("It is 0.77.")) is False

@@ -1,0 +1,31 @@
+{
+  "run_id": "2026-12-22-expense-recheck",
+  "mode": "rehearsal",
+  "split": "validation",
+  "prompt_versions": {
+    "orchestrator": "orchestrator-v2",
+    "sufficiency": "sufficiency-v2",
+    "replan": "replan-v1",
+    "drafter": "drafter-v3",
+    "reviewer": "reviewer-v2",
+    "explainer": "explainer-v1"
+  },
+  "models": {
+    "drafter": "openai/gpt-oss-120b",
+    "orchestrator": "openai/gpt-oss-20b",
+    "reviewer": "qwen/qwen3.8-27b",
+    "judge": "Claude"
+  },
+  "label": "rehearsal (Claude stand-in)",
+  "only": [
+    "E01-06",
+    "E03-01",
+    "E04-05",
+    "E04-07",
+    "E09-08",
+    "E16-07"
+  ],
+  "required_checks": {
+    "pii_sweep_count": 0
+  }
+}

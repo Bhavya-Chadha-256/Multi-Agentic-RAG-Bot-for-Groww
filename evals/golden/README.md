@@ -65,3 +65,7 @@ stay comparable, and are listed here for the next version of the set.
   reviewer cannot match the draft to a passage about that fund. Cite the Flexi Cap scheme page instead.
 - **E03-04**: source 44 also states the ELSS 3-year lock-in, so it was added to the expected sources
   (`28|44`), by the rule that any source stating the fact counts.
+- **E01-06, E04-05** (expense ratio, `volatile`): both rows list the KIM and the factsheet (`7|6`) as expected
+  sources, but the key fact held only the KIM's audited FY2025 figure. The factsheet's current monthly
+  figure is also correct, and more recent, so it was added (2026-12-21): E01-06 `0.70%|0.76`, E04-05
+  `0.76%|0.68%`, by the same rule that any expected source stating the fact counts.
