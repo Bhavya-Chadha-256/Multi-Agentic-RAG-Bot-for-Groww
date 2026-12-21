@@ -176,7 +176,11 @@ def chunk_sources(parsed: list[Parsed], corpus: Path = CORPUS) -> list[dict]:
         for chunk in builder.process_document(meta):
             chunk["source"] = item.source
             document.append(chunk)
-        chunks.extend(label_schemes(document) if item.source.fund == "multiple" else document)
+        if (
+            item.source.fund == "multiple"
+        ):  # the factsheet is page-structured; the KIM is trusted by heading only
+            document = label_schemes(document, headings_only=item.source.type == "kim")
+        chunks.extend(document)
     return chunks
 
 

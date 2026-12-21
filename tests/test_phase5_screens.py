@@ -37,3 +37,20 @@ def test_each_screen_opens_with_its_empty_state(
     test = AppTest.from_string(SCRIPT, default_timeout=60)
     test.run()
     assert not test.exception, test.exception
+
+
+def test_the_evals_screen_opens_and_shows_the_scoreboard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script = SCRIPT.replace(
+        "from app import cost_page, explainers_page, trends_page",
+        "from app import cost_page, evals_page, explainers_page, trends_page",
+    ).replace(
+        'if page == "trends":', 'if page == "evals":\n    evals_page.show(runtime)\nelif page == "trends":'
+    )
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("SCREEN", "evals")
+    test = AppTest.from_string(script, default_timeout=60)
+    test.run()
+    assert not test.exception, test.exception
+    assert any("Scoreboard" in item.value for item in test.subheader)

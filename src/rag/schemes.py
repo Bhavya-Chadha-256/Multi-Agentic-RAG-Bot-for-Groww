@@ -21,7 +21,15 @@ OURS = {
     "hdfc_elss": r"HDFC\s+ELSS\s+Tax\s*[Ss]aver|HDFC\s+TaxSaver|HDFC\s+Long\s+Term\s+Advantage|\(HETS\)",
 }
 OUR_PATTERNS = {fund: re.compile(pattern, re.IGNORECASE) for fund, pattern in OURS.items()}
-ANY_SCHEME = re.compile(r"HDFC\s+(?:[A-Z0-9][\w&-]*\s+){0,6}?(?:Fund|FoF|ETF|Saver)\b")
+ANY_SCHEME = re.compile(r"HDFC\s+(?:[A-Z0-9][\w&-]*\s+){0,6}?(?:Fund|FoF|ETF|Saver)\b", re.IGNORECASE)
+SECTION_START = re.compile(r"Date\s+Of\s+Inception", re.IGNORECASE)  # each factsheet scheme page opens so
+BENCHMARKS = {  # benchmarks that name one of our five; the NIFTY 500 (Flexi Cap and ELSS) decides nothing
+    "hdfc_mid_cap": re.compile(r"midcap\s*150", re.IGNORECASE),
+    "hdfc_small_cap": re.compile(
+        r"(?:bse\s*250\s*)?small\s*cap\s*250|bse\s*250\s*small\s*cap", re.IGNORECASE
+    ),
+    "hdfc_large_cap": re.compile(r"nifty\s*100\b(?!\s*low)", re.IGNORECASE),
+}
 HEADING = re.compile(r"NAME\s+OF\s+(?:THE\s+)?SCHEME[^A-Za-z]{0,20}(HDFC[^\n<|()]{3,80})", re.IGNORECASE)
 NAMES = {
     "hdfc_large_cap": "HDFC Large Cap Fund",
@@ -47,13 +55,21 @@ def mentioned(text: str) -> Counter:
     return +counts
 
 
-def chunk_scheme(text: str, current: str) -> str:
+def chunk_scheme(text: str, current: str, headings_only: bool = False) -> str:
     """The section's scheme: a heading decides; one of our five named alone sets it; other schemes named
     reset it to "multiple"; a chunk naming no scheme continues the section it is in."""
     heading = HEADING.search(text)
     if heading:
         return scheme_of(heading.group(1))
+    if headings_only:  # the KIM: only its "NAME OF SCHEME" headings are trusted
+        return current
     counts = mentioned(text)
+    if SECTION_START.search(text):  # a new scheme's page: its name, else its benchmark, else none of ours
+        named = [fund for fund in counts if fund != "other"]
+        if len(named) == 1 and "other" not in counts:
+            return named[0]
+        by_benchmark = [fund for fund, pattern in BENCHMARKS.items() if pattern.search(text)]
+        return by_benchmark[0] if len(by_benchmark) == 1 else "multiple"
     if not counts:
         return current
     ours = [fund for fund in counts if fund != "other"]
@@ -62,12 +78,27 @@ def chunk_scheme(text: str, current: str) -> str:
     return "multiple"
 
 
-def label_schemes(chunks: list[dict]) -> list[dict]:
+MAX_CARRY = 3  # a label runs on at most this many chunks past the last chunk that showed it
+
+
+def label_schemes(chunks: list[dict], headings_only: bool = False) -> list[dict]:
     """Give each chunk of one multi-scheme document a "fund" (one of our five, else "multiple") and a
-    "scheme" name. Nothing is labelled "other", so no chunk is ever hidden from a search by its label."""
-    current = "multiple"
+    "scheme" name. Nothing is labelled "other", so no chunk is ever hidden from a search by its label.
+
+    A label carried into chunks that name no scheme lapses after MAX_CARRY of them: a wrong label is worse
+    than none, because the drafter is told which scheme a passage is about. headings_only (the KIM, whose
+    tables garble scheme names) trusts nothing but "NAME OF SCHEME" headings."""
+    current, carried = "multiple", 0
     for chunk in chunks:
-        current = chunk_scheme(chunk["content"], current)
+        found = chunk_scheme(chunk["content"], current, headings_only)
+        signal = HEADING.search(chunk["content"]) if headings_only else not mentions_nothing(chunk["content"])
+        explicit = found != current or bool(signal)
+        carried = 0 if explicit else carried + 1
+        current = found if carried <= MAX_CARRY else "multiple"
         chunk["fund"] = current if current in NAMES else "multiple"
         chunk["scheme"] = NAMES.get(current, "")
     return chunks
+
+
+def mentions_nothing(text: str) -> bool:
+    return not HEADING.search(text) and not SECTION_START.search(text) and not mentioned(text)

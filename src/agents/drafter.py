@@ -18,6 +18,7 @@ from guard.reply import split_sentences
 from pulse.llm.schema import LLMRequest
 from rag.retriever import RetrievedChunk
 from rag.schema import ChatResponse
+from rag.schemes import NAMES as SCHEME_NAMES
 
 TRIM_CHARS = 1000  # about 250 tokens at 4 characters a token
 WORD = re.compile(r"[a-z0-9]{3,}")
@@ -76,7 +77,10 @@ def payload(request: DraftRequest) -> str:
         entry = documents.setdefault(
             chunk.document_name, {"document": chunk.document_name, "date": chunk.year, "passages": []}
         )
-        entry["passages"].append({"id": chunk.chunk_id, "text": text})
+        passage = {"id": chunk.chunk_id, "text": text}
+        if chunk.fund in SCHEME_NAMES:  # the passage's section, when the index knows it (rag/schemes.py)
+            passage["scheme"] = SCHEME_NAMES[chunk.fund]
+        entry["passages"].append(passage)
     body = {
         "question": request.question,
         "max_sentences": request.max_sentences,

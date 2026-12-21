@@ -28,3 +28,20 @@ def test_other_schemes_reset_to_multiple_and_nothing_is_labelled_other() -> None
 
 def test_large_and_mid_cap_is_not_mid_cap() -> None:
     assert chunks("HDFC Large and Mid Cap Fund (HLMCF) exit load.")[0]["fund"] == "multiple"
+
+
+def test_a_carried_label_lapses_after_three_unnamed_chunks() -> None:
+    labelled = chunks("HDFC Mid Cap Fund section.", "a", "b", "c", "d")
+    assert [chunk["fund"] for chunk in labelled] == ["hdfc_mid_cap"] * 4 + ["multiple"]
+
+
+def test_the_kim_trusts_only_scheme_headings() -> None:
+    labelled = label_schemes(
+        [
+            {"content": "Product labelling: HDFC Mid Cap Fund ..."},
+            {"content": "NAME OF SCHEME HDFC Small Cap Fund (HSCF)"},
+            {"content": "Exit load 1.00% within 1 year."},
+        ],
+        headings_only=True,
+    )
+    assert [chunk["fund"] for chunk in labelled] == ["multiple", "hdfc_small_cap", "hdfc_small_cap"]

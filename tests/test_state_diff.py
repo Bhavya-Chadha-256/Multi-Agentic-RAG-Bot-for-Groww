@@ -111,3 +111,14 @@ def test_2_8_rejecting_an_action_changes_only_its_status(conn: sqlite3.Connectio
     decide_action(conn, draft, approve=False)
     assert diff(before, snapshot(conn)) == {"actions": (1, 1), "audit_log": (0, 1)}
     assert run_action(conn, draft, factory) == "rejected" and mcp_calls() == []
+
+
+def test_2_9_running_a_pending_action_is_refused_and_records_nothing(
+    conn: sqlite3.Connection,  # noqa: F811
+    factory,  # noqa: F811
+) -> None:
+    """E25-06: the executor on a still-pending action refuses; a refused run is no decision."""
+    doc, _ = approve_pulse(conn, PULSE, TARGET)
+    before = snapshot(conn)
+    assert run_action(conn, doc, factory) == "pending"
+    assert diff(before, snapshot(conn)) == {} and mcp_calls() == []

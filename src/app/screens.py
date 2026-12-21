@@ -6,7 +6,16 @@ from collections.abc import Callable
 
 import streamlit
 
-from app import approvals_page, cost_page, explainers_page, pulse_page, queue_page, sources_page, trends_page
+from app import (
+    approvals_page,
+    cost_page,
+    evals_page,
+    explainers_page,
+    pulse_page,
+    queue_page,
+    sources_page,
+    trends_page,
+)
 from app.frame import SCREENS, Screen, badge
 from app.runtime import Runtime, heartbeat_count, write_heartbeat
 
@@ -43,6 +52,9 @@ def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[]
             return
         if screen.path == "approvals":
             approvals_page.show(runtime, runtime.gateway_factory)
+            return
+        if screen.path == "evals":
+            evals_page.show(runtime)
             return
         if screen.path == "trends":
             trends_page.show(runtime)

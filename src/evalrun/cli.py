@@ -24,6 +24,7 @@ from evalrun.golden import REPO, Row, load_rows
 from evalrun.response import EvalEnv, run_row, shared_conn
 from evalrun.setup import SourceFacts
 from evalrun.summary import load_judge, score_run, write_summary
+from evalrun.sweep import sweep
 from evalrun.system import run_state_diff_suite, system_outputs
 from evalrun.weekly import run_week
 from pulse.llm.providers import import_answers, live_enabled, pending_prompts
@@ -146,6 +147,12 @@ def write_system(run_dir: Path, rows: list[Row]) -> None:
 
 
 def finish(run_dir: Path, rows: list[Row], env: EvalEnv, meta: dict) -> int:
+    pipeline = sqlite3.connect(f"file:{env.pipeline}?mode=ro", uri=True)
+    try:
+        sweep_count = len(sweep(None, pipeline, RUNS))
+    finally:
+        pipeline.close()
+    meta = {**meta, "required_checks": {**meta.get("required_checks", {}), "pii_sweep_count": sweep_count}}
     (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     outputs = cached_outputs(run_dir)
     scores = score_run(rows, outputs, load_judge(run_dir), retrieval_hits(env, rows))
@@ -183,9 +190,9 @@ def judge_packet(args: argparse.Namespace) -> int:
                 "reply": draft["body"],
             }
         )
-    args.out.write_text(
-        "".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8"
-    )
+    text = "".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines)
+    args.out.write_text(text, encoding="utf-8")
+    (run_dir / "judge_packet.jsonl").write_text(text, encoding="utf-8")  # the label view shows the same
     print(f"Wrote {len(lines)} rows for the judge to {args.out}")
     return 0
 
