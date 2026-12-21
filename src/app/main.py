@@ -72,6 +72,8 @@ def run() -> None:
     folder = secret("DATA_DIR") or ".data"
     token = secret("DATA_REPO_TOKEN") or secret("GITHUB_TOKEN")
     runtime = get_runtime(folder, secret("DATA_REPO"), token)
+    if runtime.gateway_factory is None:  # the runtime is cached; a token added later still counts
+        runtime.gateway_factory = make_gateway_factory()
     with streamlit.sidebar:
         force = streamlit.button("Refresh data", help="Fetch the latest job results from the data repo.")
     refresh_pipeline(runtime, force=force)
