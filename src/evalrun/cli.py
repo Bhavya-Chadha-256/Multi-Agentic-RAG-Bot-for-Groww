@@ -382,6 +382,9 @@ def report(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
+    from pulse.config import load_env
+
+    load_env(REPO / ".env")  # GROQ_API_KEY for live runs; git-ignored. Real environment variables win.
     args = parser().parse_args()
     commands = {
         "run": run,
