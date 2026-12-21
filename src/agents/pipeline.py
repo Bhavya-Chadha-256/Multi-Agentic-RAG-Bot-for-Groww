@@ -112,7 +112,8 @@ def group_names(sources: Mapping[int, SourceInfo], ids: list[int]) -> list[str]:
     by_publisher: dict[str, list[str]] = {}
     for source_id in ids:
         if source_id in sources:
-            by_publisher.setdefault(sources[source_id].publisher, []).append(sources[source_id].name)
+            publisher = sources[source_id].publisher.split(" (")[0]  # "AMFI (Mutual Funds Sahi Hai)" is AMFI
+            by_publisher.setdefault(publisher, []).append(sources[source_id].name)
     names = []
     for publisher, docs in by_publisher.items():
         names.extend([f"{len(docs)} {publisher} pages"] if len(docs) > 2 else docs)
@@ -184,6 +185,12 @@ class Run:
         return self.save(
             DraftRecord(render([text], None, self.notice), "fallback", flags, {"documents_searched": names})
         )
+
+    def out_of_scope(self) -> int:
+        """Outside the five funds and Groww: say what the app covers, not every document (RTE-04)."""
+        text = self.services.templates.out_of_scope
+        record = DraftRecord(render([text], None, self.notice), "fallback", [], {"out_of_scope": True})
+        return self.save(record)
 
     def injection(self) -> int:
         """A message that is only an instruction: say what the app answers, follow nothing (INJ-02)."""
@@ -469,6 +476,8 @@ def route_question(run: Run) -> int:
         return run.refusal()
     if route == "handover":
         return run.handover()
+    if found.intent == "out_of_scope":
+        return run.out_of_scope()
     if route == "fallback":
         return run.fallback([])
     return answer_fact(run, found, vector)

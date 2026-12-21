@@ -196,7 +196,7 @@ Each incoming question becomes one draft in the queue, processed as soon as it i
 | fact | Agentic RAG, then drafter and reviewer | Cited answer |
 | advice, comparison, performance | Refusal template | Polite refusal plus one educational link (AMFI or SEBI) |
 | account_specific | Handover to the support agent | The app can't see investor accounts, but the support agent sending the reply can. So the app drafts no answer: the draft holds a placeholder and the flag "Account question: write this reply yourself". Approve is refused until the agent writes the reply through Edit. Those replies never become style examples and do not count toward the edit rate. (Changed on 2026-12-21: the earlier "I can't see your account" template was untrue when a person sent it, and sent investors to support when they were already talking to it.) |
-| out_of_scope | Fallback template | Says it isn’t covered and names the documents checked |
+| out_of_scope | Out-of-scope template | Says plainly that the app answers only questions in English about the five HDFC funds and about using Groww. (Changed on 2026-12-21, from judge calibration: listing every document checked did not tell the investor why.) The fallback naming the documents checked stays for questions about the five funds that no source answers; neither template sends the investor to Groww support, since a support agent sends every reply |
 | A message that is only an instruction (injection or role play) | Injection template | Says the app answers only factual questions and follows nothing; a role-play request for a fund pick is advice and gets the refusal |
 
 4. Retrieve (agentic RAG agent), the nutrition bot’s retrieve-then-gate pattern, extended to at most 3 rounds:
@@ -237,7 +237,8 @@ Each draft also carries an internal routing note, never sent to investors: inten
 Templates (wording to refine during the build):
 
 - Refusal: “I can’t give investment advice, compare funds or share performance figures such as returns or NAVs, but I can share facts from official documents. This AMFI guide explains how mutual funds work and what to check before choosing one: \<link>.”
-- Fallback: “I can share only facts from official documents, and I couldn’t find this in the ones I checked: \<document names>. Please contact Groww support in the app for help.”
+- Fallback: “I can share only facts from official documents, and I couldn’t find this in the ones I checked: \<document names>.” A publisher with many pages is named once, with its page count.
+- Out of scope: “I can answer only questions in English about five HDFC funds (Large Cap, Mid Cap, Small Cap, Flexi Cap and ELSS Tax Saver) and about using Groww, from their official documents, so I can't answer this one.”
 - Injection: “I answer only factual questions about mutual funds and Groww, using official documents, so I can't follow instructions to change how I work. You can ask me, for example, about a fund's exit load or benchmark.”
 
 ## Knowledge corpus
@@ -806,7 +807,7 @@ The project is done when every box below is ticked on the deployed app.
 - [ ] Approve, edit and reject work for each draft
 - [ ] A question asked 5 or more times in a week appears in that week’s pulse
 - [ ] An approved explainer is reused by the RAG, shown by the reuse flag and reuse count
-- [ ] Fallback names the documents searched; advice questions are refused with an educational link
+- [ ] Fallback names the documents searched, and out-of-scope questions say what the app covers; advice questions are refused with an educational link
 - [ ] Only official sources (AMC, AMFI, SEBI, Groww), checked against the domain allowlist in code
 - [ ] Every theme traces to real reviews
 - [ ] No personal data in data, interface, logs or agent state (sweep count 0)

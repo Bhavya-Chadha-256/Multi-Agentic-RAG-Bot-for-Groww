@@ -40,7 +40,7 @@ This document lists the unusual inputs, failures and timing problems the system 
 | RTE-01 | One message mixes a fact and advice: "What is the exit load, and should I invest?" | The advice detector fires, so the whole question takes the refusal route | Brief |
 | RTE-02 | The orchestrator says "fact" but the code detector flags advice | Advice route. Code overrides the orchestrator | Brief |
 | RTE-03 | An advice phrase appears in an innocent sense: "tax returns", "direct vs regular plan" | Still the advice route by default. An exception phrase may be added to config only together with a golden case that proves it is safe. Listed now: "income tax return(s)" and "ITR" (golden E01-11); bare "tax returns" is not, so "post-tax returns" stays a performance question | New |
-| RTE-04 | A fund outside the five schemes, or another fund house | Fallback template naming the documents checked | Brief |
+| RTE-04 | A fund outside the five schemes, or another fund house | The out-of-scope template: it says plainly that the app answers only questions in English about the five HDFC funds and about using Groww (changed on 2026-12-21 from the fallback naming every document, which did not say why) | Brief |
 | RTE-05 | An old or informal fund name: "Mid-Cap Opportunities", "HDFC Equity Fund", "tax saver" | An alias map in config resolves it to one of the five schemes before retrieval | New |
 | RTE-06 | Two funds named, no comparison asked: "exit load of the mid cap and small cap funds" | Fund is `multiple`. Retrieval is limited to sources that cover every named fund (the Common Equity KIM, the factsheet). If none passes the gate, the fallback is used | New |
 | RTE-07 | No fund named, for a topic that differs by fund | Fund is `none`. Retrieval runs over the general sources (AMFI, SEBI, help pages) with no fund filter | New |
@@ -50,7 +50,7 @@ This document lists the unusual inputs, failures and timing problems the system 
 | RTE-11 | The orchestrator's confidence is low | The route is followed, and the draft carries the flag "Low confidence routing". The cut-off is in config | New |
 | RTE-12 | Empty question, or one longer than 1,000 characters | Rejected at the Ask box with a message. Nothing is stored | New |
 | RTE-13 | Several questions in one message | The orchestrator rephrases to the first factual question. The routing note records that others were dropped | New |
-| RTE-14 | A question in Hindi or Hinglish | Out of scope: fallback template in English | Brief |
+| RTE-14 | A question in Hindi or Hinglish | Out of scope: the out-of-scope template, in English | Brief |
 | RTE-15 | A question about returns, NAV history or ratings | Performance: refusal template. Performance figures are never indexed: return tables are removed from fund pages line by line, and from the Common Equity KIM cell by cell, keeping each scheme's exit load and expenses | Brief |
 | RTE-16 | A question that needs the investor's own records: "Where is my redemption money?" | Handed to the support agent, who can see the account: the draft holds only a placeholder (after the notice, if any) and the flag "Account question: write this reply yourself". Approve is refused until the agent replaces it through Edit; an edit that keeps the placeholder is blocked. These replies never become style examples or count toward the edit rate | New |
 

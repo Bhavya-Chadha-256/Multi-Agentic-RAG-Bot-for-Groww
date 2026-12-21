@@ -97,7 +97,7 @@ def test_searched_documents_group_publishers_with_many_pages(conn: sqlite3.Conne
     assert "HDFC Mid Cap Fund (Direct) (HDFC AMC)" in documents and "3 Groww Help pages" in documents
     assert "KYC guide" in build_corpus_miss_response(
         documents
-    ) and "Groww support" in build_corpus_miss_response([])
+    ) and "Groww support" not in build_corpus_miss_response([])  # a support agent sends every reply
 
 
 @pytest.mark.parametrize(

@@ -27,6 +27,7 @@ class Templates:
     fallback: str
     notice: str
     injection: str  # a message that is only an instruction (EdgeCase INJ-02)
+    out_of_scope: str  # what the app covers, for a question outside it (EdgeCase RTE-04)
 
 
 @cache
@@ -39,6 +40,7 @@ def load_templates(path: Path = REPLIES) -> Templates:
         data["fallback"],
         data["notice"],
         data["injection"],
+        data["out_of_scope"],
     )
 
 

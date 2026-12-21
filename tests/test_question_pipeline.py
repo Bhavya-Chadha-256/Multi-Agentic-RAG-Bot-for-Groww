@@ -172,7 +172,7 @@ def test_account_specific_and_out_of_scope_use_their_templates(tmp_path: Path) -
     assert handover["route"] == "handover" and "Source:" not in handover["body"]
     assert handover["body"] == load_templates().handover  # no drafted answer: the agent writes it (RTE-16)
     assert "Account question: write this reply yourself" in json.loads(handover["flags"])
-    assert fallback["route"] == "fallback" and "couldn't find this" in fallback["body"]
+    assert fallback["route"] == "fallback" and fallback["body"] == load_templates().out_of_scope
 
 
 def test_rte_10_an_unreadable_orchestrator_answer_falls_back_with_a_flag(tmp_path: Path) -> None:
@@ -350,3 +350,10 @@ def test_an_active_explainer_is_used_before_search_and_its_reuse_count_rises(tmp
     assert f"Source: {KIM_URL}" in draft["body"]
     assert "Explainer reused: Exit load basics" in json.loads(draft["flags"])
     assert svc.store.conn.execute("SELECT reuse_count FROM explainers").fetchone()[0] == 1
+
+
+def test_rte_04_an_out_of_scope_question_says_what_the_app_covers(tmp_path: Path) -> None:
+    llm = StubLLM({"orchestrate": [route("out_of_scope")]})
+    _, draft = ask(services(tmp_path, llm), "What is the exit load of SBI Small Cap Fund?")
+    assert draft["route"] == "fallback" and draft["body"] == load_templates().out_of_scope
+    assert "five HDFC funds" in draft["body"] and "Groww support" not in draft["body"]

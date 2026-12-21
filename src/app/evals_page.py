@@ -257,10 +257,16 @@ def show_safety(runtime: Runtime, runs: list[dict]) -> None:
     )
 
 
+def judge_file(folder: Path) -> Path:
+    """The newest calibrated judge's verdicts on the 30 rows if a re-grade exists, else the run's own."""
+    regrades = sorted((folder / "calibration").glob("judge-v*.jsonl"), key=lambda path: int(path.stem[7:]))
+    return regrades[-1] if regrades else folder / "judge.jsonl"
+
+
 def judged_rows(run: dict) -> tuple[dict[str, dict], dict[str, dict]]:
     folder = run["folder"]
     packet = folder / "judge_packet.jsonl"
-    verdicts = folder / "judge.jsonl"
+    verdicts = judge_file(folder)
     if not packet.exists() or not verdicts.exists():
         return {}, {}
     rows = {
@@ -327,6 +333,7 @@ def show_label_view(runtime: Runtime, runs: list[dict]) -> None:
     if todo:
         label_one(runtime, run["run_id"], rows[todo[0]])
     report = agreement(labels, judge)
+    streamlit.caption(f"Compared with the verdicts in {judge_file(run['folder']).name}.")
     streamlit.dataframe([{"Criterion": key, **value} for key, value in report.items()], hide_index=True)
     if len(labels) == len(sample):
         streamlit.success("Judge accepted.") if accepted(report) else streamlit.warning(

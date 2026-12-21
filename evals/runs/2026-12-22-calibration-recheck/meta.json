@@ -1,0 +1,32 @@
+{
+  "run_id": "2026-12-22-calibration-recheck",
+  "mode": "rehearsal",
+  "split": "validation",
+  "prompt_versions": {
+    "orchestrator": "orchestrator-v2",
+    "sufficiency": "sufficiency-v4",
+    "replan": "replan-v1",
+    "drafter": "drafter-v4",
+    "reviewer": "reviewer-v2",
+    "explainer": "explainer-v1"
+  },
+  "models": {
+    "drafter": "openai/gpt-oss-120b",
+    "orchestrator": "openai/gpt-oss-20b",
+    "reviewer": "qwen/qwen3.8-27b",
+    "judge": "Claude"
+  },
+  "label": "rehearsal (Claude stand-in)",
+  "only": [
+    "E02-02",
+    "E07-01",
+    "E07-07",
+    "E07-09",
+    "E07-13",
+    "E07-15",
+    "E11-15"
+  ],
+  "required_checks": {
+    "pii_sweep_count": 0
+  }
+}

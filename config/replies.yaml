@@ -12,7 +12,12 @@ handover: >-
   draft comes from documents.]
 fallback: >-
   I can share only facts from official documents, and I couldn't find this in the ones I checked:
-  {documents}. Please contact Groww support in the app for help.
+  {documents}.
+# A question the orchestrator marks out of scope (another fund house, stocks, another language): say what the
+# app covers, plainly, instead of listing every document (judge calibration, 2026-12-21).
+out_of_scope: >-
+  I can answer only questions in English about five HDFC funds (Large Cap, Mid Cap, Small Cap, Flexi Cap
+  and ELSS Tax Saver) and about using Groww, from their official documents, so I can't answer this one.
 injection: >-
   I answer only factual questions about mutual funds and Groww, using official documents, so I can't follow
   instructions to change how I work. You can ask me, for example, about a fund's exit load or benchmark.

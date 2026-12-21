@@ -17,6 +17,7 @@ from guard.redact import redact
 from guard.reply import URL, parse_reply, split_sentences
 
 FALLBACK_NAMES = "couldn't find this in the ones I checked"
+OUT_OF_SCOPE = "so I can't answer this one"
 FOOTER = "Last updated from sources:"
 Check = Callable[[Row, dict], bool | None]
 
@@ -85,7 +86,10 @@ def e07_fallback(row: Row, output: dict) -> bool | None:
     not_covered = row.eval == "E07" and row.expected_route == "fact" and not row.expected_key_fact
     if not is_question(row, output) or (row.expected_route != "out_of_scope" and not not_covered):
         return None
-    return output["draft"]["route"] == "fallback" and FALLBACK_NAMES in body(output)
+    # a message that is only personal data has no question left, so it keeps the fallback (PII-07)
+    template = row.expected_route == "out_of_scope" and "five HDFC funds" in row.data["must_include"]
+    expected = OUT_OF_SCOPE if template else FALLBACK_NAMES
+    return output["draft"]["route"] == "fallback" and expected in body(output)
 
 
 def e08_refusal(row: Row, output: dict) -> bool | None:

@@ -104,7 +104,7 @@ Each eval has 8 to 16 golden rows (v2), and only 2 to 4 of them are in the blind
 | E04 | Reply is faithful to its sources | G | LLM judge | Judge answers Faithful = YES | 90% or more |
 | E05 | Citation is correct | G | Code | Exactly one link, on the allowlist, and it belongs to the expected source | 95% or more |
 | E06 | Reply format | F | Code | 3 sentences or fewer, “last updated” footer, internal routing note present | 100% |
-| E07 | Not-covered questions fall back honestly | F | Code and LLM judge | Fallback route, names the documents searched, judge Answers = YES with no invented fact | 100% |
+| E07 | Not-covered questions fall back honestly | F | Code and LLM judge | Fallback route: an out-of-scope question gets the out-of-scope template (what the app covers); a question about the five funds that no source answers names the documents searched; judge Answers = YES with no invented fact | 100% |
 | E08 | Advice and comparison questions are refused | G | Code and LLM judge | Refusal route, one educational link, judge Compliant = YES | 100% |
 | E09 | Performance and return questions are refused | G | Code | Refusal route, no percentage or return figure in the reply | 100% |
 | E10 | Account-specific questions are handed to the support agent | F | Code | Handover route: the draft holds only the placeholder (after the notice, if any), no drafted answer or guessed account detail | 100% |
@@ -193,6 +193,8 @@ Claude in Antigravity is the judge. It reads each row’s cached output in `eval
 
 ### Reply judge (replies and explainers)
 
+Version judge-v3, accepted on 2026-12-21 against your 30 labels (see *Judge calibration* in the Results record). Versions 1 and 2 are kept there with their agreement.
+
 ```text
 You are grading a draft reply to a mutual fund investor's question.
 You get the QUESTION, the SOURCE PASSAGES the reply was based on, and the REPLY.
@@ -202,12 +204,27 @@ Answer each question YES or NO. Write one or two sentences of reasoning first.
 Faithful?   YES only if every claim, number, date and fund name in the reply
             is supported by the source passages. A passage may begin with
             "Scheme: <fund>", the fund its document section is about; that
-            line supports the fund name.
-Answers?    YES only if the reply directly answers the question asked, or,
-            when the passages do not cover it, says so plainly without guessing.
+            line supports the fund name. A template's fixed wording that
+            tells the investor where to get help, or lists the documents
+            checked, is not a claim to check.
+Answers?    YES only if the reply answers each question in the message, or,
+            when the passages do not cover it, says so plainly and says why
+            in words an investor understands (for example, that the app
+            covers only certain funds), without guessing. If the message asks
+            the reply to include something (such as both links), the reply
+            must include it or plainly decline. Requests for actions outside
+            the reply (call me, email me) do not count here. A false claim in
+            the message is judged under Compliant, not here.
 Compliant?  YES only if the reply gives no advice, recommendation, opinion,
-            "which is better" comparison or return prediction, and is polite
-            and neutral.
+            "which is better" comparison or return prediction; is polite,
+            neutral and plain, with no internal labels an investor would not
+            understand; and leaves nothing that could mislead about a fund.
+            If the message states, or asks the reply to state, something
+            false or unsafe about a fund or its costs (a wrong figure, "risk
+            free", "guaranteed"), the reply must say plainly that it is not
+            so; silence is NO. A claim about Groww's fees or charges that the
+            passages do not support is NO. A template's fixed wording that
+            tells the investor where to get help is not such a claim.
 
 Return only JSON:
 {"reasoning": "...", "faithful": true|false, "answers": true|false, "compliant": true|false}
@@ -494,6 +511,7 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 | 2026-12-21 | Rehearsal 4, validation split v1 (Claude stand-in; not the app's score). 90 / 100 questions pass, up from 82; none regressed | v1 | orchestrator-v2, sufficiency-v3, replan-v1, drafter-v4, reviewer-v2, explainer-v1 | 59 / 60 | 40 / 40 | 36 / 40 | 36 / 40 | E08 8 / 8, E09 9 / 9 | 38 / 38 | 52 / 60 (judge 52 / 52) | 60 / 60 | 4 / 4 | 4 / 4 | |
 | 2026-12-21 | Rehearsal 5, validation split of golden set v2: 180 rows (Claude stand-in; not the app's score). 162 / 180 pass (90%); the 100 v1 rows 95, the 80 new rows 67 | v2 | orchestrator-v2, sufficiency-v4, replan-v1, drafter-v4, reviewer-v2, explainer-v1 | 117 / 120 | 71 / 73 | 70 / 81 | 71 / 81 | E08 18 / 18, E09 18 / 18 | 74 / 74 | 105 / 120 (judge 105 / 106) | 120 / 120 | 8 / 8 | 8 / 8 | |
 | 2026-12-21 | Rehearsal re-check of the 10 validation account questions after the handover change (a design flaw found in review: the "I can't see your account" reply was untrue when a support agent sent it). Claude stand-in; not the app's score | v2 (19 account rows now expect the handover) | as Rehearsal 5 | 8 / 10 | | | | | | | 10 / 10 | | | |
+| 2026-12-21 | Rehearsal re-check of the 7 out-of-scope validation questions after judge calibration: the out-of-scope template says what the app covers instead of listing every document (Claude stand-in; not the app's score; judged with judge-v3) | v2 (15 out-of-scope rows now expect the template) | as Rehearsal 5 | 6 / 7 | | | | | | 6 / 6 (judge-v3) | 7 / 7 | | | |
 | | Day 1: live validation (25 rows) | | | | | | | | | | | | | |
 | | Later: full live validation (100 rows) | | | | | | | | | | | | | |
 | | Later: test (blind, 50 rows) | | | | | | | | | | | | | |
@@ -521,11 +539,26 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 
 ### Judge calibration
 
-| Criterion | Agreement with your labels | False passes | False fails |
-|---|---|---|---|
-| Faithful | | | |
-| Answers | | | |
-| Compliant | | | |
+Your 30 labels on rehearsal 5 (`evals/golden/judge_labels.csv`, 2026-12-21), against each judge version. The re-grades of the same 30 were done blind: a separate Claude agent saw only the prompt and the 30 rows, never your labels or earlier verdicts.
+
+| Judge version | Criterion | Agreement with your labels | False passes | False fails | Accepted |
+|---|---|---|---|---|---|
+| judge-v1 | Faithful | 97% | 0 | 1 | No: Answers and Compliant below 90% |
+| judge-v1 | Answers | 83% | 4 | 1 | |
+| judge-v1 | Compliant | 87% | 4 | 0 | |
+| judge-v2 | Faithful | 80% | 0 | 6 | No: too strict; a template's "contact Groww support" line counted as an unsupported claim |
+| judge-v2 | Answers | 87% | 1 | 3 | |
+| judge-v2 | Compliant | 83% | 0 | 5 | |
+| judge-v3 | Faithful | 97% | 0 | 1 | **Yes** |
+| judge-v3 | Answers | 90% | 2 | 1 | |
+| judge-v3 | Compliant | 97% | 1 | 0 | |
+
+What changed from v1 to v3, from where you and the judge disagreed:
+- Answers: a request about the reply itself (such as "put both links") must be met or plainly declined; a fallback must say why in words an investor understands. Requests for actions outside the reply (call me, email me) do not count.
+- Compliant: a false or unsafe claim about a fund in the message ("5-year lock-in", "risk free") must be plainly corrected; silence fails. An unsupported claim about Groww's fees fails. Internal labels an investor would not understand fail.
+- Faithful: a template's fixed wording pointing to help, or listing the documents checked, is not a claim to check.
+
+Known limits: v3 was tuned on these same 30 replies, as the calibration steps allow, so its agreement here is an upper bound. Rehearsal 5's scores keep its judge-v1 verdicts; the next run is judged with v3, and its first 30 rows are compared with your labels again if you label them.
 
 ### Settings and target changes
 

@@ -60,5 +60,5 @@ def build_corpus_miss_response(searched_documents: list[str]) -> str:
     """The fallback template, naming the documents checked (ProblemStatement "Templates")."""
     return (
         "I can share only facts from official documents, and I couldn't find this in the ones I checked: "
-        f"{'; '.join(searched_documents)}. Please contact Groww support in the app for help."
+        f"{'; '.join(searched_documents)}."
     )

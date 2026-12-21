@@ -106,3 +106,10 @@ the personal-data notice when the question had personal data, and the agent writ
 "I can't see your account" template was untrue when a support agent, who can see the account, sent it.
 `expected_answer` and `must_include` changed to match; the questions themselves did not change. Four of the
 rows are in the blind test split; only their expected reply changed, before any test run.
+
+## 2026-12-21: out-of-scope questions say what the app covers
+
+From judge calibration: the 15 rows with route `out_of_scope` now expect the out-of-scope template from
+`config/replies.yaml` (after the personal-data notice when the question had any), not the fallback naming every
+document, which never said why. The questions did not change. E11-15 and E11-16 are only personal data, so no question is left and they keep the fallback (PII-07). The fallback for questions about the five funds
+that no source answers keeps naming the documents, and no longer ends with "Please contact Groww support".

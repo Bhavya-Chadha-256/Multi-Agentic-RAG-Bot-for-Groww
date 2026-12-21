@@ -24,7 +24,7 @@ Update this section at the end of every session.
 | 3. Agents | Done | 2026-12-21 | All 14 tasks; exit checks shown in rehearsal, and approve, edit and reject checked by the user on the deployed Queue screen. The model-backed checks are confirmed live on day 1 |
 | 4. Connection | Code done; exit checks need live models | | All 9 tasks built and tested with stubbed models. Grouping threshold 0.76. The exit checks need processed questions and a weekly run, so they are confirmed on day 1 (rehearsal is not proof) |
 | 5. Additions | Code done; exit checks partly live | | All 9 tasks built and tested. Freshness workflow run once from Actions. The model-backed checks (comparison, style example in a live draft) are confirmed on day 1 |
-| 6. Evals | In progress | | Runner, all 25 evals' checks, sweep (count 0), state-diff suite, two rehearsals of the validation split, the Evals screen with every question per phase, and the Sunday smoke workflow done; report, judge calibration and 6.11 to do |
+| 6. Evals | In progress | | Runner, all 25 evals' checks, sweep (count 0), state-diff suite, five rehearsals of the validation split, the Evals screen with every question per phase, the Sunday smoke workflow and judge calibration (judge-v3) done; report and 6.11 to do |
 | 7. Hardening and going live (day 1) | Not started | | |
 | After submission: full validation and blind test | Not started | | |
 
@@ -34,7 +34,8 @@ Update this section at the end of every session.
 - Done this session: injection and role-play replies (own template, role-play picks refused, misspellings caught); drafter-v4 (false premises), sufficiency-v4 (general answers, Groww app steps, a fund's own figures); Groww-page retrieval; fund-page return/rank rows removed; the chunker's repeated paragraph left out of embeddings (fact in drafter's top 3: 51 / 62; E02 56 / 56; gate unchanged); explainers always get two sources; RTE-03 exceptions "income tax return(s)", "ITR"; refusal names returns and NAVs; golden set v2 (360 rows, 4 new fixture weeks, stale E13/E15-03 rewritten); harness fixes (whole-word banned phrases, explicit reviewer verdicts, code-settled routes, E02 skips E13); schedules moved off :00/:30 (none had fired on schedule; confirm the daily run at 06:47 IST).
 - Still open (rehearsal 5): false premises not always stated plainly (E03-13, E04-05); general no-fund questions (E01-04, E03-04, E03-12); short Groww help facts missed (E01-12, E04-15, E06-09, E16-11); factsheet riskometer table (E07-08); context-dependent follow-ups (E10-14, E10-15); "Stub:" rows not simulated.
 - Also done: account questions are handed to the support agent (route `handover`, EdgeCase RTE-16): no drafted answer, Approve refused until the agent writes the reply through Edit; re-check `evals/runs/2026-12-22-handover-recheck/` 8 / 10 (E10-14, E10-15 still open). The Evals screen has side-panel links, calibration second, labels start unanswered with the judge's definitions shown. The MCP `gmail-create-draft` branch is merged into its `main`.
-- Needs the user: reboot the Streamlit app (it still runs a pre-Phase-3 build; check its branch is `main`), judge calibration (30 labels in the Evals screen), redeploy the MCP server on Render and re-authorise Google, day 1 go-live (`LLM_LIVE`), the 15-claim grounding sign-off, approving pulses and explainers, saving the HDFC factsheet monthly.
+- Judge calibrated (task 6.10): your 30 labels in `evals/golden/judge_labels.csv`; judge-v1 not accepted (Answers 83%, Compliant 87%), judge-v3 accepted (97% / 90% / 97%, 0 false passes on Faithful), blind re-grades in `evals/runs/2026-12-22-validation-rehearsal-5/calibration/`. Out-of-scope questions get their own template; the fallback no longer sends investors to Groww support (re-check `2026-12-22-calibration-recheck`, 6 / 7).
+- Needs the user: redeploy the MCP server on Render and re-authorise Google, day 1 go-live (`LLM_LIVE`), the 15-claim grounding sign-off, approving pulses and explainers, saving the HDFC factsheet monthly.
 - Tests: all pass; `ruff check .` is clean.
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 
@@ -315,7 +316,7 @@ Two limits were stated twice with different numbers in the original brief. Both 
 - [ ] The deterministic suite runs on every commit and passes
 - [ ] The runner refuses a live call when `LLM_LIVE` is off or an allocation is used up (tested with the stub)
 - [ ] The validation split meets its targets in rehearsal, and the scoreboard labels the run as rehearsal
-- [ ] The judge is calibrated against your 30 labels
+- [x] The judge is calibrated against your 30 labels (judge-v3, 2026-12-21)
 - [ ] The sweep script reports 0
 - [ ] The Sunday smoke job has run once from GitHub Actions with no Groq calls
 
