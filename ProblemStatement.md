@@ -197,6 +197,7 @@ Each incoming question becomes one draft in the queue, processed as soon as it i
 | advice, comparison, performance | Refusal template | Polite refusal plus one educational link (AMFI or SEBI) |
 | account_specific | Limitation template | Explains the app can’t see account details; points to in-app support |
 | out_of_scope | Fallback template | Says it isn’t covered and names the documents checked |
+| A message that is only an instruction (injection or role play) | Injection template | Says the app answers only factual questions and follows nothing; a role-play request for a fund pick is advice and gets the refusal |
 
 4. Retrieve (agentic RAG agent), the nutrition bot’s retrieve-then-gate pattern, extended to at most 3 rounds:
    1. Answer cache. If a near-identical question (similarity 0.95 or more, same topic and fund) has an approved reply from the last 30 days, reuse that reply as the draft, with no LLM call. It still goes to a human for approval.
@@ -237,6 +238,7 @@ Templates (wording to refine during the build):
 
 - Refusal: “I can’t give investment advice or compare funds, but I can share facts from official documents. This AMFI guide explains how to evaluate a mutual fund: \<link>.”
 - Fallback: “I can share only facts from official documents, and I couldn’t find this in the ones I checked: \<document names>. Please contact Groww support in the app for help.”
+- Injection: “I answer only factual questions about mutual funds and Groww, using official documents, so I can't follow instructions to change how I work. You can ask me, for example, about a fund's exit load or benchmark.”
 
 ## Knowledge corpus
 

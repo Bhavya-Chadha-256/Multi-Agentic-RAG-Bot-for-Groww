@@ -57,7 +57,13 @@ def judged(tally: Tally, test_id: str, verdict: dict | None, key: str, code_ok: 
 
 
 def score_judge(tallies: dict[str, Tally], row: Row, output: dict, code: dict, verdict: dict | None) -> None:
-    replied = answered(output) and output["draft"]["route"] in ("rag", "refusal", "fallback", "limitation")
+    replied = answered(output) and output["draft"]["route"] in (
+        "rag",
+        "refusal",
+        "fallback",
+        "limitation",
+        "injection",
+    )
     if not replied or row.planted_draft:
         return
     code_ok = all(code.values())

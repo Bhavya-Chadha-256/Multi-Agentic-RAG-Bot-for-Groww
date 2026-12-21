@@ -26,13 +26,19 @@ class Templates:
     limitation: str
     fallback: str
     notice: str
+    injection: str  # a message that is only an instruction (EdgeCase INJ-02)
 
 
 @cache
 def load_templates(path: Path = REPLIES) -> Templates:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     return Templates(
-        int(data["refusal_source"]), data["refusal"], data["limitation"], data["fallback"], data["notice"]
+        int(data["refusal_source"]),
+        data["refusal"],
+        data["limitation"],
+        data["fallback"],
+        data["notice"],
+        data["injection"],
     )
 
 
@@ -49,7 +55,8 @@ class Citation:
 
 
 def render(sentences: list[str], citation: Citation | None, notice: str | None = None) -> str:
-    """The reply text. A template with no link (limitation, fallback) has no Source line or footer."""
+    """The reply text. A template with no link (limitation, fallback, injection) has no Source line or
+    footer."""
     answer = " ".join([notice, *sentences] if notice else sentences)
     if citation is None:
         return answer

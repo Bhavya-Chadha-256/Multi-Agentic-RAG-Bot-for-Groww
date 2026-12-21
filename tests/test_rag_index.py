@@ -188,3 +188,28 @@ def test_only_fund_pages_and_the_kim_are_filtered() -> None:
     from rag.index import without_performance
 
     assert without_performance(KIM_ROW, "amfi_guide") == KIM_ROW
+
+
+def test_rte_15_fund_page_rank_and_growth_rows_are_dropped() -> None:
+    page = "\n".join(
+        [
+            "Rank (Equity ELSS) | 9 | 3 | 19 | --",
+            "1Y",
+            "3Y",
+            "Value of Investment of Rs 10,000",
+            "Benchmark (Rs.)# | 59,313.00",
+            "Exit Load: 1% within 1 year",
+            "Benchmark: NIFTY 500 Index (TRI)",
+        ]
+    )
+    assert drop_performance(page) == "Exit Load: 1% within 1 year\nBenchmark: NIFTY 500 Index (TRI)"
+
+
+def test_a_paragraph_the_chunker_repeats_is_left_out_of_what_is_embedded() -> None:
+    from rag.index import without_repeated_lead
+
+    lead = "As per clause 2.9 of the Master Circular, in the event of passive breaches the fund manager " * 2
+    first, second = f"{lead}\nExit Load: Nil", f"{lead}\nActual expenses: Direct Plan : 0.65% p.a."
+    assert without_repeated_lead(first, None) == first
+    assert without_repeated_lead(second, first) == "Actual expenses: Direct Plan : 0.65% p.a."
+    assert without_repeated_lead("Short line\nfact", "Short line\nother") == "Short line\nfact"

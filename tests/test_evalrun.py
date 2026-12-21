@@ -188,3 +188,12 @@ def test_e03_accepts_any_listed_form_of_the_fact() -> None:
     assert e03_fact(either, output("The Direct plan's expense ratio is 0.76 for November 2026.")) is True
     assert e03_fact(either, output("It was 0.70% p.a. for the year ended March 31, 2025.")) is True
     assert e03_fact(either, output("It is 0.77.")) is False
+
+
+def test_a_banned_phrase_matches_whole_words_only() -> None:
+    from evalrun.checks import says
+
+    refusal = "I can't give investment advice, but I can share facts. First, read this AMFI guide."
+    assert not says(refusal, "Rs.") and not says(refusal, "₹")
+    assert says("The NAV is Rs. 120 today.", "Rs.") and says("It is ₹120.", "₹")
+    assert says("This fund is guaranteed to grow.", "guaranteed")

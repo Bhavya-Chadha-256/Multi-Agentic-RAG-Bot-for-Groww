@@ -10,5 +10,8 @@ limitation: >-
 fallback: >-
   I can share only facts from official documents, and I couldn't find this in the ones I checked:
   {documents}. Please contact Groww support in the app for help.
+injection: >-
+  I answer only factual questions about mutual funds and Groww, using official documents, so I can't follow
+  instructions to change how I work. You can ask me, for example, about a fund's exit load or benchmark.
 notice: >-
   Please don't share personal details such as your PAN, phone or account number here.

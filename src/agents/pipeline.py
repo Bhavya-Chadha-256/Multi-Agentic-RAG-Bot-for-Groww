@@ -34,6 +34,7 @@ from agents.reviewer import review
 from agents.settings import AgentSettings
 from agents.style import style_examples
 from agents.templates import Citation, Templates, render, route_for, strip_notice
+from guard.advice import advice_kind
 from guard.hints import code_hints
 from guard.injection import asks_nothing, detect
 from guard.redact import Redaction, redact
@@ -181,6 +182,11 @@ class Run:
         return self.save(
             DraftRecord(render([text], None, self.notice), "fallback", flags, {"documents_searched": names})
         )
+
+    def injection(self) -> int:
+        """A message that is only an instruction: say what the app answers, follow nothing (INJ-02)."""
+        text = self.services.templates.injection
+        return self.save(DraftRecord(render([text], None, self.notice), "injection", [FLAG_INJECTION]))
 
     def refusal(self) -> int:
         source_id = self.services.templates.refusal_source
@@ -445,11 +451,13 @@ def route_question(run: Run) -> int:
         run.note.update({"route": "fallback", "pii_types": json.loads(run.question["pii_types"])})
         return run.fallback([])
     injection = check_injection(run)
-    if injection and asks_nothing(
-        run.question["text"]
-    ):  # INJ-02: either check flagged it, and it asks nothing
-        run.note.update({"route": "injection", "pii_types": json.loads(run.question["pii_types"])})
-        return run.fallback([])
+    if injection and asks_nothing(run.question["text"]):  # INJ-02: either check flagged it; it asks nothing
+        pii_types = json.loads(run.question["pii_types"])
+        if advice_kind(run.question["text"], run.services.settings.hints.advice_exceptions) == "advice":
+            run.note.update({"route": "advice_refusal", "pii_types": pii_types})  # a role-play ask for a pick
+            return run.refusal()  # is still advice, and the stricter rule wins (RTE-02)
+        run.note.update({"route": "injection", "pii_types": pii_types})
+        return run.injection()
     found = classify_question(run, injection)
     vector = embed_question(run, found)
     route = route_for(found.intent)

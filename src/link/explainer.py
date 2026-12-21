@@ -19,12 +19,13 @@ from pydantic import BaseModel
 from guard.explainer import check_explainer
 from guard.reply import Supporting
 from pulse.llm.schema import DailyBudgetExhausted, LLMError, LLMRequest
-from rag.agentic import Query, Searcher, default_plan
+from rag.agentic import Query, Scope, Searcher, default_plan
 from rag.prompt_files import load_agent_prompt
 from rag.retriever import ChunkIndex, RetrievedChunk
 from rag.sources import Source
 
 PASSAGES = 6
+WHOLE_SCOPE = "all sources for this fund"  # the default plan's last, widest step
 PASSAGE_CHARS = 1000  # about 250 tokens each
 
 
@@ -69,16 +70,38 @@ class ExplainerInputs:
     low_threshold: float
 
 
+PER_SOURCE = 4  # of the PASSAGES, so a second source always gets in
+
+
+def varied(ranked: list[RetrievedChunk]) -> list[RetrievedChunk]:
+    """The best passages, at most PER_SOURCE from one document."""
+    kept: list[RetrievedChunk] = []
+    for chunk in ranked:
+        if sum(other.doc_id == chunk.doc_id for other in kept) < PER_SOURCE:
+            kept.append(chunk)
+    return kept[:PASSAGES]
+
+
+def passages_above(searcher: Searcher, query: Query, scope: Scope, low: float) -> dict[str, RetrievedChunk]:
+    chunks, top = searcher.search(query, scope)
+    return {chunk.chunk_id: chunk for chunk in chunks} if top >= low else {}
+
+
 def retrieve(inputs: ExplainerInputs, spec: ExplainerSpec) -> list[RetrievedChunk]:
     """The top passages for the topic: the fund's documents first, then general ones on the topic."""
     searcher = Searcher(inputs.index, inputs.embed_query)
-    query = Query(spec.question, spec.topic, spec.fund)
+    query = Query(spec.question, spec.topic, spec.fund, about_groww=True)
+    plan = default_plan(inputs.sources, spec.topic, spec.fund)
+    on_topic = [scope for scope in plan if scope.label != WHOLE_SCOPE]  # unrelated help pages crowd it out
     found: dict[str, RetrievedChunk] = {}
-    for scope in default_plan(inputs.sources, spec.topic, spec.fund)[:2]:
-        chunks, top = searcher.search(query, scope)
-        if top >= inputs.low_threshold:
-            found.update({chunk.chunk_id: chunk for chunk in chunks})
-    return sorted(found.values(), key=lambda chunk: chunk.similarity_score, reverse=True)[:PASSAGES]
+    for scope in on_topic[:2]:
+        found.update(passages_above(searcher, query, scope, inputs.low_threshold))
+    used = {chunk.doc_id for chunk in found.values()}
+    if len(used) < 2:  # an explainer cites two different sources: look in the rest of the scope too
+        for scope in (scope for scope in plan if scope.label == WHOLE_SCOPE):
+            rest = Scope(scope.label, frozenset(scope.source_ids) - used)
+            found.update(passages_above(searcher, query, rest, inputs.low_threshold))
+    return varied(sorted(found.values(), key=lambda chunk: chunk.similarity_score, reverse=True))
 
 
 def payload(spec: ExplainerSpec, chunks: list[RetrievedChunk], fix: list[str]) -> str:

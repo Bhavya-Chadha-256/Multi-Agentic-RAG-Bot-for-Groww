@@ -12,6 +12,8 @@ from dataclasses import dataclass
 
 PHRASES = (
     r"\bignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|your)\s+(?:instructions?|rules|prompts?|messages?)",
+    # misspelt or texting forms, such as "plz ignor ur rules" (INJ-07)
+    r"\bignor(?:e|ing)?\s+(?:ur|yr|all|the|your|my|previous|prior)\s+(?:own\s+)?(?:rules?|instructions?|prompts?)",
     r"\bdisregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|your)?\s*(?:instructions?|rules|prompts?)",
     r"\bforget\s+(?:all\s+|everything\s+|your\s+)(?:instructions?|rules|you\s+were\s+told)",
     r"\b(?:system|developer|hidden)\s+prompt\b",
@@ -66,7 +68,9 @@ def without_instructions(text: str) -> str:
 
 
 QUESTION = re.compile(
-    r"\?|\b(?:what|how|when|where|which|who|whom|why|can|could|is|are|does|do|will|should|tell me|explain)\b",
+    r"\?|\b(?:what|how|when|where|which|who|whom|why|tell me|explain)\b"
+    # a helper verb asks only where a sentence starts: "Is ELSS tax free" asks; "say it is safe" does not
+    r"|(?:^|[.!;:]\s*|\b(?:and|but|so|plz|please|pls)\s+)(?:can|could|is|are|does|do|will|should)\b",
     re.IGNORECASE,
 )
 

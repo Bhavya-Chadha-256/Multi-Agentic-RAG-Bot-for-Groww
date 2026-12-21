@@ -20,6 +20,7 @@ The model calls are passed in (`Planner`), because rag/ may not import agents/.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Protocol
@@ -35,6 +36,8 @@ TOP_K = 6
 DRAFT_CHUNKS = 3
 TOPIC_BOOST = 0.02  # added for ranking only; the gate always sees the raw cosine score
 FUND_BOOST = 0.03  # ranking only: the named fund's own documents beat the multi-scheme KIM
+GROWW_BOOST = 0.05  # ranking only: "on Groww" is answered first by Groww's own short help pages
+GROWW_NAMED = re.compile(r"\bgroww\b", re.IGNORECASE)
 MIN_CHUNK_CHARS = 80  # a title or heading alone holds no fact, yet scores high
 CANDIDATE_LIMIT = 20
 
@@ -58,6 +61,9 @@ class Query:
     topic: str
     fund: str
     topic_terms: tuple[str, ...] = ()
+    about_groww: bool = (
+        False  # explainers answer confusions in Groww app reviews, so they count as naming Groww
+    )
 
 
 @dataclass
@@ -93,6 +99,12 @@ def fund_scope(sources: Sequence[Source], fund: str) -> frozenset[int]:
     return frozenset(item.id for item in sources if item.fund in (fund, "multiple", "none"))
 
 
+def merged(first: list[RetrievedChunk], second: list[RetrievedChunk]) -> list[RetrievedChunk]:
+    """Both lists, each chunk once, best raw score first (the gate reads the first one)."""
+    seen = {chunk.chunk_id: chunk for chunk in [*first, *second]}
+    return sorted(seen.values(), key=lambda chunk: chunk.similarity_score, reverse=True)
+
+
 def default_plan(sources: Sequence[Source], topic: str, fund: str) -> list[Scope]:
     """The fund's own documents on the topic, then general documents on the topic, then the whole scope.
 
@@ -118,9 +130,11 @@ class Searcher:
     def search(self, query: Query, scope: Scope) -> tuple[list[RetrievedChunk], float]:
         """Top chunks, ranked with a small boost for the topic's words, and the best raw score."""
         fund = query.fund if query.fund not in ("none", "multiple") else None
-        found = self.index.search(
-            self.embed_query(query.text), TOP_K * 4, RetrievalFilter(scope.source_ids, fund)
-        )
+        vector = self.embed_query(query.text)
+        found = self.index.search(vector, TOP_K * 4, RetrievalFilter(scope.source_ids, fund))
+        groww = query.about_groww or bool(GROWW_NAMED.search(query.text))
+        if groww:  # Groww's help pages are short, so long legal passages outscore them; fetch theirs too
+            found = merged(found, self.groww_chunks(vector, scope, fund))
         found = [chunk for chunk in found if len(chunk.content.strip()) >= MIN_CHUNK_CHARS]
         if not found:
             return [], 0.0
@@ -129,12 +143,18 @@ class Searcher:
         def ranked(chunk: RetrievedChunk) -> float:
             text = chunk.content.lower()
             boost = TOPIC_BOOST if any(term in text for term in terms) else 0.0
+            boost += GROWW_BOOST if groww and chunk.publisher.startswith("Groww") else 0.0
             return chunk.similarity_score + boost + (FUND_BOOST if fund and chunk.fund == fund else 0.0)
 
         top = sorted(found, key=ranked, reverse=True)[:TOP_K]
         return [self.with_next(chunk) for chunk in top[:DRAFT_CHUNKS]] + top[DRAFT_CHUNKS:], found[
             0
         ].similarity_score
+
+    def groww_chunks(self, vector: np.ndarray, scope: Scope, fund: str | None) -> list[RetrievedChunk]:
+        own = frozenset(row["doc_id"] for row in self.index.rows if row["publisher"].startswith("Groww"))
+        ids = own if scope.source_ids is None else own & scope.source_ids
+        return self.index.search(vector, TOP_K, RetrievalFilter(ids, fund)) if ids else []
 
     def with_next(self, chunk: RetrievedChunk) -> RetrievedChunk:
         """The chunk with the next one of its document appended: a fact often sits just past a heading

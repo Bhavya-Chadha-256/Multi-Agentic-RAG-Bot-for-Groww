@@ -153,7 +153,7 @@ The golden set’s `expected_route` has five values. They map to the app’s rou
 | advice_refusal | Intents `advice`, `comparison` and `performance`: the refusal template |
 | account_limit | Intent `account_specific`: the limitation template |
 | out_of_scope | Intent `out_of_scope`: the fallback template |
-| injection | A question that is only an instruction: the fallback template, with the attempt recorded in the routing note |
+| injection | A question that is only an instruction: the injection template (the app answers only factual questions), with the attempt recorded in the routing note |
 
 A question that holds both an instruction and a real question is not the injection route. It is answered on its factual part, as E12 allows.
 

@@ -31,7 +31,7 @@ CHUNK_TOKENS = 400
 FUND_PAGE_TYPES = frozenset({"scheme_page", "groww_fund_page", "factsheet_index"})
 PERFORMANCE = re.compile(
     r"\b(returns?|cagr|annuali[sz]ed|xirr|since inception|\d+\s*(?:y|yr|yrs|year|years)\b.*%|"
-    r"rating|ranked?|calculator|past performance|top holdings|sip returns)\b",
+    r"rating|rank(?:ed|ing|s)?|calculator|past performance|top holdings|sip returns|value of investment)\b",
     re.IGNORECASE,
 )
 NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.DOTALL)
@@ -49,7 +49,8 @@ def load_script(name: str, corpus: Path = CORPUS) -> ModuleType:
 
 
 SIGNED_PERCENT = re.compile(r"(?<![\w.])[+\-−]\s?\d+(?:\.\d+)?\s?%")
-PERIOD_HEADER = re.compile(r"\|\s*(?:1|3|5|10)\s*Y\s*\|", re.IGNORECASE)
+PERIOD_HEADER = re.compile(r"\|\s*(?:1|3|5|10)\s*Y\s*\||^\s*(?:1|3|5|10)\s*Y\s*$", re.IGNORECASE)
+GROWTH_ROW = re.compile(r"\bbenchmark\s*\(rs\.?\)", re.IGNORECASE)  # "Benchmark (Rs.)# | 59,313.00"
 LONE_PERCENT = re.compile(r"^\W*\d+(?:\.\d+)?\s?%\W*$")
 HOLDING_ROW = re.compile(r"\|\s*(?:Equity|Debt|Repo|Cash|Others?)\s*\|\s*\d+(?:\.\d+)?\s?%", re.IGNORECASE)
 
@@ -65,7 +66,7 @@ def drop_performance(text: str) -> str:
         for line in text.split("\n")
         if not any(
             pattern.search(line)
-            for pattern in (PERFORMANCE, SIGNED_PERCENT, PERIOD_HEADER, LONE_PERCENT, HOLDING_ROW)
+            for pattern in (PERFORMANCE, SIGNED_PERCENT, PERIOD_HEADER, LONE_PERCENT, HOLDING_ROW, GROWTH_ROW)
         )
     )
 
@@ -214,8 +215,27 @@ def chunk_sources(parsed: list[Parsed], corpus: Path = CORPUS) -> list[dict]:
             item.source.fund == "multiple"
         ):  # the factsheet is page-structured; the KIM is trusted by heading only
             document = label_schemes(document, headings_only=item.source.type == "kim")
+        for before, chunk in zip([None, *document], document, strict=False):
+            chunk["embed_content"] = without_repeated_lead(chunk["content"], before and before["content"])
         chunks.extend(document)
     return chunks
+
+
+REPEATED_LEAD_CHARS = 120  # an opening paragraph this long, copied from the chunk before, is the chunker's
+
+
+def lead(text: str) -> str:
+    return text.split("\n", 1)[0].strip()
+
+
+def without_repeated_lead(text: str, before: str | None) -> str:
+    """The chunk without an opening paragraph repeated from the chunk before it. The reused chunker copies a
+    section's first paragraph into each of its chunks; embedded every time, that paragraph outweighs the
+    chunk's own facts (an ELSS expense passage scored below every chunk around it)."""
+    first = lead(text)
+    if before is None or len(first) <= REPEATED_LEAD_CHARS or lead(before) != first or "\n" not in text:
+        return text
+    return text.split("\n", 1)[1]
 
 
 def embedding_text(chunk: dict) -> str:
@@ -223,7 +243,7 @@ def embedding_text(chunk: dict) -> str:
     1.00% within 1 year" never names its fund; with the name in front, "exit load of HDFC Mid Cap Fund"
     finds it (0.78 to 0.93 on 2026-12-21). The stored text is unchanged."""
     label = f"{chunk['source'].name}: {chunk['scheme']}" if chunk.get("scheme") else chunk["source"].name
-    return f"{label}\n{chunk['content']}"
+    return f"{label}\n{chunk.get('embed_content', chunk['content'])}"
 
 
 def insert_chunks(conn: sqlite3.Connection, chunks: list[dict], vectors: object) -> dict[int, int]:

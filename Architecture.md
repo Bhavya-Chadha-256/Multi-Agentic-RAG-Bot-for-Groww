@@ -228,6 +228,7 @@ One question becomes one draft. The pipeline runs in the app as soon as the ques
 flowchart TB
   IN[Ask box, CSV upload, test set] --> RED[1 Redact: code]
   RED --> HINT[Code hints: advice detector, fund names, topic keywords, injection detector]
+  HINT -->|only an instruction, no question| INJ[Injection template, no model call]
   HINT --> ORC[2 Orchestrator: small model]
   ORC --> ROUTE{3 Route: code}
   ROUTE -->|advice, comparison, performance| REF[Refusal template]

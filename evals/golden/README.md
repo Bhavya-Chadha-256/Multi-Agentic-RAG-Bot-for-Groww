@@ -69,3 +69,10 @@ stay comparable, and are listed here for the next version of the set.
   sources, but the key fact held only the KIM's audited FY2025 figure. The factsheet's current monthly
   figure is also correct, and more recent, so it was added (2026-12-21): E01-06 `0.70%|0.76`, E04-05
   `0.76%|0.68%`, by the same rule that any expected source stating the fact counts.
+- **E07-08** (riskometer of HDFC Small Cap Fund): the expected route was `out_of_scope`, but it is a fact
+  question about one of our funds, so the orchestrator rightly says `fact`; what E07 tests is that the
+  reply then falls back honestly. The route is now `fact`, and E07 also grades a fact row that expects no
+  key fact (2026-12-21). The factsheet does show the level ("veryhigh" in its month-on-month table), but
+  in an unlabelled table that ranks 23rd, so for now the honest fallback is the expected reply.
+- **E04-03** (when Flexi Cap's NAV is updated): the Statement of Additional Information (source 8) also
+  states "by 11.00 p.m. every Business Day", so it was added to the expected sources (`7|6|8`).
