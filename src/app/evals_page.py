@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import streamlit
+import yaml
 
 from agents.style import weekly_edit_rate
 from app.cost_page import usage_now
@@ -39,6 +40,7 @@ from evalrun.ledger import (
 from evalrun.rubric import load_rubric
 
 RUNS = REPO / "evals" / "runs"
+FINDINGS = REPO / "evals" / "findings.yaml"
 
 
 def load_runs() -> list[dict]:
@@ -63,8 +65,9 @@ def cell(run: dict | None, eval_id: str, minimum: float) -> str:
 
 
 def show_scoreboard(runs: list[dict]) -> None:
+    full = [run for run in runs if not run.get("only")]  # a re-check of a few rows is not the latest score
     latest = {
-        mode: next((run for run in runs if run.get("mode") == mode), None) for mode in ("live", "rehearsal")
+        mode: next((run for run in full if run.get("mode") == mode), None) for mode in ("live", "rehearsal")
     }
     streamlit.subheader("Scoreboard")
     streamlit.caption(
@@ -81,6 +84,30 @@ def show_scoreboard(runs: list[dict]) -> None:
         for entry in load_rubric()
     ]
     streamlit.dataframe(table, hide_index=True)
+
+
+def load_findings() -> list[dict]:
+    if not FINDINGS.exists():
+        return []
+    return (yaml.safe_load(FINDINGS.read_text(encoding="utf-8")) or {}).get("runs") or []
+
+
+def show_findings(runs: list[dict]) -> None:
+    """What each run found, what was changed because of it, and what is still open (evals/findings.yaml)."""
+    streamlit.subheader("What each run found, and what changed")
+    entries = load_findings()
+    if not entries:
+        streamlit.caption("No run has been written up yet.")
+        return
+    finished = {run["run_id"]: run.get("finished_at", "") for run in runs}
+    for number, entry in enumerate(reversed(entries)):
+        with streamlit.expander(
+            f"{entry['title']} ({finished.get(entry['run_id'], 'not scored yet')})", expanded=number == 0
+        ):
+            streamlit.markdown(entry.get("summary", ""))
+            for heading, key in (("Found", "found"), ("Changed", "changed"), ("Still open", "open")):
+                if entry.get(key):
+                    streamlit.markdown(f"**{heading}**\n" + "\n".join(f"- {item}" for item in entry[key]))
 
 
 def show_history(runs: list[dict]) -> None:
@@ -324,6 +351,7 @@ def show(runtime: Runtime) -> None:
     streamlit.title("Evals")
     runs = load_runs()
     show_scoreboard(runs)
+    show_findings(runs)
     show_history(runs)
     show_questions(runs)
     show_failures(runs)

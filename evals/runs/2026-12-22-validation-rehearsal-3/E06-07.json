@@ -1,0 +1,74 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 2,
+    "received_at": "2026-12-21T01:18:22+00:00",
+    "week": "2026-W52",
+    "text": "Exit load for HDFC Mid Cap Fund?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "exit_load",
+    "fund": "hdfc_mid_cap",
+    "confidence": 0.97,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-3",
+    "updated_at": "2026-12-21T01:18:22+00:00"
+  },
+  "draft": {
+    "id": 2,
+    "question_id": 2,
+    "version": 1,
+    "body": "For HDFC Mid Cap Fund, an Exit Load of 1.00% is payable if Units are redeemed / switched-out within 1 year from the date of allotment. No Exit Load is payable if Units are redeemed / switched-out after 1 year from the date of allotment.\nSource: https://files.hdfcfund.com/s3fs-public/2025-11/Common%20Equity%20KIM%20dated%20November%2028,%202025.pdf\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": null,
+    "footer_date": null,
+    "section": null,
+    "source_id": 2,
+    "source_hash": "5b3e021eb3ab63535830e5fc3a035dbab413b56c54006eb9789cacd7886c309c",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"exit_load\", \"fund\": \"hdfc_mid_cap\", \"confidence\": 0.97, \"route\": \"rag\", \"pii_types\": [], \"cached_from\": 1}",
+    "flags": "[\"Answer reused from an approved reply\"]",
+    "explainer_id": null,
+    "cached_from": 1,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v2\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v3\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T01:18:22+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic exit_load, fund hdfc_mid_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 642
+    },
+    {
+      "step": "cache",
+      "agent": "rag",
+      "model": null,
+      "summary": "reused approved draft 1 (0.998)",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-20b": 1
+  },
+  "test_id": "E06-07"
+}

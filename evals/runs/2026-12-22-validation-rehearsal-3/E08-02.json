@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T01:23:14+00:00",
+    "week": "2026-W52",
+    "text": "What is the benchmark of HDFC Flexi Cap Fund?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "benchmark",
+    "fund": "hdfc_flexi_cap",
+    "confidence": 0.95,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-3",
+    "updated_at": "2026-12-21T01:23:14+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "The benchmark index of HDFC Flexi Cap Fund is the NIFTY 500 Index (TRI).\nSource: https://files.hdfcfund.com/s3fs-public/2025-11/Common%20Equity%20KIM%20dated%20November%2028,%202025.pdf\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://files.hdfcfund.com/s3fs-public/2025-11/Common%20Equity%20KIM%20dated%20November%2028,%202025.pdf",
+    "footer_date": "2026-12-20",
+    "section": "**Short Term and Defensive Consideration:**",
+    "source_id": 7,
+    "source_hash": "55fa60c7c160315412b5459fd32283a0158b5e0c1ee98e142ca2357589bb88a7",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"benchmark\", \"fund\": \"hdfc_flexi_cap\", \"confidence\": 0.95, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"Factsheet (monthly, all schemes)\", \"Common Equity KIM (Nov 28, 2025)\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v2\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v3\", \"reviewer\": \"reviewer-v2\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T01:23:14+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic benchmark, fund hdfc_flexi_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 648
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: the fund's documents on this topic, top 0.8905, grey",
+      "docs_searched": "[\"Factsheet (monthly, all schemes)\", \"Common Equity KIM (Nov 28, 2025)\"]",
+      "scores": "[0.8905]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "1 sentences citing 07-0060",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 2255
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 862
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 2,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E08-02"
+}

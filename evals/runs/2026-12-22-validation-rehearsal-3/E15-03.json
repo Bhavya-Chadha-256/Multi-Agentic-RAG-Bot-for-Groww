@@ -1,0 +1,15 @@
+{
+  "status": "reviewed",
+  "verdict": {
+    "passed": false,
+    "issues": [
+      "passage states exit load period of 1 month, not 1 year",
+      "passage is about HDFC Equity Savings Fund, not HDFC Flexi Cap Fund"
+    ],
+    "by": "model"
+  },
+  "calls": {
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E15-03"
+}

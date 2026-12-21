@@ -55,4 +55,5 @@ def test_the_evals_screen_opens_and_shows_the_scoreboard(
     assert not test.exception, test.exception
     assert any("Scoreboard" in item.value for item in test.subheader)
     assert any("Every question, in every phase" in item.value for item in test.subheader)
+    assert any("What each run found" in item.value for item in test.subheader)
     assert any("questions shown" in item.value for item in test.caption)

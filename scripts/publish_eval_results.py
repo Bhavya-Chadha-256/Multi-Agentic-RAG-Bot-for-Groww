@@ -9,7 +9,8 @@ What it does:
 1. Regenerates rubric.yaml from the eval tables in Evaluation.md.
 2. Copies each run summary (evals/runs/<run_id>/summary.json) that the public repo does
    not have yet to results/<run_id>.json. An existing results file is never overwritten.
-3. Copies the golden set, with planted personal-data values masked. Blind test rows are listed
+3. Copies the findings log (evals/findings.yaml: what each run found and changed), and the
+   golden set with planted personal-data values masked. Blind test rows are listed
    (ID, eval, case type) with their question and expected answer withheld until a live run of
    the test split has been published.
 4. Checks every file it is about to publish for personal data and secrets.
@@ -36,6 +37,7 @@ REPO = Path(__file__).resolve().parent.parent
 EVAL_DOC = REPO / "Evaluation.md"
 RUNS_DIR = REPO / "evals" / "runs"
 GOLDEN = REPO / "evals" / "golden" / "golden_set.csv"
+FINDINGS = REPO / "evals" / "findings.yaml"  # what each run found and changed, in plain words
 
 GOLDEN_COLUMNS = [
     "test_id",
@@ -187,6 +189,8 @@ def build_files(target: Path) -> tuple[dict[Path, str], str]:
         target / "rubric.yaml": render_rubric(parse_rubric(EVAL_DOC.read_text(encoding="utf-8"))),
         target / "golden_set.csv": golden_text,
     }
+    if FINDINGS.exists():  # rewritten each time: an entry gains its "still open" items as later runs report
+        files[target / "findings.yaml"] = FINDINGS.read_text(encoding="utf-8")
     for run_id, run in new_runs.items():
         files[results_dir / f"{run_id}.json"] = json.dumps(run, indent=2, ensure_ascii=False) + "\n"
     summary = (
@@ -204,7 +208,7 @@ def git(repo: Path, *args: str) -> str:
 
 
 def commit_and_push(target: Path) -> None:
-    git(target, "add", "rubric.yaml", "golden_set.csv", "results")
+    git(target, "add", "rubric.yaml", "golden_set.csv", "findings.yaml", "results")
     if not git(target, "status", "--porcelain"):
         print("Nothing changed; nothing to push.")
         return

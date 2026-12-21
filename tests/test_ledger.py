@@ -50,3 +50,15 @@ def test_a_targeted_re_check_is_named_as_such_and_not_numbered() -> None:
     later = {**REHEARSAL, "finished_at": "2026-12-22 07:00 IST"}
     names = [step.name for step in phases([REHEARSAL, recheck, later])][:3]
     assert names == ["Rehearsal 1, validation", "Rehearsal re-check, 2 questions", "Rehearsal 2, validation"]
+
+
+def test_every_findings_entry_names_a_committed_run_and_says_what_it_found() -> None:
+    import yaml
+
+    from evalrun.golden import REPO
+
+    entries = yaml.safe_load((REPO / "evals" / "findings.yaml").read_text(encoding="utf-8"))["runs"]
+    for entry in entries:
+        assert (REPO / "evals" / "runs" / entry["run_id"] / "summary.json").exists(), entry["run_id"]
+        assert entry["title"] and entry["summary"] and entry["found"]
+        assert isinstance(entry["changed"], list) and isinstance(entry["open"], list)
