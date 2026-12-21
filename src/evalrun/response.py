@@ -87,8 +87,24 @@ def hand_back(store: RowStore, env: EvalEnv) -> None:
     """Prompts this row is still waiting on go to the shared store."""
     store.conn.execute("ATTACH ? AS shared", (str(env.shared / "app.db"),))
     store.conn.execute("INSERT OR IGNORE INTO shared.llm_pending SELECT * FROM llm_pending")
+    copy_live(store.conn)
     store.conn.commit()
     store.conn.execute("DETACH shared")
+
+
+LIVE_CALL_COLUMNS = (
+    "called_at, day, activity, stage, model, prompt_hash, source, outcome, tokens_in, tokens_out, latency_ms"
+)
+
+
+def copy_live(conn: sqlite3.Connection) -> None:
+    """This row's live calls and answers go to the shared store: the ledger counts them on later rows, and
+    a re-run replays the answers instead of calling again (Evaluation.md "Record and replay")."""
+    conn.execute(
+        f"INSERT INTO shared.llm_calls ({LIVE_CALL_COLUMNS}) "  # noqa: S608
+        f"SELECT {LIVE_CALL_COLUMNS} FROM main.llm_calls WHERE source = 'live'"
+    )
+    conn.execute("INSERT OR IGNORE INTO shared.llm_recordings SELECT * FROM main.llm_recordings")
 
 
 def rows_as_dicts(conn: sqlite3.Connection, sql: str, args: tuple = ()) -> list[dict]:

@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from evalrun.golden import REPO
+from evalrun.response import EVAL_ACTIVITY, copy_live
 from jobs.common import job_settings
 from jobs.weekly import run_weekly
 from pulse.store import Store
@@ -94,6 +95,7 @@ def share_answers(folder: Path, shared: Path, direction: str) -> None:
         conn.execute("INSERT OR IGNORE INTO llm_recordings SELECT * FROM shared.llm_recordings")
     else:
         conn.execute("INSERT OR IGNORE INTO shared.llm_pending SELECT * FROM llm_pending")
+        copy_live(conn)
     conn.commit()
     conn.close()
 
@@ -159,7 +161,7 @@ def run_week(env: object, run_dir: Path, name: str) -> dict:
     themes = settings.themes.model_copy(update={"min_reviews": MIN_REVIEWS})
     settings = settings.model_copy(update={"paths": paths, "themes": themes})
     today = date.fromisoformat(meta["end"]) + timedelta(days=1)
-    log = run_weekly(folder, meta["iso_week"], settings=settings, today=today)
+    log = run_weekly(folder, meta["iso_week"], settings=settings, today=today, activity_name=EVAL_ACTIVITY)
     share_answers(folder, env.shared, "out")
     output = {"week": name, **collect(folder, meta["iso_week"], log)}
     (run_dir / f"{name}.json").write_text(json.dumps(output, indent=2, default=str), encoding="utf-8")

@@ -364,9 +364,9 @@ These numbers are estimates. A rehearsal run goes through the same pipeline as a
 
 Everything before this passes in rehearsal first.
 
-1. Turn `LLM_LIVE` on. Run the smoke tests. If one fails, stop, fix it in rehearsal, and start again; only 3 requests per model are lost.
-2. Run the real weekly loop once on real reviews, and approve its pulse through the gate.
-3. Run the live validation of 25 rows. Claude judges the cached outputs.
+1. Turn `LLM_LIVE` on. Run the smoke tests (`LLM_LIVE=on uv run python -m evalrun.cli live-smoke`: 3 requests per model and 1 to the prompt guard). If one fails, stop, fix it in rehearsal, and start again; only 3 requests per model are lost.
+2. Run the real weekly loop once on real reviews (the Weekly loop workflow, or Generate on the Weekly pulse screen), and approve its pulse through the gate.
+3. Run the live validation of 25 rows (`LLM_LIVE=on uv run python -m evalrun.cli run --mode live --day-one --run-id <date>-validation-live`): one validation row per eval and their one fixture week, which draws from the live-validation allocation, not the weekly run's. Claude judges the cached outputs. Every row's live calls are copied to the runner's shared store (`evals/runs/.store/app.db`, named by `LEDGER_SHARED_DB`), so the ledger counts them across rows and a re-run replays them.
 4. Fix what failed, rehearsing each fix first, then re-run live only the rows that failed.
 5. Ask two real questions on the deployed app, one factual and one asking for advice, and approve a draft, to confirm the app works end to end for a visitor.
 6. Generate the report, check the 15 grounding claims by hand, and submit.

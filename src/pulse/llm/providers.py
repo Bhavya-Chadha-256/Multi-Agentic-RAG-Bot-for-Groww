@@ -117,7 +117,7 @@ class Ledger:
     def __init__(
         self, budget: Budget, usage: Sequence[sqlite3.Connection], today: Callable[[], str] = utc_day
     ) -> None:
-        self.budget, self.usage, self.today = budget, usage, today
+        self.budget, self.usage, self.today = budget, [*usage, *shared_usage()], today
 
     def used(self, model: str, activities: Sequence[str] | None = None) -> int:
         sql = "SELECT COUNT(*) FROM llm_calls WHERE day = ? AND model = ? AND source = 'live'"
@@ -143,6 +143,18 @@ class Ledger:
         evals = sorted(self.budget.eval_activities)
         if self.used(model, evals) >= self.budget.evals_per_day:
             raise AllocationUsed(f"{model}: evals have used their {self.budget.evals_per_day} for today")
+
+
+def shared_usage() -> list[sqlite3.Connection]:
+    """The eval runner's shared record of today's live calls (LEDGER_SHARED_DB), read-only.
+
+    Each eval row runs in a fresh app.db, so without it the ledger would see 0 calls at the start of every
+    row and an allocation could be passed across rows. The runner copies each row's live calls into it.
+    """
+    path = os.environ.get("LEDGER_SHARED_DB")
+    if not path or not Path(path).exists():
+        return []
+    return [sqlite3.connect(f"file:{path}?mode=ro", uri=True, check_same_thread=False)]
 
 
 def _count(conn: sqlite3.Connection, sql: str, args: list[Any]) -> int:

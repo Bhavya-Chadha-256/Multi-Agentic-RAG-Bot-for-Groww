@@ -255,6 +255,7 @@ def run_weekly(  # craftsman-ignore: WARN-PY001 (settings, model and date are in
     settings: Settings | None = None,
     model: object = None,
     today: date | None = None,
+    activity_name: str = "weekly_run",  # an eval's fixture week draws from live_validation instead
 ) -> str:
     settings = settings or job_settings(folder)
     store = open_pipeline(folder)
@@ -265,7 +266,7 @@ def run_weekly(  # craftsman-ignore: WARN-PY001 (settings, model and date are in
     window = resolve_run_window(settings, RunOptions(today=today, week=week))
     groups, repeated = week_groups(folder, store, window)
     opts = RunOptions(today=today, week=week, until_stage="validate", repeated=repeated)
-    with activity("weekly_run"):
+    with activity(activity_name):
         outcome = run_pipeline(settings, opts, store=store, sources=sources, llm=chosen)
         lines = [f"Run {outcome.run_id}: {outcome.status.value}"]
         if outcome.status is RunStatus.VALIDATED:

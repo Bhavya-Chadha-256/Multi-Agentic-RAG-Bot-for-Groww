@@ -127,24 +127,33 @@ def run(args: argparse.Namespace) -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     env = build_env()
     shared_conn(env).close()
+    os.environ["LEDGER_SHARED_DB"] = str(env.shared / "app.db")  # the ledger counts every row's live calls
     only = set(args.only.split(",")) if args.only else None
+    picked = {row.test_id for row in smoke_rows()} if args.day_one else None
     rows = [
-        row for row in load_rows(split=args.split, loop="response") if only is None or row.test_id in only
+        row
+        for row in load_rows(split=args.split, loop="response")
+        if (only is None or row.test_id in only) and (picked is None or row.test_id in picked)
     ]
     for row in rows_to_run(rows, cached_outputs(run_dir), args):
         output = run_row(env, run_dir, row, f"eval:{args.run_id}")
         print(f"{row.test_id}: {output['status']}")
     if only is not None:  # a targeted re-check: those rows alone, no weeks, no system suite
         return finish(run_dir, rows, env, {**meta_for(args), "only": sorted(only)})
+    if args.day_one:  # day 1: the 25 rows, one per eval, with their one fixture week (Evaluation.md budget)
+        day_one = smoke_rows()
+        run_weeks(env, run_dir, args, {row.user_input for row in day_one if row.loop == "weekly"})
+        write_system(run_dir, [row for row in day_one if row.loop == "system"])
+        return finish(run_dir, day_one, env, {**meta_for(args), "subset": "day one: 25 rows, one per eval"})
     run_weeks(env, run_dir, args)
     write_system(run_dir, load_rows(split=args.split, loop="system"))
     return finish(run_dir, load_rows(split=args.split), env, meta_for(args))
 
 
-def run_weeks(env: EvalEnv, run_dir: Path, args: argparse.Namespace) -> None:
+def run_weeks(env: EvalEnv, run_dir: Path, args: argparse.Namespace, weeks: set[str] | None = None) -> None:
     """Each fixture week of the split runs once; a week still waiting on a model answer runs again."""
     cached = cached_outputs(run_dir)
-    for week in sorted({row.user_input for row in load_rows(split=args.split, loop="weekly")}):
+    for week in sorted(weeks or {row.user_input for row in load_rows(split=args.split, loop="weekly")}):
         if args.resume and cached.get(week, {}).get("status") == "pulse" and not cached[week].get("waiting"):
             continue
         output = run_week(env, run_dir, week)
@@ -337,6 +346,8 @@ def parser() -> argparse.ArgumentParser:
     run_cmd.add_argument("--resume", action="store_true")
     run_cmd.add_argument("--only-failed", action="store_true")
     run_cmd.add_argument("--only", help="comma-separated test IDs: a targeted re-check of those rows alone")
+    run_cmd.add_argument("--day-one", action="store_true", help="the 25 rows, one per eval, and one week")
+    commands.add_parser("live-smoke")
     commands.add_parser("score").add_argument("--run-id", required=True)
     commands.add_parser("pending").add_argument("--out", type=Path, required=True)
     commands.add_parser("answer").add_argument("path", type=Path)
@@ -347,6 +358,19 @@ def parser() -> argparse.ArgumentParser:
     packet.add_argument("--run-id", required=True)
     packet.add_argument("--out", type=Path, required=True)
     return main
+
+
+def live_smoke_command(args: argparse.Namespace) -> int:
+    """Day 1, step 1: 3 requests per model and 1 to the prompt guard, each prompt and schema checked."""
+    from evalrun.live_smoke import live_smoke
+
+    if not live_enabled():
+        print("Live smoke tests need LLM_LIVE on; nothing was run.")
+        return 1
+    env = build_env()
+    shared_conn(env).close()
+    os.environ["LEDGER_SHARED_DB"] = str(env.shared / "app.db")
+    return live_smoke(env)
 
 
 def report(args: argparse.Namespace) -> int:
@@ -368,6 +392,7 @@ def main() -> int:
         "export-recordings": export_recordings,
         "smoke": smoke,
         "report": report,
+        "live-smoke": live_smoke_command,
     }
     return commands[args.command](args)
 
