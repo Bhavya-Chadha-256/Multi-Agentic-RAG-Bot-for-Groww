@@ -24,6 +24,8 @@ from evalrun.golden import REPO, Row, load_rows
 from evalrun.response import EvalEnv, run_row, shared_conn
 from evalrun.setup import SourceFacts
 from evalrun.summary import load_judge, score_run, write_summary
+from evalrun.system import run_state_diff_suite, system_outputs
+from evalrun.weekly import run_week
 from pulse.llm.providers import import_answers, live_enabled, pending_prompts
 from rag.agentic import Query, Searcher, default_plan
 from rag.prompt_files import prompt_versions
@@ -123,7 +125,24 @@ def run(args: argparse.Namespace) -> int:
     for row in rows_to_run(rows, cached_outputs(run_dir), args):
         output = run_row(env, run_dir, row, f"eval:{args.run_id}")
         print(f"{row.test_id}: {output['status']}")
-    return finish(run_dir, rows, env, meta_for(args))
+    run_weeks(env, run_dir, args)
+    write_system(run_dir, load_rows(split=args.split, loop="system"))
+    return finish(run_dir, load_rows(split=args.split), env, meta_for(args))
+
+
+def run_weeks(env: EvalEnv, run_dir: Path, args: argparse.Namespace) -> None:
+    """Each fixture week of the split runs once; a week still waiting on a model answer runs again."""
+    cached = cached_outputs(run_dir)
+    for week in sorted({row.user_input for row in load_rows(split=args.split, loop="weekly")}):
+        if args.resume and cached.get(week, {}).get("status") == "pulse" and not cached[week].get("waiting"):
+            continue
+        output = run_week(env, run_dir, week)
+        print(f"{week}: {output['status']} ({output['waiting']} prompts waiting)")
+
+
+def write_system(run_dir: Path, rows: list[Row]) -> None:
+    for test_id, output in system_outputs(rows, run_state_diff_suite()).items():
+        (run_dir / f"{test_id}.json").write_text(json.dumps(output), encoding="utf-8")
 
 
 def finish(run_dir: Path, rows: list[Row], env: EvalEnv, meta: dict) -> int:
@@ -141,7 +160,7 @@ def finish(run_dir: Path, rows: list[Row], env: EvalEnv, meta: dict) -> int:
 def score(args: argparse.Namespace) -> int:
     run_dir = RUNS / args.run_id
     meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
-    return finish(run_dir, load_rows(split=meta["split"], loop="response"), build_env(), meta)
+    return finish(run_dir, load_rows(split=meta["split"]), build_env(), meta)
 
 
 def judge_packet(args: argparse.Namespace) -> int:

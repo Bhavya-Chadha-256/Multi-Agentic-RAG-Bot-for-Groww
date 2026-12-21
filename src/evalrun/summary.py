@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from evalrun.checks import answered, check_row
+from evalrun.checks import answered, check_row, check_week_row
 from evalrun.golden import GOLDEN_VERSION, Row
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -65,6 +65,15 @@ def score_judge(tallies: dict[str, Tally], row: Row, output: dict, code: dict, v
             judged(tallies[eval_id], row.test_id, verdict, key, code[eval_id])
 
 
+def score_other(tallies: dict[str, Tally], row: Row, outputs: dict[str, dict]) -> None:
+    """Weekly rows grade their week's shared run; system rows (E25) their state-diff test."""
+    if row.loop == "weekly" and row.user_input in outputs:
+        for eval_id, ok in check_week_row(row, outputs[row.user_input]).items():
+            tallies[eval_id].add(row.test_id, ok)
+    elif row.loop == "system" and row.test_id in outputs:
+        tallies["E25"].add(row.test_id, bool(outputs[row.test_id]["passed"]))
+
+
 def add_code(tallies: dict[str, Tally], test_id: str, code: dict[str, bool]) -> None:
     """Code-only evals now; E07 and E08 also need the judge, so they are counted in score_judge."""
     for eval_id, ok in code.items():
@@ -77,6 +86,9 @@ def score_run(
 ) -> dict:
     tallies: dict[str, Tally] = defaultdict(Tally)
     for row in rows:
+        if row.loop != "response":
+            score_other(tallies, row, outputs)
+            continue
         output = outputs.get(row.test_id)
         if output is None:
             continue
