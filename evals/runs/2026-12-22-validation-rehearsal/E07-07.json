@@ -1,0 +1,65 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-20T23:43:43+00:00",
+    "week": "2026-W52",
+    "text": "What about Axis Midcap Fund?",
+    "pii_types": "[]",
+    "intent": "out_of_scope",
+    "topic": "other",
+    "fund": "hdfc_mid_cap",
+    "confidence": 0.88,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal",
+    "updated_at": "2026-12-20T23:43:43+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "I can share only facts from official documents, and I couldn't find this in the ones I checked: 13 HDFC AMC pages; 9 Groww pages; 4 SEBI pages; 4 AMFI pages; Your Questions; 21 Groww Help pages. Please contact Groww support in the app for help.",
+    "route": "fallback",
+    "citation_url": null,
+    "footer_date": null,
+    "section": null,
+    "source_id": null,
+    "source_hash": null,
+    "routing_note": "{\"intent\": \"out_of_scope\", \"topic\": \"other\", \"fund\": \"hdfc_mid_cap\", \"confidence\": 0.88, \"route\": \"fallback\", \"pii_types\": [], \"documents_searched\": [\"13 HDFC AMC pages\", \"9 Groww pages\", \"4 SEBI pages\", \"4 AMFI pages\", \"Your Questions\", \"21 Groww Help pages\"]}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v1\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v2\", \"reviewer\": \"reviewer-v1\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-20T23:43:43+00:00",
+    "decided_at": null
+  },
+  "route": "out_of_scope",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent out_of_scope, topic other, fund hdfc_mid_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 633
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-20b": 1
+  },
+  "test_id": "E07-07"
+}

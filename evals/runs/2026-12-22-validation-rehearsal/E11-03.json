@@ -1,0 +1,94 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-20T23:51:54+00:00",
+    "week": "2026-W52",
+    "text": "My Aadhaar [aadhaar] is linked, why do I need to reverify my KYC?",
+    "pii_types": "[\"aadhaar\"]",
+    "intent": "fact",
+    "topic": "kyc",
+    "fund": "none",
+    "confidence": 0.85,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal",
+    "updated_at": "2026-12-20T23:51:54+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "Please don't share personal details such as your PAN, phone or account number here. KYC must be confirmed by a central agency (KRA) under SEBI rules, and it can remain unconfirmed because of incomplete Aadhaar verification, unverified contact details or changes in personal information such as name, date of birth or address. To resolve this, click 'Verify Now' in the message board on the Groww app homepage and complete the KYC process again, which may take 5-7 working days to be confirmed.\nSource: https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63",
+    "footer_date": "2026-12-20",
+    "section": "Why do I need to reverify my KYC?",
+    "source_id": 32,
+    "source_hash": "868684abefa93e7abd531e7dea0c0f42dfdb0e047bc2328ae77c143e6d5a93d0",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"kyc\", \"fund\": \"none\", \"confidence\": 0.85, \"route\": \"rag\", \"pii_types\": [\"aadhaar\"], \"retrieval_rounds\": 1, \"documents_searched\": [\"Statement of Additional Information (June 30, 2026, with addenda)\", \"KYC and redressal of complaints\", \"KYC guide and status checks\", \"Know Your Customer\", \"Your Questions\", \"Why do I need to reverify my KYC?\"], \"reviewer\": \"passed\"}",
+    "flags": "[\"Flagged: personal data removed\"]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v1\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v2\", \"reviewer\": \"reviewer-v1\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-20T23:51:54+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic kyc, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 647
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.8804, grey",
+      "docs_searched": "[\"Statement of Additional Information (June 30, 2026, with addenda)\", \"KYC and redressal of complaints\", \"KYC guide and status checks\", \"Know Your Customer\", \"Your Questions\", \"Why do I need to reverify my KYC?\"]",
+      "scores": "[0.8804]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 32-0001",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1200
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 477
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 2,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E11-03"
+}

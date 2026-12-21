@@ -28,10 +28,12 @@ class Tally:
     total: int = 0
     judge_missing: int = 0
     failed_rows: list[str] = field(default_factory=list)
+    outcomes: dict[str, bool | None] = field(default_factory=dict)  # test_id -> pass, fail, None = not scored
 
     def add(self, test_id: str, ok: bool) -> None:
         self.total += 1
         self.passed += int(ok)
+        self.outcomes[test_id] = ok
         if not ok:
             self.failed_rows.append(test_id)
 
@@ -49,6 +51,7 @@ def judged(tally: Tally, test_id: str, verdict: dict | None, key: str, code_ok: 
         tally.add(test_id, False)
     elif verdict is None or key not in verdict:
         tally.judge_missing += 1
+        tally.outcomes[test_id] = None
     else:
         tally.add(test_id, bool(verdict[key]))
 
@@ -106,13 +109,77 @@ def waiting(outputs: dict[str, dict]) -> list[str]:
     )
 
 
-def write_summary(run_dir: Path, meta: dict, scores: dict, outputs: dict[str, dict]) -> dict:
+REPLY_CHARS = 600
+HIDDEN = ("failed_rows", "outcomes")
+
+
+def row_status(checks: dict[str, bool | None], output: dict | None) -> str:
+    if output is not None and output.get("status") == "waiting_for_budget":
+        return "waiting"
+    if not checks:
+        return "not_graded" if output is not None else "not_run"
+    if False in checks.values():
+        return "fail"
+    return "not_scored" if None in checks.values() else "pass"
+
+
+def reply_of(output: dict | None) -> dict | None:
+    if not output or not answered(output):
+        return None
+    draft = output["draft"]
+    return {
+        "route": draft.get("route"),
+        "text": (draft.get("body") or "")[:REPLY_CHARS],
+        "source": draft.get("citation_url"),
+    }
+
+
+def row_results(rows: list[Row], scores: dict, outputs: dict[str, dict]) -> dict[str, dict]:
+    """Every golden row in this run: its status, each eval's verdict on it, and the reply it got."""
+    results: dict[str, dict] = {}
+    for row in rows:
+        checks = {
+            eval_id: tally["outcomes"][row.test_id]
+            for eval_id, tally in scores.items()
+            if row.test_id in tally["outcomes"]
+        }
+        output = outputs.get(row.user_input if row.loop == "weekly" else row.test_id)
+        results[row.test_id] = {"status": row_status(checks, output), "checks": checks}
+        if row.loop == "response":
+            results[row.test_id]["reply"] = reply_of(output)
+    return results
+
+
+def week_pulses(outputs: dict[str, dict]) -> dict[str, dict]:
+    """The pulse and explainer each fixture week produced (synthetic reviews, already scrubbed)."""
+    weeks = {}
+    for name, output in outputs.items():
+        if not name.startswith("week_"):
+            continue
+        pulse, explainer = output.get("pulse") or {}, output.get("explainer") or {}
+        weeks[name] = {
+            "status": output.get("status"),
+            "pulse": pulse.get("body"),
+            "explainer": {
+                "title": explainer.get("title"),
+                "bullets": json.loads(explainer["bullets"]),
+                "sources": json.loads(explainer["source_urls"]),
+            }
+            if explainer
+            else None,
+        }
+    return weeks
+
+
+def write_summary(
+    run_dir: Path, meta: dict, scores: dict, outputs: dict[str, dict], rows: list[Row] | None = None
+) -> dict:
     summary = {
         **meta,
         "finished_at": datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
         "golden_version": GOLDEN_VERSION,
         "evals": {
-            eval_id: {key: value for key, value in tally.items() if key != "failed_rows"}
+            eval_id: {key: value for key, value in tally.items() if key not in HIDDEN}
             for eval_id, tally in scores.items()
         },
         "failed_rows": {
@@ -120,6 +187,8 @@ def write_summary(run_dir: Path, meta: dict, scores: dict, outputs: dict[str, di
         },
         "waiting_rows": waiting(outputs),
         "required_checks": meta.get("required_checks", {}),
+        "rows": row_results(rows or [], scores, outputs),
+        "weeks": week_pulses(outputs),
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary

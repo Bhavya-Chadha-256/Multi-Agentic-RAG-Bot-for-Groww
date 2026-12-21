@@ -1,0 +1,92 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T00:31:28+00:00",
+    "week": "2026-W52",
+    "text": "What's the lock-in?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "lock_in",
+    "fund": "none",
+    "confidence": 0.65,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-2",
+    "updated_at": "2026-12-21T00:31:28+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "I can share only facts from official documents, and I couldn't find this in the ones I checked: Tax on mutual funds; How do I withdraw or redeem from a mutual fund?; Types of mutual fund schemes; Mutual Funds Made Simple (booklet). Please contact Groww support in the app for help.",
+    "route": "fallback",
+    "citation_url": null,
+    "footer_date": null,
+    "section": null,
+    "source_id": null,
+    "source_hash": null,
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"lock_in\", \"fund\": \"none\", \"confidence\": 0.65, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 3, \"documents_searched\": [\"Tax on mutual funds\", \"How do I withdraw or redeem from a mutual fund?\", \"Types of mutual fund schemes\", \"Mutual Funds Made Simple (booklet)\"]}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v2\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v3\", \"reviewer\": \"reviewer-v1\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T00:31:28+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic lock_in, fund none",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 632
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: topic sources, top 0.8129, grey, then source",
+      "docs_searched": "[\"Tax on mutual funds\", \"How do I withdraw or redeem from a mutual fund?\", \"Types of mutual fund schemes\", \"Mutual Funds Made Simple (booklet)\"]",
+      "scores": "[0.8129]",
+      "tokens": 0
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 2: source 22, top 0.8326, grey, then source",
+      "docs_searched": "[\"Tax on mutual funds\", \"How do I withdraw or redeem from a mutual fund?\", \"Types of mutual fund schemes\", \"Mutual Funds Made Simple (booklet)\"]",
+      "scores": "[0.8326]",
+      "tokens": 0
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 3: source 21, top 0.8551, grey",
+      "docs_searched": "[\"Tax on mutual funds\", \"How do I withdraw or redeem from a mutual fund?\", \"Types of mutual fund schemes\", \"Mutual Funds Made Simple (booklet)\"]",
+      "scores": "[0.8551]",
+      "tokens": 0
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-20b": 6
+  },
+  "test_id": "E03-04"
+}

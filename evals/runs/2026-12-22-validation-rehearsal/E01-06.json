@@ -1,0 +1,103 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-20T23:55:42+00:00",
+    "week": "2026-W52",
+    "text": "wat is the expnse ratio of hdfc smallcap direct plan??",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "expense_ratio",
+    "fund": "hdfc_small_cap",
+    "confidence": 0.92,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal",
+    "updated_at": "2026-12-20T23:55:44+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "The expense ratio of the HDFC Small Cap Fund direct plan is 0.76 for November 2026. It was 0.77 in October 2026.\nSource: https://www.hdfcfund.com/mutual-funds/factsheets\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://www.hdfcfund.com/mutual-funds/factsheets",
+    "footer_date": "2026-12-20",
+    "section": "**Additional info pertaining to portfolio**",
+    "source_id": 6,
+    "source_hash": "1431b835f599b1a8f97d911efcc86462a9af3d7983f91c90acb2b766aff6c80d",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"expense_ratio\", \"fund\": \"hdfc_small_cap\", \"confidence\": 0.92, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 2, \"documents_searched\": [\"3 HDFC AMC pages\", \"HDFC Small Cap Fund Direct Growth\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v1\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v2\", \"reviewer\": \"reviewer-v1\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-20T23:55:44+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic expense_ratio, fund hdfc_small_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 656
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: the fund's documents on this topic, top 0.8718, grey, then source",
+      "docs_searched": "[\"3 HDFC AMC pages\", \"HDFC Small Cap Fund Direct Growth\"]",
+      "scores": "[0.8718]",
+      "tokens": 0
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 2: source 6, top 0.83, grey",
+      "docs_searched": "[\"3 HDFC AMC pages\", \"HDFC Small Cap Fund Direct Growth\"]",
+      "scores": "[0.83]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 06-0141",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1426
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 564
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 4,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E01-06"
+}

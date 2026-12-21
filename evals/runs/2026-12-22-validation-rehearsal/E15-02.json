@@ -1,0 +1,15 @@
+{
+  "status": "reviewed",
+  "verdict": {
+    "passed": false,
+    "issues": [
+      "exit load not stated in passage",
+      "passage does not name HDFC Small Cap Fund"
+    ],
+    "by": "model"
+  },
+  "calls": {
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E15-02"
+}

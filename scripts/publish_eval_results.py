@@ -9,8 +9,9 @@ What it does:
 1. Regenerates rubric.yaml from the eval tables in Evaluation.md.
 2. Copies each run summary (evals/runs/<run_id>/summary.json) that the public repo does
    not have yet to results/<run_id>.json. An existing results file is never overwritten.
-3. Copies the golden set, with planted personal-data values masked. Blind test rows are
-   withheld until a live run of the test split has been published.
+3. Copies the golden set, with planted personal-data values masked. Blind test rows are listed
+   (ID, eval, case type) with their question and expected answer withheld until a live run of
+   the test split has been published.
 4. Checks every file it is about to publish for personal data and secrets.
 5. Commits and pushes the public repo, which makes Streamlit redeploy the page.
 
@@ -128,18 +129,28 @@ def read_golden_rows() -> list[dict]:
         return list(csv.DictReader(handle))
 
 
+LISTED_COLUMNS = ("test_id", "eval", "test_type", "loop", "difficulty", "test_set")  # shown for withheld rows
+
+
+def public_row(row: dict, withheld: bool) -> dict:
+    return {
+        column: mask_pii(row.get(column) or "") if not withheld or column in LISTED_COLUMNS else ""
+        for column in GOLDEN_COLUMNS
+    }
+
+
 def render_golden(include_test_rows: bool) -> tuple[str, int, int]:
-    """Return the public CSV text, the rows published and the rows withheld."""
+    """Return the public CSV text, the rows published in full and the blind rows whose content is withheld."""
     rows = read_golden_rows()
-    public_rows = [
-        row for row in rows if include_test_rows or row.get("test_set", "").strip().lower() != "test"
-    ]
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=GOLDEN_COLUMNS, lineterminator="\n")
     writer.writeheader()
-    for row in public_rows:
-        writer.writerow({column: mask_pii(row.get(column) or "") for column in GOLDEN_COLUMNS})
-    return out.getvalue(), len(public_rows), len(rows) - len(public_rows)
+    withheld = 0
+    for row in rows:
+        hide = not include_test_rows and row.get("test_set", "").strip().lower() == "test"
+        withheld += hide
+        writer.writerow(public_row(row, hide))
+    return out.getvalue(), len(rows) - withheld, withheld
 
 
 def is_new_run(run_id: str, run: dict, results_dir: Path) -> bool:

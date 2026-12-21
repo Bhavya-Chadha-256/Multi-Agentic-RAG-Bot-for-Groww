@@ -215,8 +215,12 @@ def e20_format(row: Row, output: dict) -> bool | None:
 def e21_counts(row: Row, output: dict) -> bool | None:
     if not pulse_of(output):
         return None
-    counts = week_meta(row)["theme_counts"]
-    return all(counts.get(item["theme_id"]) == item["count"] for item in top_themes(output))
+    # The pulse prints the code's numbers: the fixture week's review count and average, and each theme's
+    # share from the run's own aggregate table. Whether reviews got the fixture's labels is E17's job.
+    meta, body = week_meta(row), pulse_of(output)["body"]
+    header = f"{meta['n_reviews']} reviews" in body and f"avg {meta['avg_rating']}★" in body
+    shares = all(f"{round(item['share'] * 100)}% of reviews" in body for item in top_themes(output))
+    return header and shares
 
 
 def e22_explainer(row: Row, output: dict) -> bool | None:

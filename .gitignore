@@ -23,5 +23,9 @@ __pycache__/
 corpus/raw/
 
 # Eval runs: per-row databases and the shared answer store stay local; summaries and outputs are kept
+!evals/runs/
 evals/runs/*/rows/
+evals/runs/*/weeks/
 evals/runs/.store/
+evals/runs/weekly-smoke/
+evals/runs/*-smoke/

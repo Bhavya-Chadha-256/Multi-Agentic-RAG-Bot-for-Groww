@@ -15,7 +15,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sqlite3
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -156,7 +158,7 @@ def finish(run_dir: Path, rows: list[Row], env: EvalEnv, meta: dict) -> int:
     (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     outputs = cached_outputs(run_dir)
     scores = score_run(rows, outputs, load_judge(run_dir), retrieval_hits(env, rows))
-    summary = write_summary(run_dir, meta, scores, outputs)
+    summary = write_summary(run_dir, meta, scores, outputs, rows)
     for eval_id, result in summary["evals"].items():
         missing = f", {result['judge_missing']} not scored" if result.get("judge_missing") else ""
         print(f"{eval_id}: {result['passed']} of {result['total']}{missing}")
@@ -186,7 +188,7 @@ def judge_packet(args: argparse.Namespace) -> int:
                 "test_id": row.test_id,
                 "question": output["question"]["text"],
                 "route": draft["route"],
-                "passages": passages_for(env, searcher, draft),
+                "passages": passages_for(env, searcher, output),
                 "reply": draft["body"],
             }
         )
@@ -197,15 +199,31 @@ def judge_packet(args: argparse.Namespace) -> int:
     return 0
 
 
-def passages_for(env: EvalEnv, searcher: Searcher, draft: dict) -> list[str]:
-    """The cited source's 3 chunks closest to the reply, each with its next chunk, as the drafter saw them."""
+CITED = re.compile(r"citing (\d+-\d+)")
+
+
+def cited_chunk_id(output: dict) -> str | None:
+    """The chunk the final draft cited, from its trace ("2 sentences citing 07-0085")."""
+    drafts = [trace for trace in output.get("traces", []) if trace.get("step") == "draft"]
+    found = CITED.search(drafts[-1].get("summary") or "") if drafts else None
+    return found.group(1) if found else None
+
+
+def passages_for(env: EvalEnv, searcher: Searcher, output: dict) -> list[str]:
+    """The passage the reply cites first, with its next chunk as the drafter saw it, then the cited source's
+    other chunks closest to the reply."""
+    draft = output["draft"]
     if draft.get("source_id") is None:
         return []
     answer = draft["body"].split("\nSource:")[0]
     where = RetrievalFilter(frozenset({draft["source_id"]}))
-    return [
-        searcher.with_next(chunk).content[:1500] for chunk in env.index.search(env.embed(answer), 3, where)
-    ]
+    chunks = env.index.search(env.embed(answer), 3, where)
+    cited = cited_chunk_id(output)
+    by_id = {row["chunk_id"]: row for row in env.index.rows}
+    if chunks and cited in by_id and all(chunk.chunk_id != cited for chunk in chunks):
+        chunks = [replace(chunks[0], chunk_id=cited, content=by_id[cited]["content"]), *chunks[:2]]
+    chunks.sort(key=lambda chunk: chunk.chunk_id != cited)
+    return [searcher.with_next(chunk).content[:1500] for chunk in chunks]
 
 
 RECORDINGS = REPO / "evals" / "recordings.jsonl"

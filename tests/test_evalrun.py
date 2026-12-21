@@ -91,7 +91,8 @@ def test_a_missing_judge_verdict_is_not_scored_and_a_code_failure_is_not_judged(
     judged = score_run(
         [good], {"E04-01": output(REPLY)}, {"E04-01": {"faithful": True, "compliant": True}}, {}
     )
-    assert judged["E04"] == {"passed": 1, "total": 1, "judge_missing": 0, "failed_rows": []}
+    expected = {"passed": 1, "total": 1, "judge_missing": 0, "failed_rows": [], "outcomes": {"E04-01": True}}
+    assert judged["E04"] == expected
 
 
 def test_the_sweep_counts_identifiers_but_skips_published_numbers_and_over_redaction(tmp_path: Path) -> None:
@@ -158,3 +159,23 @@ def test_recorded_answers_load_into_the_answer_store_once(
     assert cli.load_recordings(conn) == 1
     assert cli.load_recordings(conn) == 1
     assert conn.execute("SELECT COUNT(*) FROM llm_recordings").fetchone() == (1,)
+
+
+def test_each_question_gets_a_status_from_its_checks() -> None:
+    from evalrun.summary import row_status
+
+    assert row_status({"E01": True, "E03": True}, {"status": "drafted"}) == "pass"
+    assert row_status({"E01": True, "E03": False}, {"status": "drafted"}) == "fail"
+    assert row_status({"E01": True, "E04": None}, {"status": "drafted"}) == "not_scored"
+    assert row_status({}, {"status": "waiting_for_budget"}) == "waiting"
+    assert row_status({}, None) == "not_run"
+
+
+def test_the_summary_lists_every_question_of_the_run_with_its_verdicts() -> None:
+    from evalrun.summary import row_results
+
+    rows = [row for row in load_rows(split="validation") if row.test_id in ("E01-04", "E17-03")]
+    scores = {"E01": {"outcomes": {"E01-04": True}}, "E17": {"outcomes": {"E17-03": False}}}
+    results = row_results(rows, scores, {})
+    assert results["E01-04"] == {"status": "pass", "checks": {"E01": True}, "reply": None}
+    assert results["E17-03"] == {"status": "fail", "checks": {"E17": False}}

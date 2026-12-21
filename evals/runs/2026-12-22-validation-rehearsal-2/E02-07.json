@@ -1,0 +1,112 @@
+{
+  "status": "needs_review",
+  "question": {
+    "id": 1,
+    "received_at": "2026-12-21T00:31:28+00:00",
+    "week": "2026-W52",
+    "text": "Same question for HDFC Small Cap Fund: who manages it?",
+    "pii_types": "[]",
+    "intent": "fact",
+    "topic": "fund_manager",
+    "fund": "hdfc_small_cap",
+    "confidence": 0.95,
+    "status": "needs_review",
+    "origin": "eval",
+    "tag": "eval:2026-12-22-validation-rehearsal-2",
+    "updated_at": "2026-12-21T00:31:28+00:00"
+  },
+  "draft": {
+    "id": 1,
+    "question_id": 1,
+    "version": 1,
+    "body": "HDFC Small Cap Fund is managed by Chirag Setalvad, who has been managing it since June 28, 2014. Bhagyesh Kagalkar manages the Gold/Silver Instruments since August 26,2026.\nSource: https://www.hdfcfund.com/mutual-funds/factsheets\nLast updated from sources: 2026-12-20",
+    "route": "rag",
+    "citation_url": "https://www.hdfcfund.com/mutual-funds/factsheets",
+    "footer_date": "2026-12-20",
+    "section": "**FUND DETAILS**",
+    "source_id": 6,
+    "source_hash": "1431b835f599b1a8f97d911efcc86462a9af3d7983f91c90acb2b766aff6c80d",
+    "routing_note": "{\"intent\": \"fact\", \"topic\": \"fund_manager\", \"fund\": \"hdfc_small_cap\", \"confidence\": 0.95, \"route\": \"rag\", \"pii_types\": [], \"retrieval_rounds\": 1, \"documents_searched\": [\"Factsheet (monthly, all schemes)\", \"Common Equity KIM (Nov 28, 2025)\"], \"reviewer\": \"passed\"}",
+    "flags": "[]",
+    "explainer_id": null,
+    "cached_from": null,
+    "prompt_versions": "{\"orchestrator\": \"orchestrator-v2\", \"sufficiency\": \"sufficiency-v2\", \"replan\": \"replan-v1\", \"drafter\": \"drafter-v3\", \"reviewer\": \"reviewer-v1\", \"explainer\": \"explainer-v1\"}",
+    "status": "needs_review",
+    "created_at": "2026-12-21T00:31:28+00:00",
+    "decided_at": null
+  },
+  "route": "fact",
+  "traces": [
+    {
+      "step": "injection",
+      "agent": "guard",
+      "model": null,
+      "summary": "code check clear; guard model clear",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "classify",
+      "agent": "orchestrator",
+      "model": "openai/gpt-oss-20b",
+      "summary": "intent fact, topic fund_manager, fund hdfc_small_cap",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 651
+    },
+    {
+      "step": "retrieve",
+      "agent": "rag",
+      "model": null,
+      "summary": "round 1: the fund's documents on this topic, top 0.8668, grey",
+      "docs_searched": "[\"Factsheet (monthly, all schemes)\", \"Common Equity KIM (Nov 28, 2025)\"]",
+      "scores": "[0.8668]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "3 sentences citing 06-0130",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1644
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "failed (code): 012026 is not in the source",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 0
+    },
+    {
+      "step": "draft",
+      "agent": "drafter",
+      "model": "openai/gpt-oss-120b",
+      "summary": "2 sentences citing 06-0130",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 1638
+    },
+    {
+      "step": "review",
+      "agent": "reviewer",
+      "model": "qwen/qwen3.8-27b",
+      "summary": "passed",
+      "docs_searched": "[]",
+      "scores": "[]",
+      "tokens": 469
+    }
+  ],
+  "explainers": [],
+  "calls": {
+    "meta-llama/llama-prompt-guard-2-86m": 1,
+    "openai/gpt-oss-120b": 2,
+    "openai/gpt-oss-20b": 2,
+    "qwen/qwen3.8-27b": 1
+  },
+  "test_id": "E02-07"
+}

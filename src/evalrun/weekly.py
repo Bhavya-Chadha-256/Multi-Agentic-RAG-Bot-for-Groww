@@ -56,7 +56,8 @@ def seed_pipeline(folder: Path, real: Path) -> None:
     store = Store(folder / "pipeline.db")
     migrate(store.conn, DbFile.PIPELINE, Program.JOBS)
     store.conn.execute("ATTACH ? AS real", (str(Path(real).resolve()),))  # only read from
-    store.conn.execute("INSERT OR IGNORE INTO taxonomies SELECT * FROM real.taxonomies")
+    for table in ("taxonomies", "sources", "chunks"):  # the explainer step searches the real index
+        store.conn.execute(f"INSERT OR IGNORE INTO {table} SELECT * FROM real.{table}")  # noqa: S608
     store.conn.commit()
     store.conn.execute("DETACH real")
     store.conn.close()

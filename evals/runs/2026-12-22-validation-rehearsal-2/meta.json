@@ -1,0 +1,23 @@
+{
+  "run_id": "2026-12-22-validation-rehearsal-2",
+  "mode": "rehearsal",
+  "split": "validation",
+  "prompt_versions": {
+    "orchestrator": "orchestrator-v2",
+    "sufficiency": "sufficiency-v2",
+    "replan": "replan-v1",
+    "drafter": "drafter-v3",
+    "reviewer": "reviewer-v1",
+    "explainer": "explainer-v1"
+  },
+  "models": {
+    "drafter": "openai/gpt-oss-120b",
+    "orchestrator": "openai/gpt-oss-20b",
+    "reviewer": "qwen/qwen3.8-27b",
+    "judge": "Claude"
+  },
+  "label": "rehearsal (Claude stand-in)",
+  "required_checks": {
+    "pii_sweep_count": 0
+  }
+}
