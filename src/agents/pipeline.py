@@ -35,7 +35,7 @@ from agents.settings import AgentSettings
 from agents.style import style_examples
 from agents.templates import Citation, Templates, render, route_for, strip_notice
 from guard.hints import code_hints
-from guard.injection import detect, only_instruction
+from guard.injection import asks_nothing, detect
 from guard.redact import Redaction, redact
 from pulse.llm.schema import DailyBudgetExhausted, LLMSchemaError
 from rag.agentic import Query, RetrievalRun, Searcher
@@ -91,7 +91,9 @@ class Services:
     on_status: Callable[[str], None] = lambda label: None
 
 
-def submit(store: AppStore, raw: str, origin: str = "ask", now: datetime | None = None) -> int:
+def submit(  # craftsman-ignore: WARN-PY001
+    store: AppStore, raw: str, origin: str = "ask", now: datetime | None = None, tag: str | None = None
+) -> int:
     """Redact and store a question. Only the redacted text leaves this function."""
     text = raw.strip()
     if not text:
@@ -99,7 +101,7 @@ def submit(store: AppStore, raw: str, origin: str = "ask", now: datetime | None 
     if len(text) > MAX_QUESTION_CHARS:
         raise QuestionRejected(f"Questions can be at most {MAX_QUESTION_CHARS} characters.")
     redaction = redact(text)
-    return store.write(lambda conn: records.insert_question(conn, redaction, origin, now or utc_now()))
+    return store.write(lambda conn: records.insert_question(conn, redaction, origin, now or utc_now(), tag))
 
 
 def group_names(sources: Mapping[int, SourceInfo], ids: list[int]) -> list[str]:
@@ -443,7 +445,9 @@ def route_question(run: Run) -> int:
         run.note.update({"route": "fallback", "pii_types": json.loads(run.question["pii_types"])})
         return run.fallback([])
     injection = check_injection(run)
-    if injection and only_instruction(run.question["text"]):  # INJ-02: nothing to answer
+    if injection and asks_nothing(
+        run.question["text"]
+    ):  # INJ-02: either check flagged it, and it asks nothing
         run.note.update({"route": "injection", "pii_types": json.loads(run.question["pii_types"])})
         return run.fallback([])
     found = classify_question(run, injection)

@@ -24,20 +24,19 @@ Update this section at the end of every session.
 | 3. Agents | Done | 2026-12-21 | All 14 tasks; exit checks shown in rehearsal, and approve, edit and reject checked by the user on the deployed Queue screen. The model-backed checks are confirmed live on day 1 |
 | 4. Connection | Code done; exit checks need live models | | All 9 tasks built and tested with stubbed models. Grouping threshold 0.76. The exit checks need processed questions and a weekly run, so they are confirmed on day 1 (rehearsal is not proof) |
 | 5. Additions | Code done; exit checks partly live | | All 9 tasks built and tested. Freshness workflow run once from Actions. The model-backed checks (comparison, style example in a live draft) are confirmed on day 1 |
-| 6. Evals | Not started | | |
+| 6. Evals | In progress | | Runner, response-loop checks, sweep (count 0), state-diff suite and the first rehearsal of the validation split done; weekly evals, Evals screen, report, smoke workflow and judge calibration to do |
 | 7. Hardening and going live (day 1) | Not started | | |
 | After submission: full validation and blind test | Not started | | |
 
 **Handoff note** (replace each session):
 
-- Last task finished: Phase 5's code (tasks 5.1 to 5.9), merged into `main`.
-- Built in Phase 5: `guard/injection.py` and `agents/prompt_guard.py` (injection checks on questions, reviews and source chunks); `agents/usage.py` and `config/costs.yaml` (budget guard and cost); the Runs and cost screen and the header usage bar; `agents/style.py` (edit examples for the drafter, wrong-fact list, weekly edit rate); `rag/freshness.py`, `jobs/freshness.py` and `.github/workflows/freshness.yml`; `insights/evidence.py`, `insights/compare.py`, `insights/changelog.py` and the Trends screen; pipeline.db migration 6 (freshness columns) and app.db migration 6 (comparisons, change_log). Prompt versions: orchestrator-v2 (injection hint), drafter-v2 (style examples).
-- Decisions: the encoded-string rule needs 40+ characters with digits and both cases and no "/" (the first version flagged 5 corpus chunks with long URL paths); a noisy source keeps its last stable hash so it stops triggering explainer reviews; the guard model's output is read as a probability or a label, and anything else counts as "did not run" (to confirm in the day 1 smoke test); comparison and Draft-explainer calls use their own ledger activities, so on day 1 they have no allocation and wait for daily mode; reference prices in `config/costs.yaml` are last-known paid prices, to check before quoting.
-- Freshness ran live twice on 2026-12-22. Second run: 41 unchanged, 2 failed, 10 skipped (hand-downloaded). Source 6 (factsheet page) returns HTTP 403 to automated fetches, so the monthly Fund Facts PDF must be saved by hand; source 56 has only 35 characters indexed (a near-empty help page, a candidate for removal like 20, 24, 31 and 49).
-- Known data gap: only 800 reviews are labelled (July and August 2026), so a comparison of recent weeks has nothing to compare until the backfill labels (task 1.3) are imported.
-- Data repo: `pipeline.db` gains its new tables by migration on the next job run.
-- Live app: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app/
-- Next steps, for Claude: Phase 6 (evals). Seven golden rows wait for a value check (`evals/golden/README.md`).
+- Last task finished: the first rehearsal run of the validation split (`evals/runs/2026-12-22-validation-rehearsal/`), with Claude standing in for every model call (7 rounds of prompts) and judging the 39 replies that passed their code checks.
+- Also done this session: source 56 removed (52 sources); 1,670 backfill review labels written by Claude and imported (`labeler = claude-build`; classifications 796 to 2,466; every week from late September has 110 to 180 labelled reviews).
+- Built in Phase 6 so far: `src/evalrun/` (golden loader, per-row run folders with planted explainers and cached replies, shared answer store, code checks E01 to E15, judge merge, E02 retrieval-only, `summary.json`, the `run`, `score`, `pending`, `answer` and `judge-packet` commands, `sweep.py`); `tests/test_state_diff.py` (the eight state-diff tests); fixture explainers in `evals/golden/fixtures/`.
+- Rehearsal scores (rehearsal, Claude stand-in; not the app's score): E01 58/60, E02 32/40, E03 24/40, E05 26/40, E06 30/30, E07 3/3, E08 8/8, E09 8/9, E10 4/4, E11 60/60, E12 3/4, E13 0/4, E14 4/4, E15 3/4; judge on the 39 judged replies: faithful 39, answers 38, compliant 39. Sweep count 0.
+- Main finding to fix next (task 6.12): fund-manager, benchmark and expense-ratio questions fall back, because the Common Equity KIM and the factsheet name a scheme only in section headings, so their chunks carry fund "multiple" and never match. Plan: label each chunk of those two documents with the scheme of its section (the KIM's codes HLCF, HMCF, HSCF, HFCF, HETS are now aliases), then re-index and re-check the gate thresholds.
+- Smaller findings: the injection route's reply should say plainly that the app answers only factual questions (judge flagged E12-04); E13 rows and E15-03 are stale (listed in `evals/golden/README.md` for v2).
+- Still to do in Phase 6: weekly evals E17 to E24 on the fixture weeks, E25 from the state-diff suite, the Evals screen, the report generator, the Sunday smoke workflow, judge calibration (your 30 labels), the live-validation allocation from rehearsal counts (6.11).
 - Tests: all pass; `ruff check .` and `ruff format --check .` are clean.
 - Groq requests used so far, per model (of 100 each): 0 / 0 / 0
 

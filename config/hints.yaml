@@ -1,13 +1,14 @@
 # Code hints passed to the orchestrator (Implementation task 3.2). Matching is case-insensitive, on whole
 # words, longest phrase first. Code can override the orchestrator, never the reverse (rule 5).
 
-# Old and informal names resolve to one of the five schemes (EdgeCase RTE-05).
+# Old and informal names resolve to one of the five schemes (EdgeCase RTE-05). The last entry is the
+# scheme's code in the Common Equity KIM, where each section is labelled "HDFC Flexi Cap Fund (HFCF)".
 fund_aliases:
-  hdfc_large_cap: [large cap, large-cap, largecap, top 100, hdfc top 100, bluechip]
-  hdfc_mid_cap: [mid cap, mid-cap, midcap, mid-cap opportunities, mid cap opportunities, midcap opportunities]
-  hdfc_small_cap: [small cap, small-cap, smallcap]
-  hdfc_flexi_cap: [flexi cap, flexi-cap, flexicap, hdfc equity fund, hdfc equity]
-  hdfc_elss: [elss, tax saver, tax-saver, taxsaver, tax saving fund, long term advantage]
+  hdfc_large_cap: [large cap, large-cap, largecap, top 100, hdfc top 100, bluechip, hlcf]
+  hdfc_mid_cap: [mid cap, mid-cap, midcap, mid-cap opportunities, mid cap opportunities, midcap opportunities, hmcf]
+  hdfc_small_cap: [small cap, small-cap, smallcap, hscf]
+  hdfc_flexi_cap: [flexi cap, flexi-cap, flexicap, hdfc equity fund, hdfc equity, hfcf]
+  hdfc_elss: [elss, tax saver, tax-saver, taxsaver, tax saving fund, long term advantage, hets]
 
 # A fund outside the five schemes or another fund house: the question is out of scope (EdgeCase RTE-04).
 other_funds:

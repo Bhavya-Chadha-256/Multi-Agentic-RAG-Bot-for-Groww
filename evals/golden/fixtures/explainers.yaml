@@ -1,0 +1,24 @@
+# Explainers planted for golden rows whose context names one (E05-07, E14). Bullets are copied from the
+# corpus chunks of the two linked sources; nothing is written from memory.
+EXP-exit-mid:
+  topic: exit_load
+  fund: hdfc_mid_cap
+  title: Exit load on HDFC Mid Cap Fund
+  question: What is the exit load on HDFC Mid Cap Fund?
+  source_ids: [7, 45]
+  bullets:
+    - In respect of each purchase / switch-in of Units, an Exit Load of 1.00% is payable if Units are redeemed / switched-out within 1 year from the date of allotment.
+    - No Exit Load is payable if Units are redeemed / switched-out after 1 year from the date of allotment.
+    - Groww doesn't charge any fees for withdrawals or redemptions.
+EXP-sip-cancel:
+  topic: sip_changes
+  fund: none
+  title: How to cancel or change a SIP
+  question: How do I cancel my SIP?
+  source_ids: [40, 38]
+  bullets:
+    - On your home screen, navigate to the 'Mutual Funds' section and select the SIPs tab at the top.
+    - Choose the SIP you want to cancel and click on 'Cancel SIP' in the top right corner.
+    - Select your reason for cancellation and confirm by clicking 'Cancel SIP' once more.
+    - You cannot cancel your SIP if the next installment is due within the next 7 days.
+    - To change a SIP, choose the SIP you wish to modify and click 'Change Amount/Date'.

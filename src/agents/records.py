@@ -40,16 +40,20 @@ def iso_week(now: datetime) -> str:
     return f"{year}-W{week:02d}"
 
 
-def insert_question(conn: sqlite3.Connection, redaction: Redaction, origin: str, now: datetime) -> int:
+def insert_question(  # craftsman-ignore: WARN-PY001
+    conn: sqlite3.Connection, redaction: Redaction, origin: str, now: datetime, tag: str | None = None
+) -> int:
+    """A tagged question (an eval run's) is left out of groups, the pulse, the cache and the edit rate."""
     cursor = conn.execute(
-        "INSERT INTO questions (received_at, week, text, pii_types, status, origin, updated_at) "
-        "VALUES (?, ?, ?, ?, 'received', ?, ?)",
+        "INSERT INTO questions (received_at, week, text, pii_types, status, origin, tag, updated_at) "
+        "VALUES (?, ?, ?, ?, 'received', ?, ?, ?)",
         (
             stamp(now),
             iso_week(now),
             redaction.text,
             json.dumps(list(redaction.pii_types)),
             origin,
+            tag,
             stamp(now),
         ),
     )

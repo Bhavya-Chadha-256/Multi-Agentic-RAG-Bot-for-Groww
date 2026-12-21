@@ -22,6 +22,7 @@ from pathlib import Path
 from types import ModuleType
 
 from rag.embed import embed, to_blob
+from rag.schemes import label_schemes
 from rag.sources import CORPUS, Source, load_sources
 
 REPO = Path(__file__).resolve().parents[2]
@@ -171,9 +172,11 @@ def chunk_sources(parsed: list[Parsed], corpus: Path = CORPUS) -> list[dict]:
             "publisher": item.source.publisher,
             "year": (doc_date(item.source) or item.checked or "")[:4],
         }
+        document = []
         for chunk in builder.process_document(meta):
             chunk["source"] = item.source
-            chunks.append(chunk)
+            document.append(chunk)
+        chunks.extend(label_schemes(document) if item.source.fund == "multiple" else document)
     return chunks
 
 
@@ -181,7 +184,8 @@ def embedding_text(chunk: dict) -> str:
     """What is embedded for a chunk: its document's name, then its text. A chunk such as "Exit Load of
     1.00% within 1 year" never names its fund; with the name in front, "exit load of HDFC Mid Cap Fund"
     finds it (0.78 to 0.93 on 2026-12-21). The stored text is unchanged."""
-    return f"{chunk['source'].name}\n{chunk['content']}"
+    label = f"{chunk['source'].name}: {chunk['scheme']}" if chunk.get("scheme") else chunk["source"].name
+    return f"{label}\n{chunk['content']}"
 
 
 def insert_chunks(conn: sqlite3.Connection, chunks: list[dict], vectors: object) -> dict[int, int]:
@@ -200,7 +204,7 @@ def insert_chunks(conn: sqlite3.Connection, chunks: list[dict], vectors: object)
                 chunk["section_heading"],
                 chunk["content"],
                 chunk["token_count"],
-                source.fund,
+                chunk.get("fund", source.fund),
                 source.url,
                 doc_date(source),
                 to_blob(vector),
