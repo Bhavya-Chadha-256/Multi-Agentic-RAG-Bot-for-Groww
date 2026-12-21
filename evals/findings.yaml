@@ -132,7 +132,7 @@ runs:
     title: Rehearsal 5, golden set version 2
     summary: The first full pass over the 180 validation questions of golden set version 2 (100 from
       version 1 and 80 new, including two new fixture weeks). 162 passed (90%). The 100 questions kept from
-      version 1 passed 95 (Rehearsal 4: 90; five of them were rewritten in version 2); the 80 new ones
+      version 1 passed 95, against 90 in Rehearsal 4 (five of them were rewritten in version 2); the 80 new ones
       passed 67. The judge found 105 of 106 replies faithful to
       their sources.
     found:
