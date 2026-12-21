@@ -22,4 +22,5 @@ def test_the_schedules_match_the_brief() -> None:
         name: yaml.safe_load((WORKFLOWS / name).read_text())[True]["schedule"][0]["cron"]
         for name in ("daily.yml", "weekly.yml", "freshness.yml")
     }
-    assert crons == {"daily.yml": "0 1 * * *", "weekly.yml": "30 2 * * 1", "freshness.yml": "30 1 * * *"}
+    assert crons == {"daily.yml": "17 1 * * *", "weekly.yml": "23 2 * * 1", "freshness.yml": "43 1 * * *"}
+    assert all(cron.split()[0] not in ("0", "30") for cron in crons.values())  # off the hour: never dropped
