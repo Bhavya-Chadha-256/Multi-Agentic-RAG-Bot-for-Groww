@@ -2,6 +2,10 @@
 
 Everything else is done and on `main`. Do these in order, and tell Claude when each group is done.
 
+**Status, 2026-12-22:** steps 1 to 3 and 7 to 10 are done. Day 1 passed: live validation 20 of 25,
+all three required checks pass, and your claims sign-off is recorded. What is left is below, under
+"After day 1", then step 11 (submit).
+
 ## Before day 1 (about 10 minutes)
 
 ### Step 1: Create the Google Doc for the weekly pulse
@@ -107,10 +111,46 @@ form `1 yes, 2 yes, 3 no, ...`.
 
 Submit the project to the course with:
 
-- the deployed app's URL
-- the public results page
+- the deployed app's URL: https://multi-agentic-rag-bot-for-groww-amf66gwnsd5fjzeqcprgjb.streamlit.app
+- the public results page (the Eval-Rubrics-for-Groww-Support-Bot app)
+- the GitHub repo: Multi-Agentic-RAG-Bot-for-Groww
 - your Sheet from step 6
-- the report Claude gives you
+- the report: `evals/report.md`, and the claims sheet: `evals/claims-check.md`
+
+
+## After day 1: the last Definition-of-done boxes (about 15 minutes, in the app)
+
+These show four features on the live models. Each uses a few of the requests kept for questions.
+
+### Step 13: Explainer reuse
+
+1. Open **Explainers** and approve "Understanding Brokerage and Platform Charges".
+2. On **Approvals**, approve its Doc append.
+3. On **Question queue**, ask `Are there any charges for redeeming mutual funds on Groww?`
+4. Open the draft. It should carry the flag "Explainer reused", and the explainer's reuse count goes up.
+
+### Step 14: Learning from an edit
+
+1. On **Question queue**, open the draft for `What is the exit load of HDFC Mid Cap Fund?` and click **Edit**.
+2. Shorten the wording a little, keeping every number. Choose the reason "Tone or wording", then click **Save and approve**.
+3. Ask `What is the exit load of HDFC Flexi Cap Fund?`. Its trace shows the edited reply used as a style example.
+
+### Step 15: Trend comparison
+
+Open **Trends**, choose **weeks** and **2**, and click **Compare**. Each issue shows a status, a reason and its
+evidence.
+
+### Step 16: A repeated question reaches the pulse
+
+1. On **Question queue**, ask these five, which are the same question in different words:
+   `What is the exit load of HDFC Small Cap Fund?`, `exit load small cap hdfc?`,
+   `How much is charged if I redeem HDFC Small Cap Fund early?`, `HDFC Small Cap Fund exit load please`,
+   `Is there a charge for selling HDFC Small Cap Fund units within a year?`
+2. Tell Claude. After 05:30 IST, when the day's quota resets, Claude runs this week's pulse, and the group shows
+   under "Repeated investor questions".
+
+Note: Monday's scheduled weekly job also runs at 07:53 IST today and makes another pulse for last week. Reject
+it on **Weekly pulse**, so last week is not appended to the Doc twice.
 
 ## Ongoing
 
