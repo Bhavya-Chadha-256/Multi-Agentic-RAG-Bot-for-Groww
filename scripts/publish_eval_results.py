@@ -165,17 +165,34 @@ def is_new_run(run_id: str, run: dict, results_dir: Path) -> bool:
     before = json.loads(published.read_text(encoding="utf-8"))
     if before == run:
         return False
-    if only_checks_added(before, run):
-        return True  # a sign-off or a recount after publishing; the earlier values stay in the history
+    if only_checks_added(before, run) or judged_later(before, run):
+        return True  # a sign-off, a recount or verdicts added after publishing; each is marked in the run
     raise SystemExit(
         f"{published.name} is already published with different content. "
         "A published run is never overwritten; publish a new run instead."
     )
 
 
+SCORES = ("evals", "rows", "failed_rows", "judge_calibration", "judged_after_publish")
+
+
+def judged_later(before: dict, after: dict) -> bool:
+    """Judge verdicts added to questions published as "not scored": nothing else about the run may change,
+    every question that already had a result keeps it, and the run says when it was judged."""
+
+    def rest(run: dict) -> dict:
+        return {k: v for k, v in run.items() if k not in SCORES}
+
+    old_rows, new_rows = before.get("rows") or {}, after.get("rows") or {}
+    kept = all(new_rows.get(key) == row for key, row in old_rows.items() if row.get("status") != "not_scored")
+    filled = any(row.get("status") == "not_scored" for row in old_rows.values())
+    return bool(after.get("judged_after_publish")) and filled and kept and rest(before) == rest(after)
+
+
 def only_checks_added(before: dict, after: dict) -> bool:
     """The one change allowed to a published run: its required checks, with every earlier value kept in
     required_checks_history (the 15-claim sign-off always comes after the run)."""
+
     def rest(run: dict) -> dict:
         return {k: v for k, v in run.items() if k not in ("required_checks", "required_checks_history")}
 

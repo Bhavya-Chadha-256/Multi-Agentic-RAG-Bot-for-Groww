@@ -53,9 +53,9 @@ def test_the_evals_screen_opens_and_shows_the_scoreboard(
     test = AppTest.from_string(script, default_timeout=60)
     test.run()
     assert not test.exception, test.exception
-    assert any("Scoreboard" in item.value for item in test.subheader)
-    assert any("Every question, in every phase" in item.value for item in test.subheader)
-    assert any("What each run found" in item.value for item in test.subheader)
-    assert any("Judge calibration" in item.value for item in test.subheader)
+    headings = [item.value for item in test.subheader]
+    for heading in ("Is the bot good enough?", "What we check", "What went wrong, and what we fixed",
+                    "Look up a test question", "Can we trust the grader?", "Behind the scenes"):  # fmt: skip
+        assert heading in headings, heading
     assert "(#calibration)" in test.sidebar.markdown[0].value
     assert any("questions shown" in item.value for item in test.caption)

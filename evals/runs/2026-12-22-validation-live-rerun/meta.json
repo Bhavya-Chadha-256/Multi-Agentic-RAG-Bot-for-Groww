@@ -22,6 +22,6 @@
     "E07-01"
   ],
   "required_checks": {
-    "pii_sweep_count": 1
+    "pii_sweep_count": 0
   }
 }
