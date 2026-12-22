@@ -21,6 +21,7 @@ class Filters:
     fund: str = "all"
     flagged_only: bool = False
     week: str = "all"
+    needs_you: bool = False  # account questions waiting for the support person's own reply
 
 
 def rows(conn: sqlite3.Connection, sql: str, args: tuple = ()) -> list[dict[str, Any]]:
@@ -40,7 +41,22 @@ def where_clause(filters: Filters) -> tuple[str, list[Any]]:
             args.append(value)
     if filters.flagged_only:
         parts.append("d.flags != '[]'")
+    if filters.needs_you:
+        parts.append(NEEDS_YOU)
     return " AND ".join(parts), args
+
+
+NEEDS_YOU = "d.route = 'handover' AND d.status = 'needs_review'"
+
+
+def count_needs_you(conn: sqlite3.Connection) -> int:
+    """Account questions the app cannot answer, waiting for a person to write the reply (RTE-16)."""
+    sql = (
+        "SELECT COUNT(*) FROM questions q "
+        f"JOIN drafts d ON d.question_id = q.id AND d.version = {LATEST_DRAFT} "
+        f"WHERE q.tag IS NULL AND {NEEDS_YOU}"
+    )
+    return int(conn.execute(sql).fetchone()[0])
 
 
 def list_questions(conn: sqlite3.Connection, filters: Filters, limit: int = 200) -> list[dict[str, Any]]:

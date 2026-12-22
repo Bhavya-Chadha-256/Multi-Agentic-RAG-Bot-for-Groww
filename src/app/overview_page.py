@@ -15,6 +15,7 @@ from typing import Any
 
 import streamlit
 
+from agents import queue
 from app import cost_page
 from app.data import app_conn, has_table, pipeline_conn, run_state
 from app.frame import badge, current_week
@@ -109,6 +110,10 @@ def attention(
         pipe, "sources", f"SELECT id, name, status FROM sources WHERE status IN ({marks})", ATTENTION_SOURCES
     ):
         items.append((f"Source #{source_id} {name}: {status.replace('_', ' ')}", "sources"))
+    if has_table(app, "drafts"):
+        replies = queue.count_needs_you(app)
+        if replies:
+            items.append((f"{replies} account question(s) need your reply", "queue"))
     waiting = scalar(app, "explainers", "SELECT COUNT(*) FROM explainers WHERE status = 'needs_review'")
     if waiting:
         items.append((f"{waiting} explainer(s) need review: a source behind them changed", "explainers"))

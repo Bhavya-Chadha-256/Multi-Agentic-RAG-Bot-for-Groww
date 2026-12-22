@@ -178,7 +178,7 @@ def filters_box(conn: sqlite3.Connection) -> queue.Filters:
     return queue.Filters(**picked, flagged_only=flagged)
 
 
-def list_table(found: list[dict]) -> int | None:
+def list_table(found: list[dict], key: str = "all") -> int | None:
     table = [
         {
             "#": row["id"],
@@ -191,9 +191,13 @@ def list_table(found: list[dict]) -> int | None:
         }
         for row in found
     ]
-    event = streamlit.dataframe(table, hide_index=True, on_select="rerun", selection_mode="single-row")
+    event = streamlit.dataframe(
+        table, hide_index=True, on_select="rerun", selection_mode="single-row", key=f"list-{key}"
+    )
     chosen = event.selection.rows if event and event.selection else []
-    return table[chosen[0]]["#"] if chosen else streamlit.session_state.get("selected")
+    if chosen:
+        return table[chosen[0]]["#"]
+    return streamlit.session_state.get("selected") if key == "all" else None  # one detail pane at a time
 
 
 def show(runtime: Runtime) -> None:
@@ -210,13 +214,30 @@ def show(runtime: Runtime) -> None:
 
 
 def show_queue(runtime: Runtime, conn: sqlite3.Connection) -> None:
-    found = queue.list_questions(conn, filters_box(conn))
-    if not found:
-        streamlit.info("No questions yet. Ask one above or upload a CSV.")
-        return
+    waiting = queue.count_needs_you(conn)
+    needs_you, everything = streamlit.tabs([f"Needs you ({waiting})", "All questions"])
+    with needs_you:
+        streamlit.caption(
+            "Account questions: the app cannot see investor accounts, so it drafted no answer. Look up the "
+            "account in Groww's tools, then use Edit to write the reply and approve it."
+        )
+        found = queue.list_questions(conn, queue.Filters(needs_you=True))
+        if not found:
+            streamlit.success("Nothing needs you: every account question has a reply.")
+        else:
+            show_list_and_detail(runtime, conn, found, "needs-you")
+    with everything:
+        found = queue.list_questions(conn, filters_box(conn))
+        if not found:
+            streamlit.info("No questions yet. Ask one above or upload a CSV.")
+            return
+        show_list_and_detail(runtime, conn, found, "all")
+
+
+def show_list_and_detail(runtime: Runtime, conn: sqlite3.Connection, found: list[dict], key: str) -> None:
     left, right = streamlit.columns([2, 3])
     with left:
-        selected = list_table(found)
+        selected = list_table(found, key)
     detail = queue.question_detail(conn, selected) if selected else None
     with right:
         if detail is None:
