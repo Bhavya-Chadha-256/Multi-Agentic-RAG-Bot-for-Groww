@@ -54,7 +54,7 @@ def test_the_evals_screen_opens_and_shows_the_scoreboard(
     test.run()
     assert not test.exception, test.exception
     headings = [item.value for item in test.subheader]
-    for heading in ("Is the bot good enough?", "What we check", "What went wrong, and what we fixed",
+    for heading in ("What we did", "Is the bot good enough?", "The 25 checks", "Every test run, in order",
                     "Look up a test question", "Can we trust the grader?", "Behind the scenes"):  # fmt: skip
         assert heading in headings, heading
     assert "(#calibration)" in test.sidebar.markdown[0].value

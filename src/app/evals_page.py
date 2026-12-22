@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import sqlite3
 from datetime import UTC, datetime
 from html import escape
@@ -99,6 +100,14 @@ STYLE = """<style>
 .ev-met { color: #1F7A4D; font-weight: 600; }
 .ev-miss { color: #9A5B00; font-weight: 600; }
 .ev-none { color: #8A92A6; }
+.ev-steps { margin: 0.2rem 0 0.4rem 1.2rem; padding: 0; line-height: 1.55; }
+.ev-steps li { margin: 0 0 0.45rem; padding-left: 0.2rem; }
+.ev-run { border-left: 3px solid #E3E6EE; padding: 0.15rem 0 0.25rem 1rem; margin: 1.3rem 0 0.4rem; }
+.ev-run.is-live { border-left-color: #2F47C2; }
+.ev-run h4 { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.15rem; padding: 0; }
+.ev-run .ev-when { color: #5B6478; font-size: 0.9rem; margin: 0 0 0.45rem; }
+.ev-run p { margin: 0 0 0.4rem; line-height: 1.5; }
+.ev-run .ev-below { color: #5B6478; font-size: 0.92rem; }
 </style>"""
 
 
@@ -129,6 +138,42 @@ def met(result: dict | None, minimum: float) -> bool | None:
     if not result or not result.get("total") or result.get("judge_missing"):
         return None
     return result["passed"] / result["total"] >= minimum
+
+
+def run_number(runs: list[dict]) -> int:
+    """How many full practice runs there were."""
+    return sum(1 for run in runs if run.get("mode") == "rehearsal" and not run.get("only"))
+
+
+def show_summary(runs: list[dict]) -> None:
+    """What we did, in order, in one short list: the testing story before any detail."""
+    streamlit.subheader("What we did", anchor="summary")
+    practice = sorted((run for run in runs if run.get("mode") == "rehearsal" and not run.get("only")),
+                      key=lambda run: run.get("finished_at", ""))  # fmt: skip
+    first = tally(row_results(practice[0], runs)) if practice else (0, 0)
+    last = tally(row_results(practice[-1], runs)) if practice else (0, 0)
+    live = latest_full(runs, "live")
+    live_tally = tally(row_results(live, runs)) if live else (0, 0)
+    share = lambda pair: f"{pair[0] / pair[1]:.0%}" if pair[1] else "no result"  # noqa: E731
+    steps = [
+        "We set 25 checks before testing anything: things every reply and report must get right, each "
+        "with its own pass mark.",
+        "We wrote 360 test questions with the right answer for each: 90 to practise on, 180 to measure "
+        "with, and 90 kept hidden for one final test.",
+        f"We ran {len(practice)} practice runs on the 180, with Claude playing the bot's AI to save the "
+        f"daily limit. Each run found problems; we fixed them and ran again. The pass rate went from "
+        f"{share(first)} to {share(last)}.",
+        "You labelled 30 replies, and we tuned the AI grader until it judged replies the way you do.",
+        f"On day 1 we tested the real AI with 25 questions, one written for each check: {live_tally[0]} of "
+        f"{live_tally[1]} passed. You traced 15 facts from those replies to their sources: all 15 held.",
+        "Now: all 180 questions on the real AI, a day at a time within the daily limit. Last: the 90 "
+        "hidden questions, run once.",
+    ]
+    streamlit.html(
+        f'{STYLE}<div class="ev"><ol class="ev-steps">'
+        + "".join(f"<li>{escape(step)}</li>" for step in steps)
+        + "</ol></div>"
+    )
 
 
 def show_verdict(runs: list[dict]) -> None:
@@ -169,11 +214,12 @@ def score_cell(result: dict | None, minimum: float) -> str:
 
 def show_checks(runs: list[dict]) -> None:
     """The 25 evals as a checklist in plain words, grouped by what the bot does."""
-    streamlit.subheader("What we check", anchor="checks")
+    streamlit.subheader("The 25 checks", anchor="checks")
     streamlit.caption(
-        "25 checks, each with a pass mark set before any test ran. The real-model test asked 25 questions, "
-        "one written for each check, and the practice runs asked 180. Some checks, such as picking the "
-        "right path, grade every question they apply to, so their counts are larger."
+        "These are not the questions. They are the 25 things we measure, each with a pass mark set before "
+        "testing. Every test question is graded on each check that applies to it, so a check such as "
+        '"sends each question down the right path" is measured on many questions in one run. The numbers '
+        "show how many of those passed."
     )
     live, practice = latest_full(runs, "live"), latest_full(runs, "rehearsal")
     by_id = {entry["id"]: entry for entry in load_rubric()}
@@ -200,25 +246,83 @@ def load_findings() -> list[dict]:
     return (yaml.safe_load(FINDINGS.read_text(encoding="utf-8")) or {}).get("runs") or []
 
 
-def show_findings(runs: list[dict]) -> None:
-    """What each run found, what was changed because of it, and what is still open (evals/findings.yaml)."""
-    streamlit.subheader("What went wrong, and what we fixed", anchor="findings")
-    entries = load_findings()
-    if not entries:
-        streamlit.caption("No test run has been written up yet.")
-        return
+RETEST_NAMES = {  # small re-tests of a few questions after a fix, in plain words
+    "2026-12-22-expense-recheck": "Re-test: the fund cost questions",
+    "2026-12-22-handover-recheck": "Re-test: the account questions",
+    "2026-12-22-calibration-recheck": "Checking the grader, and re-test: out-of-scope questions",
+}
+
+
+LEAD = re.compile(r"^(?:Practice run \d+|Re-test of [^:]+|Day 1 on the real AI)[^:]*:\s*")
+
+
+def story_of(entry: dict | None) -> str:
+    """The run's plain summary, without the heading and numbers it repeats ("Practice run 2, 76 of 100")."""
+    text = (entry or {}).get("plain") or (entry or {}).get("summary") or "Results so far are below."
+    text = LEAD.sub("", text)
+    return text[:1].upper() + text[1:]
+
+
+def run_heading(run: dict, number: int | None, entry: dict | None) -> str:
+    if run.get("mode") == "live":
+        return "Real AI, day 1" if not run.get("only") else "Real AI re-test"
+    if run.get("only"):
+        return RETEST_NAMES.get(run["run_id"], "Re-test")
+    return f"Practice run {number}"
+
+
+def run_facts(run: dict, runs: list[dict]) -> str:
+    passed, total = tally(row_results(run, runs))
+    asked = f"{len(run['only'])} questions re-tested" if run.get("only") else f"{total} questions"
+    return f"{run.get('finished_at', '')[:10]} · {asked} · {passed} passed" if total else asked
+
+
+def below_target(run: dict) -> list[str]:
+    by_id = {entry["id"]: entry for entry in load_rubric()}
+    return [
+        PLAIN.get(key, by_id[key]["eval"])
+        for key, entry in by_id.items()
+        if met(run["evals"].get(key), entry["min_rate"]) is False
+    ]
+
+
+def show_runs(runs: list[dict]) -> None:
+    """Every test run, oldest first, each in its own section: what it was, its numbers, what it found."""
+    streamlit.subheader("Every test run, in order", anchor="runs")
     streamlit.caption(
-        "Every test run found problems. Each one was fixed and tested again in the next run. Newest first."
+        "Practice runs use Claude in place of the bot's AI; the real AI runs use the models the bot runs on. "
+        "Each run found problems, and the next run tested the fixes."
     )
-    finished = {run["run_id"]: run.get("finished_at", "") for run in runs}
-    for number, entry in enumerate(reversed(entries)):
-        when = finished.get(entry["run_id"], "")[:10]
-        with streamlit.expander(f"{when}  {entry.get('plain') or entry['title']}", expanded=number == 0):
-            streamlit.caption(f"{entry['title']}. The details below use the project's own terms.")
-            streamlit.markdown(entry.get("summary", ""))
-            for heading, key in (("Found", "found"), ("Changed", "changed"), ("Still open", "open")):
-                if entry.get(key):
-                    streamlit.markdown(f"**{heading}**\n" + "\n".join(f"- {item}" for item in entry[key]))
+    entries = {entry["run_id"]: entry for entry in load_findings()}
+    shown = sorted((run for run in runs if run["run_id"] in entries or (run.get("mode") == "live"
+                    and not run.get("only") and "-rerun" not in run["run_id"])),
+                   key=lambda run: run.get("finished_at", ""))  # fmt: skip
+    number = 0
+    for run in shown:
+        if run.get("mode") == "rehearsal" and not run.get("only"):
+            number += 1
+        entry = entries.get(run["run_id"])
+        heading = run_heading(run, number, entry)
+        if run.get("mode") == "live" and not run.get("only") and entry is None:
+            heading = "Real AI, all 180 questions (in progress)"
+        story = story_of(entry)
+        misses = below_target(run) if not run.get("only") else []
+        below = (
+            f'<p class="ev-below">{len(misses)} of 25 checks below target: {escape(", ".join(misses))}.</p>'
+            if misses
+            else ('<p class="ev-below">Every check met its target.</p>' if not run.get("only") else "")
+        )
+        css = "ev-run is-live" if run.get("mode") == "live" else "ev-run"
+        streamlit.html(
+            f'{STYLE}<div class="ev"><div class="{css}"><h4>{escape(heading)}</h4>'
+            f'<p class="ev-when">{escape(run_facts(run, runs))}</p><p>{escape(story)}</p>{below}</div></div>'
+        )
+        if entry:
+            with streamlit.expander("What it found and what we changed, in full"):
+                streamlit.markdown(entry.get("summary", ""))
+                for title, key in (("Found", "found"), ("Changed", "changed"), ("Still open", "open")):
+                    if entry.get(key):
+                        streamlit.markdown(f"**{title}**\n" + "\n".join(f"- {item}" for item in entry[key]))
 
 
 def show_history(runs: list[dict]) -> None:
@@ -528,9 +632,10 @@ def show_behind_the_scenes(runtime: Runtime, runs: list[dict]) -> None:
 
 
 SECTIONS = (
+    ("summary", "What we did"),
     ("verdict", "Is the bot good enough?"),
-    ("checks", "What we check"),
-    ("findings", "What went wrong, and what we fixed"),
+    ("checks", "The 25 checks"),
+    ("runs", "Every test run, in order"),
     ("questions", "Look up a test question"),
     ("calibration", "Can we trust the grader?"),
     ("details", "Behind the scenes"),
@@ -547,9 +652,10 @@ def show(runtime: Runtime) -> None:
     streamlit.title("How well the bot works")
     show_contents()
     runs = load_runs()
+    show_summary(runs)
     show_verdict(runs)
     show_checks(runs)
-    show_findings(runs)
+    show_runs(runs)
     show_questions(runs)
     show_trust(runtime, runs)
     show_behind_the_scenes(runtime, runs)
