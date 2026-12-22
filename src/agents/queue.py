@@ -48,14 +48,48 @@ def list_questions(conn: sqlite3.Connection, filters: Filters, limit: int = 200)
     found = rows(
         conn,
         f"SELECT q.id, q.received_at, q.week, q.text, q.pii_types, q.intent, q.topic, q.fund, q.status, "
-        f"d.flags FROM questions q LEFT JOIN drafts d ON d.question_id = q.id AND d.version = {LATEST_DRAFT} "
+        f"d.flags, d.route, d.routing_note FROM questions q "
+        f"LEFT JOIN drafts d ON d.question_id = q.id AND d.version = {LATEST_DRAFT} "
         f"WHERE {where} ORDER BY q.id DESC LIMIT ?",
         (*args, limit),
     )
     for row in found:
         row["flags"] = json.loads(row["flags"] or "[]")
         row["pii_types"] = json.loads(row["pii_types"] or "[]")
+        row["routing_note"] = json.loads(row["routing_note"] or "{}")
     return found
+
+
+PATHS = {  # the path the router picked, in the words a support person uses
+    "rag": (
+        "Answered from documents",
+        "The app searched the official documents and drafted this reply. Check it.",
+    ),
+    "refusal": ("Refused: advice", "Advice, comparisons and return figures are refused, with a guide link."),
+    "handover": (
+        "Handed to you: account",
+        "Only you can see the investor's account. Write the reply with Edit.",
+    ),
+    "injection": (
+        "Instruction ignored",
+        "The message tried to change how the app works; nothing was followed.",
+    ),
+    "fallback": ("Not in the documents", "No official document checked states this; the reply says so."),
+    "out_of_scope": (
+        "Out of scope",
+        "Not about the five HDFC funds or Groww; the reply says what is covered.",
+    ),
+}
+
+
+def path_of(route: str | None, note: dict[str, Any] | None, status: str = "") -> tuple[str, str]:
+    """The path's short label and one-line meaning for a question's latest draft."""
+    if route is None:
+        waiting = status == "waiting_for_budget"
+        return ("Waiting for AI quota", "It runs when quota is back.") if waiting else ("Not drafted yet", "")
+    if route == "fallback" and (note or {}).get("out_of_scope"):
+        route = "out_of_scope"
+    return PATHS.get(route, (route, ""))
 
 
 def filter_options(conn: sqlite3.Connection) -> dict[str, list[str]]:

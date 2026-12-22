@@ -183,7 +183,7 @@ def list_table(found: list[dict]) -> int | None:
         {
             "#": row["id"],
             "Question": row["text"][:80] + ("…" if len(row["text"]) > 80 else ""),
-            "Intent": row["intent"] or "",
+            "Path": queue.path_of(row.get("route"), row.get("routing_note"), row["status"])[0],
             "Fund": (row["fund"] or "").replace("hdfc_", "").replace("_", " "),
             "Flags": "⚑" * len(row["flags"]),
             "Status": row["status"].replace("_", " "),
@@ -234,6 +234,8 @@ def show_detail(runtime: Runtime, conn: sqlite3.Connection, detail: dict) -> Non
     if draft is None:
         streamlit.info("No draft yet. " + status_words(detail["status"]))
         return
+    label, meaning = queue.path_of(draft["route"], draft["routing_note"], detail["status"])
+    streamlit.markdown(f"**Path: {label}.** {meaning}")
     with streamlit.container(border=True):
         streamlit.markdown(draft["body"].replace("\n", "  \n"))
     if draft["flags"]:
