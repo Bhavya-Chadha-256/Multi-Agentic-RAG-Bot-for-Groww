@@ -5,6 +5,7 @@ calls at the start of every row, and an allocation could be passed across rows.
 """
 
 import sqlite3
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -40,7 +41,7 @@ def test_calls_from_earlier_rows_count_toward_the_allocation(
     shared = app_db(tmp_path / "shared")
     shared.close()
     monkeypatch.setenv("LEDGER_SHARED_DB", str(tmp_path / "shared" / "app.db"))
-    budget = Budget.load()
+    budget = replace(Budget.load(), mode="day_one")  # the day 1 allocations, whatever mode is shipped
     allowed = budget.day_one["live_validation"][MODEL]
     for number in range(allowed):  # each earlier row ran in its own app.db, then handed its calls back
         row = app_db(tmp_path / f"row{number}")

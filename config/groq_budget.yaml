@@ -5,9 +5,9 @@
 #   day_one: each activity may use only its allocation below.
 #   daily:   any activity may run; evals use at most evals_per_day per model, and the
 #            rest of the 100 is left for people asking questions.
-mode: day_one
+mode: daily  # submitted on 2026-12-22; the day 1 allocations below are kept for the record
 daily_cap: 100
-evals_per_day: 80
+evals_per_day: 88  # leaves 12 per model for the daily review job and one or two real questions
 eval_activities: [smoke_tests, live_validation, reruns, eval_run]
 
 day_one:

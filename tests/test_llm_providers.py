@@ -181,7 +181,8 @@ def test_in_daily_mode_evals_stop_at_their_share(store: Store) -> None:
 
 def test_the_shipped_budget_adds_up_to_one_day() -> None:
     plan = Budget.load()
-    assert plan.mode == "day_one"
+    assert plan.mode in ("day_one", "daily")
+    assert plan.daily_cap - plan.evals_per_day >= 10  # after submission, evals always leave room for people
     for model in (LARGE, SMALL, "qwen/qwen3.8-27b"):
         total = sum(models.get(model, 0) for models in plan.day_one.values())
         assert total == plan.daily_cap, model
