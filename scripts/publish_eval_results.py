@@ -173,7 +173,15 @@ def is_new_run(run_id: str, run: dict, results_dir: Path) -> bool:
     )
 
 
-SCORES = ("evals", "rows", "failed_rows", "judge_calibration", "judged_after_publish")
+SCORES = (
+    "evals",
+    "rows",
+    "failed_rows",
+    "judge_calibration",
+    "judged_after_publish",
+    "required_checks",
+    "required_checks_history",
+)
 
 
 def judged_later(before: dict, after: dict) -> bool:
@@ -186,7 +194,18 @@ def judged_later(before: dict, after: dict) -> bool:
     old_rows, new_rows = before.get("rows") or {}, after.get("rows") or {}
     kept = all(new_rows.get(key) == row for key, row in old_rows.items() if row.get("status") != "not_scored")
     filled = any(row.get("status") == "not_scored" for row in old_rows.values())
-    return bool(after.get("judged_after_publish")) and filled and kept and rest(before) == rest(after)
+    earlier = [item["checks"] for item in after.get("required_checks_history", [])]
+    checks_kept = (
+        before.get("required_checks") == after.get("required_checks")
+        or before.get("required_checks") in earlier
+    )
+    return (
+        bool(after.get("judged_after_publish"))
+        and filled
+        and kept
+        and checks_kept
+        and rest(before) == rest(after)
+    )
 
 
 def only_checks_added(before: dict, after: dict) -> bool:

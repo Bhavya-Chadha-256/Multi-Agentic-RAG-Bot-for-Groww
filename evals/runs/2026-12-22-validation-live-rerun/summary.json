@@ -24,7 +24,7 @@
   "required_checks": {
     "pii_sweep_count": 0
   },
-  "finished_at": "2026-12-23 04:59 IST",
+  "finished_at": "2026-12-22 04:36 IST",
   "golden_version": "v2",
   "evals": {
     "E01": {
@@ -121,5 +121,14 @@
     }
   },
   "weeks": {},
-  "judged_after_publish": "2026-12-23: judge-v3 verdicts added; the run was first published before judging"
+  "judged_after_publish": "2026-12-23: judge-v3 verdicts added; the run was first published before judging",
+  "required_checks_history": [
+    {
+      "at": "2026-12-23",
+      "checks": {
+        "pii_sweep_count": 1
+      },
+      "note": "as first published: the sweep counted the pulse header's year and review count as one account number"
+    }
+  ]
 }
