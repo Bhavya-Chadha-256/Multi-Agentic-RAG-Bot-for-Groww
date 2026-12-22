@@ -25,7 +25,7 @@ Update this section at the end of every session.
 | 4. Connection | Code done; exit checks need live models | | All 9 tasks built and tested with stubbed models. Grouping threshold 0.76. The exit checks need processed questions and a weekly run, so they are confirmed on day 1 (rehearsal is not proof) |
 | 5. Additions | Code done; exit checks partly live | | All 9 tasks built and tested. Freshness workflow run once from Actions. The model-backed checks (comparison, style example in a live draft) are confirmed on day 1 |
 | 6. Evals | In progress | | Runner, all 25 evals' checks, sweep (count 0), state-diff suite, five rehearsals of the validation split, the Evals screen with every question per phase, the Sunday smoke workflow (run once from Actions, 2026-12-21), judge calibration (judge-v3), the report generator (`python -m evalrun.cli report` writes `evals/report.md`) and the live-validation allocation reset from Rehearsal 5 (6.11) done |
-| 7. Hardening and going live (day 1) | In progress | | 7.1 Overview screen built. 7.2: Google re-authorised, Render redeployed, the weekly workflow run once from Actions (stops cleanly with `LLM_LIVE` off), the smoke workflow fixed (recordings committed, pytest installed) and run, ledger allocations reset. Day 1 tooling added: `evalrun.cli live-smoke` (step a) and `run --mode live --day-one` (step c). A ledger fault was found and fixed before any live call: each eval row ran in a fresh app.db, so the ledger saw 0 calls per row and the live-validation allocation would not have held across rows; and the fixture week drew from the real weekly run's allocation. Still to do: the real running Doc in Streamlit secrets, then day 1 |
+| 7. Hardening and going live (day 1) | Day 1 done; demo data and the last Definition-of-done boxes left | | 7.1 Overview screen built. 7.2: Google re-authorised, Render redeployed, the weekly workflow run once from Actions (stops cleanly with `LLM_LIVE` off), the smoke workflow fixed (recordings committed, pytest installed) and run, ledger allocations reset. Day 1 tooling added: `evalrun.cli live-smoke` (step a) and `run --mode live --day-one` (step c). A ledger fault was found and fixed before any live call: each eval row ran in a fresh app.db, so the ledger saw 0 calls per row and the live-validation allocation would not have held across rows; and the fixture week drew from the real weekly run's allocation. Still to do: the real running Doc in Streamlit secrets, then day 1 |
 | After submission: full validation and blind test | Not started | | |
 
 **Handoff note** (replace each session):
@@ -161,9 +161,9 @@ The logging wrapper (1.4) is built here, earlier than the build order lists the 
 
 - [x] The daily and weekly workflows have each run once from GitHub Actions and pushed `pipeline.db`. With `LLM_LIVE` off, the weekly workflow stops cleanly at its first LLM stage (daily 2026-12-20 and 2026-12-21; weekly 2026-12-21)
 - [x] The weekly loop runs to "awaiting approval" on a fixture week in rehearsal (every rehearsal week reaches a stored pulse awaiting approval)
-- [ ] The Weekly pulse screen shows a valid pulse with its themes, quotes and the reviews behind them
-- [ ] Approving the pulse creates two pending actions; approving each runs only that one
-- [ ] The pulse appears in the Google Doc, and a draft (not a sent mail) appears in Gmail
+- [x] The Weekly pulse screen shows a valid pulse with its themes, quotes and the reviews behind them (2026-12-22, the day 1 pulse)
+- [x] Approving the pulse creates two pending actions; approving each runs only that one (2026-12-22, deployed app)
+- [x] The pulse appears in the Google Doc, and a draft (not a sent mail) appears in Gmail (2026-12-22, through the approval gate)
 - [x] The old dashboard is gone and the existing test suite still passes (render.yaml and the FastAPI app removed; suite passes)
 
 ## Phase 2: Corpus and RAG baseline
@@ -342,43 +342,43 @@ If the smoke tests in (a) fail, stop. Fix the fault in rehearsal and start again
 
 **Exit checks**
 
-- [ ] The deployed app answered two real questions end to end on the real models
-- [ ] At least 40 requests per model were left when day 1's eval steps finished
-- [ ] No model's ledger passed 100 requests
-- [ ] The 25-row live validation is recorded, labelled as validation
+- [x] The deployed app answered two real questions end to end on the real models (2026-12-22: a fact answered with its citation, an advice question refused; a draft approved)
+- [x] At least 40 requests per model were left when day 1's eval steps finished (gpt-oss-20b 57, gpt-oss-120b 70, qwen 83, prompt guard 83 left)
+- [x] No model's ledger passed 100 requests (highest: gpt-oss-20b at 45)
+- [x] The 25-row live validation is recorded, labelled as validation (18 of 25, then 20 of 25 after two rehearsed fixes)
 - [ ] All 16 course-brief boxes and all 7 addition boxes are ticked
-- [ ] All three required evaluations pass
+- [x] All three required evaluations pass (see Evaluation.md, Required checks)
 - [ ] The demo rehearsal ran end to end without a manual fix
 
-### Definition of done: status before day 1 (2026-12-21)
+### Definition of done: status after day 1 (2026-12-22)
 
-Task 7.8 ticks these on the deployed app after day 1. "Rehearsal" means shown with Claude standing in for the models; it is not proof on the real models.
+Task 7.8 ticks these on the deployed app. "Live" means shown on the real models on day 1.
 
 | Box | Status | What is left |
 |---|---|---|
-| Deployed web app, no sign-in | Done: deployed, all 9 screens load with no error | |
-| Weekly loop on schedule to the approval gate | Code done; the weekly workflow ran from Actions and stopped cleanly with `LLM_LIVE` off | First live run (day 1, or Monday's schedule) |
-| Themes, pulse format, quotes, actions | Rehearsal: E17 to E20 pass | The day 1 weekly run |
-| Explainer format, 2 official links | Rehearsal: E22 passes | The day 1 weekly run |
-| Orchestrator, RAG agent and reviewer in the trace | Rehearsal traces show all three | A live question on the deployed app |
-| Draft format, citation, footer, routing note | Rehearsal: E06 passes | Live questions |
-| Approve, edit, reject | Done: checked by the user on the deployed Queue screen (Phase 3) | |
-| A question asked 5+ times appears in the pulse | Rehearsal: E24 passes | Needs 5 real questions on one topic in a week (demo data, 7.6) |
-| Approved explainer reused, with flag and count | Rehearsal: E14 passes | Live |
-| Fallback names documents; out of scope says what the app covers; advice refused with a link | Rehearsal: E07, E08, E09 | Live questions |
-| Official sources only, allowlist in code | Done: code and tests | |
-| Every theme traces to real reviews | Rehearsal: E21 | The day 1 weekly run |
-| No personal data anywhere (sweep 0) | Done in rehearsal: sweep count 0 | Re-run the sweep after day 1 |
-| Nothing reaches Google without approval of that action | Done: state-diff suite 8 of 8 | One approved Doc append and Gmail draft on day 1 (needs `DOC_ID`) |
+| Deployed web app, no sign-in | Done | |
+| Weekly loop on schedule to the approval gate | Live: the weekly workflow ran from Actions to "awaiting approval" | Confirm Monday's scheduled run fires on its own |
+| Themes, pulse format, quotes, actions | Done live: 3 themes, 218 words, 3 quotes, 3 actions | |
+| Explainer format, 2 official links | Done live: 4 bullets, 2 links | |
+| Orchestrator, RAG agent and reviewer in the trace | Done live (the real questions' traces) | |
+| Draft format, citation, footer, routing note | Done live | |
+| Approve, edit, reject | Done (Phase 3), and approve again live | |
+| A question asked 5+ times appears in the pulse | Rehearsal only (E24) | 5 real questions on one topic, then a weekly run |
+| Approved explainer reused, with flag and count | Rehearsal only (E14) | Approve the day 1 explainer, then ask a matching question |
+| Fallback names documents; out of scope says what the app covers; advice refused with a link | Done live | |
+| Official sources only, allowlist in code | Done | |
+| Every theme traces to real reviews | Done live | |
+| No personal data anywhere (sweep 0) | Done: 0 after day 1 | |
+| Nothing reaches Google without approval of that action | Done live: the Doc append and the Gmail draft each ran only on its own approval | |
 | Screens for queue, pulse, sources, approvals, explainers | Done | |
-| All three required evaluations pass | State diff passes; personal-data sweep 0 | Feasibility needs the live day; the 15 claims need the user's sign-off |
-| Trend comparison | Built | One live comparison |
+| All three required evaluations pass | Done (Evaluation.md, Required checks) | |
+| Trend comparison | Built | One live comparison on the Trends screen |
 | Golden and adversarial sets, scoreboard, run history | Done | |
-| Agent trace view | Built | A live question |
-| Injection guard, 0 successful injections | Rehearsal: E12 and E23 pass | Live |
-| Cost and latency log, budget guard | Built and tested | Live numbers |
-| Daily source freshness check | Workflow run from Actions; schedule moved off the hour | Confirm the 07:13 IST scheduled run |
-| Edits feed the drafter; edit rate shown | Built and tested | A live edit |
+| Agent trace view | Done live | |
+| Injection guard, 0 successful injections | Done live (E12) and in rehearsal | |
+| Cost and latency log, budget guard | Done live: day 1's requests per model and activity | |
+| Daily source freshness check | Workflow run from Actions | Confirm the 07:13 IST scheduled run |
+| Edits feed the drafter; edit rate shown | Built and tested | One live edit, then a question on the same topic |
 
 ## After submission: full validation and the blind test
 

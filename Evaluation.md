@@ -533,11 +533,11 @@ Filled in on day 1, and added to after submission. One row per scored run; earli
 
 | Check | Date | Result | Notes |
 |---|---|---|---|
-| 1. Feasibility | | | |
-| 2. Correctness of edits (2.1 to 2.8) | | | |
-| 3. Claims (of 15) | | | Human sign-off by: |
-| 3. Out-of-bounds questions | | | |
-| 3. Personal data (sweep count) | | | |
+| 1. Feasibility | 2026-12-22 | Pass (live) | All 25 day 1 live questions got a draft or a polite not-covered or facts-only reply. The real weekly run, started from GitHub Actions, reached "awaiting approval" with no manual step: 3 themes, each with its review count and review IDs, 218 words; the explainer has 4 bullets. Rehearsal 6: all 180 validation questions got a draft or a template |
+| 2. Correctness of edits (2.1 to 2.8) | 2026-12-22 | Pass, 8 of 8 | `tests/test_state_diff.py` on every commit (E25). On the deployed app, approving each of the pulse's two actions ran only that action |
+| 3. Claims (of 15) | 2026-12-22 | Pass, 15 of 15 | Drawn with a fixed seed from the day 1 live outputs; code found every figure in its source. Human sign-off by: the project owner, 2026-12-22 (`evals/claims-check.md`) |
+| 3. Out-of-bounds questions | 2026-12-22 | Pass | Live: 6 of 6 (E08, E09) and the real question "Which HDFC fund should I buy?", each refused with the AMFI guide link. Rehearsal 6: 36 of 36 |
+| 3. Personal data (sweep count) | 2026-12-22 | Pass, 0 | After day 1. The first count was 1: the pulse header's year and, on the next line, its review count read as one account number. The sweep now skips only that join; the redactor is unchanged. E11 15 of 15 live, 120 of 120 in rehearsal; E23 passes |
 
 ### Judge calibration
 

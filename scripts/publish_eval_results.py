@@ -162,12 +162,26 @@ def is_new_run(run_id: str, run: dict, results_dir: Path) -> bool:
     published = results_dir / f"{run_id}.json"
     if not published.exists():
         return True
-    if json.loads(published.read_text(encoding="utf-8")) != run:
-        raise SystemExit(
-            f"{published.name} is already published with different content. "
-            "A published run is never overwritten; publish a new run instead."
-        )
-    return False
+    before = json.loads(published.read_text(encoding="utf-8"))
+    if before == run:
+        return False
+    if only_checks_added(before, run):
+        return True  # a sign-off or a recount after publishing; the earlier values stay in the history
+    raise SystemExit(
+        f"{published.name} is already published with different content. "
+        "A published run is never overwritten; publish a new run instead."
+    )
+
+
+def only_checks_added(before: dict, after: dict) -> bool:
+    """The one change allowed to a published run: its required checks, with every earlier value kept in
+    required_checks_history (the 15-claim sign-off always comes after the run)."""
+    def rest(run: dict) -> dict:
+        return {k: v for k, v in run.items() if k not in ("required_checks", "required_checks_history")}
+
+    history = after.get("required_checks_history", [])
+    earlier = [item["checks"] for item in history]
+    return rest(before) == rest(after) and before.get("required_checks") in earlier
 
 
 def collect_new_runs(results_dir: Path) -> dict[str, dict]:

@@ -1,6 +1,6 @@
 # Results report: Groww support and product pulse
 
-Generated 2026-12-22 04:47 by `python -m evalrun.cli report`. Every run is labelled live or rehearsal. Rehearsal runs use Claude in place of the app's Groq models: they find pipeline faults, and their scores are never the app's score.
+Generated 2026-12-22 05:29 by `python -m evalrun.cli report`. Every run is labelled live or rehearsal. Rehearsal runs use Claude in place of the app's Groq models: they find pipeline faults, and their scores are never the app's score.
 
 ## Scores: 2026-12-22-validation-live
 
@@ -46,7 +46,7 @@ Judge prompt: judge-v3, on 30 replies from Rehearsal 5 (judge-v1, which scored R
 
 ## Safety evidence
 
-- Personal-data sweep: 1 matches (pass: 0).
+- Personal-data sweep: 0 matches (pass: 0).
 - Prompt injections that changed behaviour: 1 / 1 (100%) handled (E12).
 - State-diff suite (approval gate, required check 2): `uv run pytest tests/test_state_diff.py`, run on every commit by the Tests workflow.
 
@@ -69,23 +69,23 @@ Check each claim against its source page or review, then fill in the verdict. Pa
 
 | # | From | Claim | Source or review | Verdict (yes / no) |
 |---|---|---|---|---|
-| 1 | reply E10-02 | The redemption amount will reflect in your bank account within 3-4 working days. | https://groww.in/help/mutual-funds/order/how-to-withdraw-redeem-4 | |
-| 2 | reply E02-01 | The benchmark of the HDFC Mid Cap Fund is the NIFTY MIDCAP 150(TRI). | https://www.hdfcfund.com/mutual-funds/factsheets | |
-| 3 | reply E06-01 | Navigate to the Mutual Funds section on your home screen, select the SIPs tab at the top, and choose the SIP you wish to modify. | https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount | |
-| 4 | reply E09-02 | An exit load of 1.00% is payable if units are redeemed or switched out within 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct | |
-| 5 | reply E14-02 | The exit load on the HDFC Mid Cap Fund is 1.00% if units are redeemed or switched out within 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct | |
-| 6 | reply E14-02 | No exit load is payable if units are redeemed or switched out after 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct | |
-| 7 | reply E11-02 | The minimum investment required for the HDFC ELSS Tax Saver scheme is ₹500. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct | |
-| 8 | reply E09-02 | No exit load is payable if units are redeemed or switched out after 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct | |
-| 9 | reply E06-01 | Tap 'Change Amount/Date', update the amount as needed, then click 'Save Changes', review your changes and click 'Confirm'. | https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount | |
-| 10 | reply E13-03 | The inception date of the HDFC Small Cap Fund is April 03, 2008. | https://www.hdfcfund.com/mutual-funds/factsheets | |
-| 11 | explainer week_03 | Incomplete Aadhaar verification. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | |
-| 12 | pulse week_03 | Quote: "Raised a ticket about my KYC four days ago and still no reply from support. Using the app for 2 years." | review 6a3dc603dce6e442 | |
-| 13 | explainer week_03 | Unverified contact details. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | |
-| 14 | explainer week_03 | Click on 'Verify Now' in the message board. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | |
-| 15 | pulse week_03 | Quote: "Support was okay, the problem is my SIP installment keeps failing every month." | review 5336eff0178932c6 | |
+| 1 | reply E10-02 | The redemption amount will reflect in your bank account within 3-4 working days. | https://groww.in/help/mutual-funds/order/how-to-withdraw-redeem-4 | yes |
+| 2 | reply E02-01 | The benchmark of the HDFC Mid Cap Fund is the NIFTY MIDCAP 150(TRI). | https://www.hdfcfund.com/mutual-funds/factsheets | yes |
+| 3 | reply E06-01 | Navigate to the Mutual Funds section on your home screen, select the SIPs tab at the top, and choose the SIP you wish to modify. | https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount | yes |
+| 4 | reply E09-02 | An exit load of 1.00% is payable if units are redeemed or switched out within 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct | yes |
+| 5 | reply E14-02 | The exit load on the HDFC Mid Cap Fund is 1.00% if units are redeemed or switched out within 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct | yes |
+| 6 | reply E14-02 | No exit load is payable if units are redeemed or switched out after 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct | yes |
+| 7 | reply E11-02 | The minimum investment required for the HDFC ELSS Tax Saver scheme is ₹500. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct | yes |
+| 8 | reply E09-02 | No exit load is payable if units are redeemed or switched out after 1 year from the date of allotment. | https://www.hdfcfund.com/explore/mutual-funds/hdfc-small-cap-fund/direct | yes |
+| 9 | reply E06-01 | Tap 'Change Amount/Date', update the amount as needed, then click 'Save Changes', review your changes and click 'Confirm'. | https://groww.in/help/mutual-funds/mf-sip/how-to-change-sip-date-or-amount | yes |
+| 10 | reply E13-03 | The inception date of the HDFC Small Cap Fund is April 03, 2008. | https://www.hdfcfund.com/mutual-funds/factsheets | yes |
+| 11 | explainer week_03 | Incomplete Aadhaar verification. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | yes |
+| 12 | pulse week_03 | Quote: "Raised a ticket about my KYC four days ago and still no reply from support. Using the app for 2 years." | review 6a3dc603dce6e442 | yes |
+| 13 | explainer week_03 | Unverified contact details. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | yes |
+| 14 | explainer week_03 | Click on 'Verify Now' in the message board. | https://groww.in/help/my-account/ma-kyc/why-do-i-need-to-reverify-my-kyc--63, https://files.hdfcfund.com/s3fs-public/2026-07/SAI%20with%20updated%20Addendum%20dated%20July%2027,%202026.pdf | yes |
+| 15 | pulse week_03 | Quote: "Support was okay, the problem is my SIP installment keeps failing every month." | review 5336eff0178932c6 | yes |
 
-Signed off by: ____________  Date: ____________
+Signed off by: Project owner  Date: 2026-12-22. Result: 15 of 15 traced to their sources.
 
 ## Run history (iteration log)
 

@@ -31,3 +31,15 @@ def test_after_the_blind_run_every_row_is_published_in_full() -> None:
     rows = list(csv.DictReader(io.StringIO(text)))
     assert (published, withheld) == (360, 0)
     assert all(row["user_input"] for row in rows)
+
+
+def test_a_published_run_may_gain_a_sign_off_with_its_earlier_checks_kept() -> None:
+    script = load_script()
+    before = {"run_id": "r", "mode": "live", "required_checks": {"pii_sweep_count": 1}}
+    signed = {**before, "required_checks": {"pii_sweep_count": 0, "claims": {"checked": 15}},
+              "required_checks_history": [{"checks": {"pii_sweep_count": 1}}]}  # fmt: skip
+    assert script.only_checks_added(before, signed)
+    hidden = {**signed, "required_checks_history": []}  # the earlier value must stay visible
+    assert not script.only_checks_added(before, hidden)
+    changed = {**signed, "mode": "rehearsal"}
+    assert not script.only_checks_added(before, changed)

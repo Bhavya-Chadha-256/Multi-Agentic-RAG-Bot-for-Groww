@@ -109,8 +109,19 @@ def sweep(app: sqlite3.Connection | None, pipeline: sqlite3.Connection | None, r
         for texts in sources
         for where, text in texts
         for kind, value in matches(text)
-        if value not in published
+        if value not in published and not year_then_number(value)
     ]
+
+
+YEAR_AT_LINE_END = re.compile(r"^(?:19|20)\d{2}$")
+
+
+def year_then_number(value: str) -> bool:
+    """A year ending one line and a count starting the next ("Week of 14 Dec 2026" then "10518 reviews" in
+    the pulse header) are two numbers, not one account number. Only this join is skipped: digits split across
+    lines any other way still count, as in the redactor."""
+    first, _, rest = value.partition("\n")
+    return bool(rest) and bool(YEAR_AT_LINE_END.match(first.strip()))
 
 
 def open_ro(path: Path) -> sqlite3.Connection | None:

@@ -192,12 +192,25 @@ def grounding_sheet(folder: Path, seed: int = CLAIM_SEED) -> list[dict]:
     return draw(replies, REPLY_CLAIMS, seed) + draw(weekly_claims(folder), WEEKLY_CLAIMS, seed)
 
 
-def sheet_lines(claims: Iterable[dict]) -> list[str]:
+def sheet_lines(claims: Iterable[dict], verdict: str = "") -> list[str]:
+    """The claims table; once a person has signed off all of them, each row carries their verdict."""
     lines = ["| # | From | Claim | Source or review | Verdict (yes / no) |", "|---|---|---|---|---|"]
     for number, claim in enumerate(claims, 1):
         text = claim["claim"].replace("|", "/")
-        lines.append(f"| {number} | {claim['from']} | {text} | {claim['evidence']} | |")
+        lines.append(f"| {number} | {claim['from']} | {text} | {claim['evidence']} | {verdict} |")
     return lines
+
+
+def sign_off(run: dict) -> tuple[str, str]:
+    """The verdict for every row and the sign-off line, from the run's recorded claims check."""
+    claims = run.get("required_checks", {}).get("claims") or {}
+    if not claims.get("signed_off_by"):
+        return "", "Signed off by: ____________  Date: ____________"
+    verdict = "yes" if claims.get("passed") == claims.get("checked") else ""
+    who, when = claims["signed_off_by"], claims.get("signed_off_at", "")
+    result = f"{claims.get('passed')} of {claims.get('checked')} traced to their sources"
+    line = f"Signed off by: {who}  Date: {when}. Result: {result}."
+    return verdict, line
 
 
 def build(run_id: str | None = None, runs_dir: Path = RUNS) -> str:
@@ -241,9 +254,9 @@ def run_sections(runs: list[dict], run: dict) -> list[str]:
         "",
         "Check each claim against its source page or review, then fill in the verdict. Pass: 15 of 15.",
         "",
-        *sheet_lines(grounding_sheet(run["folder"])),
+        *sheet_lines(grounding_sheet(run["folder"]), sign_off(run)[0]),
         "",
-        "Signed off by: ____________  Date: ____________",
+        sign_off(run)[1],
         "",
         "## Run history (iteration log)",
         "",
