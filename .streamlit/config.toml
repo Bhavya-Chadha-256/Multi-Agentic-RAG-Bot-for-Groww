@@ -1,15 +1,29 @@
 [theme]
-base = "light"
-primaryColor = "#2F47C2"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F5F7FA"
-textColor = "#1B2233"
-borderColor = "#E3E6EE"
-baseRadius = "small"
+base = "dark"
+primaryColor = "#A9A4FF"
+backgroundColor = "#0A0A0B"
+secondaryBackgroundColor = "#18181B"
+textColor = "#F5F3EF"
+linkColor = "#A9A4FF"
+linkUnderline = false
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap, sans-serif"
+headingFontWeights = [400, 500, 500, 500, 500, 500]
+baseRadius = "0.5rem"
+buttonRadius = "full"
+borderColor = "#2A2A2F"
+dataframeBorderColor = "#232327"
+dataframeHeaderBackgroundColor = "#131318"
 showSidebarBorder = true
+greenColor = "#5AD08A"
+orangeColor = "#FFD48A"
+redColor = "#FF8A8A"
+violetColor = "#A9A4FF"
+blueColor = "#C9C6FF"
+chartCategoricalColors = ["#A9A4FF", "#5AD08A", "#FFD48A", "#F9A8D4", "#C9C6FF", "#FF8A8A", "#8A86D9"]
 
 [theme.sidebar]
-backgroundColor = "#F7F8FB"
+backgroundColor = "#0A0A0B"
+secondaryBackgroundColor = "#18181B"
 
 [client]
 toolbarMode = "minimal"

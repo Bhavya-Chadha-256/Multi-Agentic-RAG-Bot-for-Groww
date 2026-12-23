@@ -11,6 +11,7 @@ from pathlib import Path
 import streamlit
 
 from agents import queue
+from app import shell, ui
 from app.cost_page import main_usage
 from app.data import app_conn, count_waiting_actions, pipeline_conn
 from app.explainers_page import copy_new_drafts
@@ -70,7 +71,7 @@ def refresh_pipeline(runtime: Runtime, *, force: bool = False) -> None:
 
 
 def report_state(folder: Path) -> str:
-    """The latest weekly report's week and state, as the header shows it ("W51: approved")."""
+    """The latest weekly report's week and state, as the header shows it ("W51 approved")."""
     from app.overview_page import latest_pulse, pulse_status
 
     app, pipe = app_conn(folder), pipeline_conn(folder)
@@ -79,7 +80,7 @@ def report_state(folder: Path) -> str:
         if pulse is None:
             return "none yet"
         status = pulse_status(app, pulse["id"], pulse["passed"])
-        return f"{pulse['week'][-3:]}: {'waiting for approval' if status == 'pending' else status}"
+        return f"{pulse['week'][-3:]} {'waiting for approval' if status == 'pending' else status}"
     finally:
         app.close()
         if pipe is not None:
@@ -87,34 +88,52 @@ def report_state(folder: Path) -> str:
 
 
 def count_needs_you(folder: Path) -> int:
-    """Account questions waiting for a person's reply, for the Questions page's label."""
+    """Drafts waiting for a person (to review, or to write), for the Questions page's count."""
     conn = app_conn(folder)
     try:
-        return queue.count_needs_you(conn)
+        return queue.count_needs_person(conn)
     except sqlite3.OperationalError:
         return 0
     finally:
         conn.close()
 
 
+def on_health_tab(path: str | None) -> bool:
+    return path == "behind" and streamlit.session_state.get(ui.tab_key("behind")) == "health"
+
+
+def ask_refresh() -> None:
+    streamlit.session_state["refresh-asked"] = True
+
+
+def save_now(runtime: Runtime) -> None:
+    """Push app.db to the data repo now (the header's and Errors and health's Save changes)."""
+    if runtime.pusher:
+        runtime.pusher.request(urgent=True)
+
+
 def run() -> None:
-    streamlit.set_page_config(page_title="Groww support and product pulse", layout="wide")
+    streamlit.set_page_config(page_title="Pulse · Groww support desk", layout="wide")
+    ui.inject_css()
     folder = secret("DATA_DIR") or ".data"
     token = secret("DATA_REPO_TOKEN") or secret("GITHUB_TOKEN")
     runtime = get_runtime(folder, secret("DATA_REPO"), token)
     if runtime.gateway_factory is None:  # the runtime is cached; a token added later still counts
         runtime.gateway_factory = make_gateway_factory()
-    with streamlit.sidebar:
-        force = streamlit.button("Refresh data", help="Fetch the latest job results from the data repo.")
-    refresh_pipeline(runtime, force=force)
+    refresh_pipeline(runtime, force=bool(streamlit.session_state.pop("refresh-asked", False)))
     copy_new_drafts(runtime)
     pending = count_waiting_actions(runtime.folder)
+    page = streamlit.navigation(build_navigation(runtime, secret, pending, count_needs_you(runtime.folder)))
+    ui.follow(page.url_path or "overview")
+    shell.show_sidebar(ask_refresh)
     main = main_usage(runtime.folder)
-    show_header(
+    query = show_header(
         runtime.notes,
-        unsynced=runtime.unsynced,
+        unsynced=runtime.unsynced and not on_health_tab(page.url_path),  # that tab has its own banner
         pending=pending,
         last_run=report_state(runtime.folder),
         usage=(main.requests, main.request_limit),
+        save=functools.partial(save_now, runtime),
     )
-    streamlit.navigation(build_navigation(runtime, secret, pending, count_needs_you(runtime.folder))).run()
+    shell.show_search(runtime.folder, query)
+    page.run()

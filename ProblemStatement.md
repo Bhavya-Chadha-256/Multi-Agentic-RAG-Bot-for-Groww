@@ -478,100 +478,54 @@ When a support team member edits a draft before approving it, the app stores the
 
 ## Interface: navigation and screens
 
-The app is one Streamlit multipage app with nine screens in four groups. The brief requires five views (queue, pulse, sources, approvals, explainers). Overview, Trends, Evals, and Runs and cost are our additions.
+The app is one Streamlit multipage app with five pages, laid out as in the Pulse design (`docs/design/pulse-design-system.md`, 2026-12-23). The brief's five views (queue, pulse, sources, approvals, explainers) are pages or tabs; Overview, Trends, Evaluations, Runs and cost, and Errors and health are our additions.
 
 ### Frame on every screen
 
 - No sign-in: anyone with the link can open the app and use every screen.
-- Sidebar (st.navigation):
+- Sidebar (st.navigation), with pill tabs inside the pages:
    - Overview
-   - Daily work: Question queue (with a "Needs you" tab for account questions; their count in the label), Approvals (pending count in the label, e.g. “Approvals (3)”)
-   - Weekly: Weekly pulse, Trends, Explainers
-   - Trust: Sources, Evals, Runs and cost
-- Header strip: current ISO week and its dates, actions waiting for approval, today’s AI requests on the main model as a bar against its limit, and the latest weekly report’s week and state.
-- Status badges, the same everywhere: green for approved, active or pass; amber for pending, flagged or needs review; red for rejected or failed; grey for superseded or retired.
-- List and detail layout on Queue, Approvals, Explainers and Sources: a list on the left (about 40%), the selected item on the right.
-- Light theme with one accent colour, and no Groww logo. No screen ever shows a reviewer’s name or any unredacted personal data.
-- Every list has an empty state that says what fills it (“No questions yet. Ask one above or load the test set.”).
+   - Questions (drafts waiting for a person in the label, e.g. "Questions 7"): tabs Needs you, All questions
+   - Weekly pulse: tabs This week, Trends
+   - Approvals (pending count in the label, e.g. "Approvals 3"): tabs Actions, Explainers
+   - Behind the scenes: tabs Sources, Evaluations, Runs and cost, Errors and health
+   - Below the pages: "Take the tour" (one stop per page) and "Refresh data", with when the data was last synced.
+- Header: a search field (questions, themes, sources; each result opens its page), then the current week and its dates, actions waiting for approval, today's AI requests on the main model, and the latest weekly report's week and state.
+- Each page and tab opens with one line saying what it is for, until dismissed.
+- Status tags, the same everywhere, always a word on a tinted chip: green for approved, live or pass; amber for pending, flagged or needs review; red for rejected or failed; grey for superseded or retired.
+- Every number and tag opens its items inline, with a Close button. No button does nothing.
+- Dark theme (Inter; one purple for the approval step, lavender for links and charts, one cream primary button per screen), and no Groww logo. No screen ever shows a reviewer's name or any unredacted personal data.
+- Every list has an empty state that says what fills it ("No questions yet. Ask one above or upload a CSV.").
 
 ### 1. Overview
 
-- Cards: questions this week, drafts awaiting review, pending external actions, active explainers, and repeated questions this week.
-- This week: the latest pulse’s status and its top 3 theme names, linked to Weekly pulse.
-- Needs attention: changed sources, explainers needing review, budget warnings and failed jobs, each linked to its screen.
+- A greeting, one sentence of real counts, and one cream button: "Review N drafts" (Questions > Needs you).
+- Four numbers that open their items inline: questions this week, drafts that need you, actions to approve, explainers live.
+- "Where this week's questions went": a flow from all questions, through the path each took, to where it is now, with a button per path and outcome that lists those questions.
+- "How it works" (the two loops, the approval steps in purple), "Safety" (personal-data leaks, tricks that worked, actions sent without approval, each with its evidence), "This week's report" (themes that open the pulse), "Needs attention" (each with Open), and "System health".
 
-### 2. Question queue (must)
+### 2. Questions (must)
 
-- Top: an Ask box with a Submit button. After submitting, show the redacted question and a live status line that follows the agents: Classifying, Searching (round 1), Drafting, Reviewing.
-- An expander holds Upload CSV and Load test questions.
-- Filters: status (needs review, approved, edited, rejected), intent, topic, fund, flagged only, and week.
-- Left list: each row shows the redacted question (truncated), an intent badge, the fund, flag icons, the status and the time.
-- Right detail, top to bottom:
-   1. The redacted question, with a chip for each type of personal data removed
-   2. The draft reply as a card: answer, source link and “last updated” footer
-   3. Reviewer flags as amber chips, e.g. “Flagged: user asked for advice”, “Flagged: personal data removed”, “Explainer reused: Exit load basics”
-   4. The internal routing note in a grey box
-   5. Buttons: Approve, Edit, Reject. Edit opens the text in a text area, with a reason dropdown and Save and approve.
-   6. Expanders: Agent trace (timeline of steps) and Version history
-- An approved reply shows a Copy button.
+- **Needs you:** an ask box (Get draft, Upload CSV, and "Try to trick it" examples that fill the box), then a card per draft waiting for a person: the redacted question, tags (path, topic, fund, explainer reused, personal data removed, times asked), the reply with its source and footer, and Approve, Edit (with a reason), Reject and Inspect. Account questions get "Write this one yourself". A question asked 5 or more times says it will appear in Monday's pulse.
+- **All questions:** category counts and quick filters (Needs me, Asked 5+ times, Refused this week, Edited by me) that filter; a List or Map view (bubbles sized by times asked); filters for status, category, topic, fund, week and flagged only; a table whose rows open the panel.
+- **Panel, "How this answer was made":** the Checker's verdict, the steps with their time and tokens, why this answer (the claim beside its source passage), a note for the support agent built from what the agents recorded, sources used, history, and expanders for the agent trace and version history. An approved reply shows a copy box.
 
 ### 3. Approvals (must)
 
-This screen lists external actions only. Content approvals happen on Queue, Weekly pulse and Explainers.
-
-- Tabs: Pending, Done.
-- Each pending card:
-   - a title, e.g. “Append weekly pulse 2026-W50 to Google Doc”
-   - Where: the tool name, plus the Doc title and ID, or the Gmail recipient and subject
-   - What: the full text exactly as it will be written, scrollable, with its word count
-   - the item that created it, linked, and the creation time
-   - Approve opens a confirmation that restates the action in one sentence. Reject sits beside it.
-- Done: each card shows the result (Doc link or draft ID), or the error with a Retry button.
+- **Actions:** only external actions. Pending and Done. Each pending action is sealed: where it goes, the exact text, its word count, the item that created it, and "Runs once. Approving this approves nothing else." Approve asks for a one-sentence confirmation; Reject sits beside it. Done lists results with Open doc or Open draft, or the error with Retry.
+- **Explainers:** a card per explainer with its status path (Draft, Waiting, Live, Needs review, Retired), bullets, sources, and how many answers reused it. Approve and Reject while waiting, Approve again when a source changed, Retire when live.
 
 ### 4. Weekly pulse (must)
 
-- Top bar: week picker (default: last complete week), status badge, and buttons: Generate (reruns the weekly steps for that week), Approve pulse, Reject.
-- Left: the pulse as a document card, with its word count and validation ticks.
-- Right, “Behind the numbers”:
-   - per top theme: review count, share, trend arrow, average rating and sentiment bar, plus a View reviews expander listing that theme’s redacted reviews with ID, date and rating
-   - each quote with the review it came from
-- Repeated questions panel: each group of 5 or more, with its count and a few redacted examples. Each links to its explainer, or shows a Draft explainer button.
-- This week’s explainer: a preview card linking to Explainers.
+- **This week:** week picker, status and delivery line, Regenerate (reruns the weekly job), Reject and Approve pulse. The theme share over 8 weeks, top themes, what users said, action ideas and the word count with its checks. Beside it: behind the numbers (View reviews per theme), where each quote came from, questions asked 5 or more times (Draft explainer, or its status), and the recurring confusion's explainer.
+- **Trends:** weeks or months, 2 or 3 periods, Compare; then the summary and a table of theme, share each period, change, status (solved, improving, not solved, solved with new bugs, new issue) and reason, with evidence. The change log with an Add form.
 
-### 5. Trends (our addition)
+### 5. Behind the scenes (our addition; holds the brief's Sources view)
 
-- Controls: period type (weeks or months), number of periods (2 or 3), an optional launch from the change log, then Compare and Refresh.
-- Results:
-   - the summary paragraph
-   - a line chart of each theme’s share per period
-   - an issues table: issue, theme, status badge, counts per period, reason
-   - per issue, an expander with evidence quotes for each period
-- Change log: a table plus an Add change form (date, what changed, theme).
-
-### 6. Explainers (must)
-
-- List: title, topic, state badge, reuse count, last used, week created. Filter by state.
-- Detail: the bullets; both source links with their last-checked dates; where it came from (theme, week, repeated question group); Approve and Reject when it is a draft or needs review; and the drafts that reused it, linked to the queue.
-
-### 7. Sources (must)
-
-- Table: name, type, fund, domain, URL, last checked, status (OK, changed on a date, check failed, manual, noisy), chunk count, and times cited this week.
-- Detail: the source’s chunks with section titles, plus every approved reply and explainer that cites it, showing the cited sentence.
-- Wrong-fact edits: edits tagged “wrong fact”, for checking against the source.
-
-### 8. Evals (our addition)
-
-- Scoreboard cards: the latest score for each metric, against its target, marked pass or fail.
-- Line chart: each score across runs, labelled by prompt version.
-- Failed cases: expected versus actual, each linked to its trace.
-- Also shown: the PII sweep count (must be 0) and the weekly edit rate.
-- Buttons re-score a cached run or start a live run within the Groq ledger. Live and rehearsal runs are shown separately, with the ledger.
-- A label view, where you label 30 outputs to calibrate the judge.
-
-### 9. Runs and cost (our addition)
-
-- Jobs table: job, start time, duration, status, last stage reached, warnings.
-- Charts: today’s tokens per model against its limit; tokens per stage per day; p50 and p95 latency per agent; cost per draft (actual, and estimated at a paid price).
+- **Sources (must):** sources indexed, passages searchable, checks failed; every source as a tile by publisher (sized by passages; checked, changed, failed, most cited); the indexed sources table; and for the chosen source its passages, the replies and explainers citing it, passages left out of search, and edits marked wrong fact.
+- **Evaluations:** the real and practice scores, what we did, the climb across practice runs, the 25 checks as tiles and by area, every test run with what it found, the question lookup (hidden test text withheld), the grader's agreement with the person, and the label tool. The raw run data sits in an expander.
+- **Runs and cost:** each model's requests and tokens against its daily limit, the latest answer's receipt, the scheduled jobs, tokens per stage per day, time per stage and tokens per draft. The free tier costs nothing, so no money is shown.
+- **Errors and health:** unsaved changes with Save changes, then one log of failed jobs, source checks, changed sources, late jobs, budget warnings, storage sync and the Google connection, each with Open. The storage check (write a test row) lives here.
 
 ## Data model
 

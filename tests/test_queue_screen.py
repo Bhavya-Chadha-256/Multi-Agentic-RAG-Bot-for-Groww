@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, "src")
 from app.runtime import build_runtime
 from app import queue_page
-queue_page.show(build_runtime(Path(os.environ["DATA_DIR"]), None))
+queue_page.show_needs_you(build_runtime(Path(os.environ["DATA_DIR"]), None))
 """
 
 
@@ -55,7 +55,7 @@ def test_rag_09_no_index_disables_the_ask_box(tmp_path: Path, monkeypatch: pytes
     test = app(tmp_path, monkeypatch)
     assert not test.exception
     assert any("has not been built yet" in item.value for item in test.info)
-    assert len(test.text_area) == 0
+    assert len(test.text_input) == 0
 
 
 def test_a_question_is_stored_redacted_and_waits_while_live_calls_are_off(
@@ -63,8 +63,8 @@ def test_a_question_is_stored_redacted_and_waits_while_live_calls_are_off(
 ) -> None:
     seed_pipeline(tmp_path)
     test = app(tmp_path, monkeypatch)
-    test.text_area[0].input("My PAN is ABCDE1234F. What is the exit load of HDFC Mid Cap Fund?")
-    test.button[0].click()
+    test.text_input[0].input("My PAN is ABCDE1234F. What is the exit load of HDFC Mid Cap Fund?")
+    next(item for item in test.button if item.label == "Get draft").click()
     test.run()
     assert not test.exception
     conn = sqlite3.connect(tmp_path / "app.db")

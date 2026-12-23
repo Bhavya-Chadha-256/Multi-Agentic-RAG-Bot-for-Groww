@@ -1,4 +1,4 @@
-"""The repeated-questions panel and explainer preview on the Weekly pulse screen (tasks 4.8, 4.9).
+"""The "Asked 5+ times" panel on Weekly pulse > This week (tasks 4.8, 4.9), in the Pulse design.
 
 The chosen week's groups come from pipeline.db, where the weekly job stored them. The week in progress is
 computed in memory with the same grouping function (Architecture "Data that crosses between the files").
@@ -11,11 +11,13 @@ from __future__ import annotations
 import json
 import sqlite3
 from datetime import UTC, datetime
+from html import escape
 
 import streamlit
 
 from agents.records import iso_week
 from agents.runtime import ACTIVITY, build_llm, embed_query
+from app import ui
 from app.data import app_conn, pipeline_conn
 from app.queue_page import RuntimeStore
 from app.runtime import Runtime
@@ -75,15 +77,19 @@ def group_state(runtime: Runtime, group: Group) -> tuple[dict | None, bool]:
 
 
 def show_group(runtime: Runtime, week: str, group: Group, key: str) -> None:  # craftsman-ignore: WARN-PY001
+    """One repeated question: how often it was asked, and its explainer or the button that drafts one."""
     existing, advice = group_state(runtime, group)
     fund = group.fund.replace("hdfc_", "").replace("_", " ")
-    streamlit.markdown(
-        f"**{group.label}** · asked {group.size} times · {group.topic.replace('_', ' ')} · {fund}"
+    ui.html(
+        f'<p class="pl-sub"><b>{escape(group.label)}</b> · {group.size} times</p>'
+        f'<p class="pl-quiet">{escape(group.topic.replace("_", " "))} · {escape(fund)}</p>'
     )
     if existing:
-        streamlit.caption(f"Explainer: {existing['title']} ({existing['status']})")
+        word = "live" if existing["status"] == "active" else existing["status"]
+        ui.html(f'<p class="pl-sub">Explainer: {escape(existing["title"])} {ui.tag(word)}</p>')
+        ui.link("Open in Approvals", "approvals", "explainers", key=f"open-{key}")
     elif advice:
-        streamlit.caption("Asked for advice: counted for product, with no explainer.")
+        ui.quiet("Asked for advice: counted for product, with no explainer.")
     elif streamlit.button("Draft explainer", key=key):
         draft_explainer(runtime, week, group)
 
@@ -117,33 +123,41 @@ def draft_explainer(runtime: Runtime, week: str, group: Group) -> None:
     RuntimeStore(runtime).write(
         lambda conn: explainers.save_button_draft(conn, draft, embed_query(group.label))
     )
-    streamlit.success("Explainer drafted. Review it on the Explainers screen.")
+    ui.flash(
+        "pulse",
+        "Explainer drafted and queued in Approvals > Explainers. Once approved, it is reused whenever "
+        "investors ask this question.",
+    )
+    streamlit.rerun()
 
 
-def show_preview(runtime: Runtime, week: str) -> None:
+def week_explainers(runtime: Runtime, week: str) -> list[dict]:
+    """The explainers drafted for this week (shown under Recurring confusion)."""
     conn = app_conn(runtime.folder)
     try:
-        rows = [row for row in explainers.list_explainers(conn, {}) if row["iso_week"] == week]
+        return [row for row in explainers.list_explainers(conn, {}) if row["iso_week"] == week]
+    except sqlite3.OperationalError:
+        return []
     finally:
         conn.close()
-    for row in rows:
-        with streamlit.expander(f"Explainer: {row['title']} ({row['status']})"):
-            streamlit.markdown("\n".join(f"- {bullet}" for bullet in row["bullets"]))
-            streamlit.caption("Sources: " + " · ".join(row["source_urls"]))
 
 
 def show(runtime: Runtime, week: str) -> None:
-    streamlit.subheader("Repeated investor questions")
-    groups = stored_groups(runtime, week)
-    if not groups:
-        streamlit.caption(f"No question was asked 5 or more times in {week}.")
-    for number, group in enumerate(groups):
-        show_group(runtime, week, group, f"draft-{week}-{number}")
-    show_preview(runtime, week)
-    current, live = live_groups(runtime)
-    if current != week:
-        streamlit.markdown(f"**This week so far ({current})**")
+    """Asked 5+ times: the chosen week's stored groups, then the week in progress, computed live."""
+    with ui.panel("pulse-asked"):
+        ui.title(
+            "Asked 5+ times", "Bridge to the support desk: a question asked this often gets an explainer."
+        )
+        groups = stored_groups(runtime, week)
+        if not groups:
+            ui.quiet(f"No question was asked 5 or more times in {week[-3:]}.")
+        for number, group in enumerate(groups):
+            show_group(runtime, week, group, f"draft-{week}-{number}")
+        current, live = live_groups(runtime)
+        if current == week:
+            return
+        ui.html(f'<p class="pl-sub" style="margin-top:12px"><b>This week so far ({current[-3:]})</b></p>')
         if not live:
-            streamlit.caption("No question has been asked 5 or more times yet this week.")
+            ui.quiet("No question has been asked 5 or more times yet this week.")
         for number, group in enumerate(live):
             show_group(runtime, current, group, f"draft-{current}-{number}")

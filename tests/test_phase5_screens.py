@@ -53,12 +53,12 @@ def test_the_evals_screen_opens_and_shows_the_scoreboard(
     test = AppTest.from_string(script, default_timeout=60)
     test.run()
     assert not test.exception, test.exception
-    headings = [item.value for item in test.subheader]
-    for heading in ("What we did", "Is the bot good enough?", "The 25 checks", "Every test run, in order",
-                    "Look up a test question", "Can we trust the grader?", "Behind the scenes"):  # fmt: skip
+    headings = [item.value for item in test.header]
+    for heading in ("What we did", "The climb", "The 25 checks", "Checks by area", "Every test run",
+                    "Look up a test question", "Can we trust the grader?"):  # fmt: skip
         assert heading in headings, heading
-    assert "(#calibration)" in test.sidebar.markdown[0].value
-    assert any("questions shown" in item.value for item in test.caption)
+    html = " ".join(str(item.proto.body) for item in test.get("html"))
+    assert "questions shown" in html and "passed on the real AI models" in html
 
 
 def test_a_live_run_still_in_progress_is_not_taken_as_the_latest_result() -> None:

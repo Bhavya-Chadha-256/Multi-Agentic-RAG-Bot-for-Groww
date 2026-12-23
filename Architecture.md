@@ -89,7 +89,7 @@ groww-capstone/
 │   ├── insights/         new: trend comparison, change log
 │   ├── store/            new: database access, schema migrations, data-repo sync
 │   ├── jobs/             new: entry points for the four scheduled jobs
-│   └── app/              new: Streamlit entry point and nine pages
+│   └── app/              new: Streamlit entry point and five pages
 ├── scripts/rag/          the nutrition bot's two index scripts (parsing and chunking); no nutrition data
 ├── config/               sources.yaml, topics, models, thresholds, limits, groq_budget.yaml
 ├── prompts/              one versioned system prompt per agent
@@ -369,21 +369,22 @@ Groq's limits apply per model across the whole account, and both programs use th
 - A per-minute rate-limit error is different: the call waits as the response says and retries inside the same request.
 - On day 1 the ledger above is the limit. From then on the budget guard governs daily use, and eval runs take at most 80 requests per model a day.
 
-## 10. The nine screens
+## 10. The five pages
 
-Each page reads through `store/` and calls one package for its actions.
+Each page reads through `store/` and calls one package for its actions. The pages and their tabs are listed in `app/frame.py`; `app/screens.py` draws a page's banner, title and tabs, then the chosen tab's module. `app/ui.py` and `app/pulse.css` hold the design system, and `app/shell.py` the search, tour and intro banners.
 
-| Screen | Main reads | Actions it can take |
-|---|---|---|
-| Overview | Counts from both files | None; links only |
-| Question queue | questions, drafts, traces | Submit a question; approve, edit or reject a draft |
-| Approvals | actions | Approve, reject or retry one external action |
-| Weekly pulse | pulses, theme_weeks, reviews, question_groups | Approve or reject the pulse; start the weekly job; draft an explainer |
-| Trends | theme_weeks, comparisons, change_log | Run or refresh a comparison; add a change-log entry |
-| Explainers | explainers, sources | Approve or reject an explainer |
-| Sources | sources, chunks, drafts, edits | None |
-| Evals | eval_runs from both files; `evals/runs/` | Re-score a cached run; start a live run within the ledger; label outputs for judge calibration |
-| Runs and cost | runs, llm_calls from both files | None |
+| Page: tab | Module | Main reads | Actions it can take |
+|---|---|---|---|
+| Overview | overview_page | Counts from both files, actions, eval runs | None; links and drill-downs only |
+| Questions: Needs you, All questions | queue_page | questions, drafts, traces, llm_calls | Ask a question or upload a CSV; approve, edit or reject a draft; write an account reply |
+| Weekly pulse: This week | pulse_page, link_panel | pulses, theme_weeks, reviews, question_groups | Approve or reject the pulse; start the weekly job; draft an explainer |
+| Weekly pulse: Trends | trends_page | theme_weeks, comparisons, change_log | Run a comparison; add a change-log entry |
+| Approvals: Actions | approvals_page | actions | Approve, reject or retry one external action |
+| Approvals: Explainers | explainers_page | explainers, sources | Approve, reject, re-approve or retire an explainer |
+| Behind the scenes: Sources | sources_page | sources, chunks, drafts, edits | None |
+| Behind the scenes: Evaluations | evals_page | `evals/runs/`, judge_labels | Label outputs for judge calibration |
+| Behind the scenes: Runs and cost | cost_page | runs, llm_calls from both files | None |
+| Behind the scenes: Errors and health | health_page | runs, sources, actions, both files' sync state | Save changes now; write a storage test row |
 
 The sidebar and header strip are built once in the entry point and shared by all pages. There is no sign-in: anyone with the link can open the app.
 

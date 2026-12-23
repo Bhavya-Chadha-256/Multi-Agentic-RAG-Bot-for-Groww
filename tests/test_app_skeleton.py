@@ -29,15 +29,22 @@ def test_the_overview_opens_with_no_sign_in(app: AppTest) -> None:  # UI-01, UI-
     app.run()
     assert not app.exception
     text = page_text(app)
-    assert "Overview" in text and "No pulse yet" in text  # the Overview screen (task 7.1), empty data
-    assert "Data sync is not set up" in text and not app.text_input
+    assert "Data sync is not set up" in text  # the Overview screen (task 7.1), empty data
+    assert [item.placeholder for item in app.text_input] == ["Search questions, themes, sources"]
 
 
-def test_nine_screens_in_four_groups_each_with_an_empty_state() -> None:  # UI-03
-    assert len(SCREENS) == 9
-    assert {screen.group for screen in SCREENS} == {"", "Daily work", "Weekly", "Trust"}
+def test_five_pages_hold_the_nine_screens_as_tabs_each_with_an_empty_state() -> None:  # UI-03
+    assert [screen.title for screen in SCREENS] == [
+        "Overview",
+        "Questions",
+        "Weekly pulse",
+        "Approvals",
+        "Behind the scenes",
+    ]
+    tabs = [label for screen in SCREENS for _, label in screen.tabs]
+    assert tabs == ["Needs you", "All questions", "This week", "Trends", "Actions", "Explainers", "Sources",
+                    "Evaluations", "Runs and cost", "Errors and health"]  # fmt: skip
     assert all(len(screen.empty) > 20 for screen in SCREENS)
-    assert len({screen.path for screen in SCREENS}) == 9
 
 
 def test_badges() -> None:

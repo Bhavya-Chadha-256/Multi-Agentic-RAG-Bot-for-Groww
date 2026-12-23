@@ -59,6 +59,19 @@ def count_needs_you(conn: sqlite3.Connection) -> int:
     return int(conn.execute(sql).fetchone()[0])
 
 
+NEEDS_PERSON = "d.status = 'needs_review'"  # any draft waiting for a person: to review, or to write
+
+
+def count_needs_person(conn: sqlite3.Connection) -> int:
+    """Drafts waiting for a person, for the Questions page's count and its Needs you tab."""
+    sql = (
+        "SELECT COUNT(*) FROM questions q "
+        f"JOIN drafts d ON d.question_id = q.id AND d.version = {LATEST_DRAFT} "
+        f"WHERE q.tag IS NULL AND {NEEDS_PERSON}"
+    )
+    return int(conn.execute(sql).fetchone()[0])
+
+
 def list_questions(conn: sqlite3.Connection, filters: Filters, limit: int = 200) -> list[dict[str, Any]]:
     where, args = where_clause(filters)
     found = rows(

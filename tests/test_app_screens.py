@@ -97,13 +97,18 @@ def texts(app: AppTest) -> str:
     return " ".join(str(part.value) for part in parts)
 
 
+def pulse_words(app: AppTest) -> str:
+    """The pulse page's text, including what it draws as HTML."""
+    return texts(app) + " " + " ".join(str(element.proto.body) for element in app.get("html"))
+
+
 def test_pulse_screen_shows_the_pulse_its_numbers_and_quotes(folder: Path) -> None:
     write_pulse(folder)
     app = run()
     assert not app.exception
-    shown = texts(app)
-    assert "120 words of 250" in shown and "KYC Verification" in shown and "40 reviews" in shown
-    assert "My KYC is still pending" in shown and "`r1`" in shown and "pending" in shown
+    shown = pulse_words(app)
+    assert "120 of 250 words" in shown and "KYC Verification" in shown and "40 reviews" in shown
+    assert "My KYC is still pending" in shown and "r1" in shown and "Waiting for approval" in shown
 
 
 def test_approving_the_pulse_creates_actions_and_no_mcp_call(folder: Path) -> None:
@@ -119,7 +124,7 @@ def test_a_failed_pulse_cannot_be_approved(folder: Path) -> None:
     write_pulse(folder, passed=False)
     app = run()
     assert next(button for button in app.button if button.label == "Approve pulse").disabled
-    assert "failed validation" in texts(app) and "V5: too long" in texts(app)
+    assert "failed validation" in pulse_words(app) and "V5: too long" in pulse_words(app)
 
 
 def test_approve_needs_a_doc_id(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -135,8 +140,10 @@ def test_approvals_screen_runs_one_action_after_confirmation(folder: Path) -> No
     pulse = run()
     next(button for button in pulse.button if button.label == "Approve pulse").click().run()
     app = run("approvals")
-    assert "Pending (2)" in [tab.label for tab in app.tabs][0]
-    assert "gdocs_append_text" in texts(app) and "doc0" in texts(app)
+    switch = next(group for group in app.get("button_group") if group.key == "tabs-approvals-view")
+    assert "Pending 2" in switch.options
+    sealed = " ".join(item.proto.body for item in app.get("html"))
+    assert "gdocs_append_text" in sealed and "doc0" in sealed and "Sealed payload" in sealed
     app.button(key="approve-1").click().run()
     assert "cannot be taken back" in texts(app) and stub_mcp.STATE.calls == []
     app.button(key="confirm-1").click().run()
@@ -147,7 +154,7 @@ def test_approvals_screen_runs_one_action_after_confirmation(folder: Path) -> No
 
 def test_approvals_screen_is_empty_before_any_pulse_is_approved(folder: Path) -> None:
     app = run("approvals")
-    assert "No actions are waiting" in texts(app)
+    assert "No actions are waiting" in " ".join(item.proto.body for item in app.get("html"))
 
 
 SOURCES_SCRIPT = """
@@ -184,8 +191,8 @@ def test_sources_screen_lists_sources_and_flags_missing_ones(folder: Path) -> No
     store.conn.close()
     app = AppTest.from_string(SOURCES_SCRIPT, default_timeout=60).run()
     assert not app.exception
-    shown = texts(app)
-    assert "1 of 2 sources indexed" in shown and "1 chunks loaded" in shown and "#1" in shown
+    shown = texts(app) + " ".join(str(item.proto.body) for item in app.get("html"))
+    assert "1 of 2 sources indexed" in shown and "1 passages searchable" in shown and "#1" in shown
     assert "Allotment" in " ".join(str(expander.label) for expander in app.expander)
 
 

@@ -1,4 +1,5 @@
-"""The nine screens in four groups, each dispatched to its page module."""
+"""The five pages of the Pulse design. Each draws its intro banner, title and pill tabs, then only the chosen
+tab's view, which lives in its own page module."""
 
 from __future__ import annotations
 
@@ -11,31 +12,37 @@ from app import (
     cost_page,
     evals_page,
     explainers_page,
+    health_page,
     overview_page,
     pulse_page,
     queue_page,
+    shell,
     sources_page,
     trends_page,
+    ui,
 )
-from app.frame import SCREENS, Screen, badge
-from app.runtime import Runtime, heartbeat_count, write_heartbeat
+from app.frame import SCREENS, Screen, as_tab
+from app.runtime import Runtime
 
 Secret = Callable[[str], str | None]
 
+VIEWS: dict[tuple[str, str], Callable[[Runtime, Secret], None]] = {  # (page, tab) -> its view
+    ("overview", ""): lambda runtime, secret: overview_page.show(runtime),
+    ("questions", "needs"): lambda runtime, secret: queue_page.show_needs_you(runtime),
+    ("questions", "all"): lambda runtime, secret: queue_page.show_all(runtime),
+    ("pulse", "week"): lambda runtime, secret: pulse_page.show(runtime, secret),
+    ("pulse", "trends"): lambda runtime, secret: trends_page.show(runtime),
+    ("approvals", "actions"): lambda runtime, secret: approvals_page.show(runtime, runtime.gateway_factory),
+    ("approvals", "explainers"): lambda runtime, secret: explainers_page.show(runtime, secret),
+    ("behind", "sources"): lambda runtime, secret: sources_page.show(runtime),
+    ("behind", "evals"): lambda runtime, secret: evals_page.show(runtime),
+    ("behind", "runs"): lambda runtime, secret: cost_page.show(runtime),
+    ("behind", "health"): lambda runtime, secret: health_page.show(runtime),
+}
+SUBTITLES = {"behind": "The proof that it works: sources, quality checks and costs."}
 
-def show_storage_check(runtime: Runtime) -> None:
-    """Prove that a write survives a restart: write a row, restart the app, count again."""
-    with streamlit.expander("Storage check"):
-        streamlit.write(f"Test rows stored in app.db: {heartbeat_count(runtime)}")
-        state = "pending" if runtime.unsynced else "approved"
-        label = "not saved to the data repo yet" if runtime.unsynced else "saved"
-        streamlit.markdown(badge(state).replace(state, label))
-        if streamlit.button("Write a test row"):
-            write_heartbeat(runtime, "storage check")
-            streamlit.rerun()
 
-
-def show_budget_warning(runtime: Runtime) -> None:
+def show_budget_warning(runtime: Runtime) -> None:  # craftsman-ignore: NEST001
     """At 80% of a model's daily requests, warn; nothing is blocked (EdgeCase LLM-04)."""
     for item in cost_page.usage_now(runtime.folder):
         if item.level == "full":
@@ -46,29 +53,36 @@ def show_budget_warning(runtime: Runtime) -> None:
             streamlit.warning(f"{item.model}: {item.requests} of {item.request_limit} requests used today.")
 
 
-PAGES = {  # page path -> what it shows
-    "queue": lambda runtime, secret: queue_page.show(runtime),
-    "approvals": lambda runtime, secret: approvals_page.show(runtime, runtime.gateway_factory),
-    "pulse": lambda runtime, secret: pulse_page.show(runtime, secret),
-    "trends": lambda runtime, secret: trends_page.show(runtime),
-    "explainers": lambda runtime, secret: explainers_page.show(runtime, secret),
-    "sources": lambda runtime, secret: sources_page.show(runtime),
-    "evals": lambda runtime, secret: evals_page.show(runtime),
-    "runs": lambda runtime, secret: cost_page.show(runtime),
-}
+def tab_labels(screen: Screen, counts: dict[str, int]) -> list[tuple[str, str]]:
+    """The page's tabs, with a count on the ones that hold work for a person ("Needs you 7")."""
+    return [
+        (key, f"{label} {counts[f'{screen.path}:{key}']}" if f"{screen.path}:{key}" in counts else label)
+        for key, label in screen.tabs
+    ]
 
 
-def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[], None]:
+def make_screen(
+    screen: Screen, runtime: Runtime, secret: Secret, counts: dict[str, int]
+) -> Callable[[], None]:
     def show() -> None:
+        options = tab_labels(screen, counts)
+        tab = ui.current_tab(screen.path, options) if options else ""
+        shell.show_tour()
+        shell.show_intro(screen.path, tab)
         if screen.path == "overview":
             show_budget_warning(runtime)
-            overview_page.show(runtime)
-            show_storage_check(runtime)
-        elif screen.path in PAGES:
-            PAGES[screen.path](runtime, secret)
         else:
-            streamlit.title(screen.title)
+            streamlit.title(screen.title, anchor=False)
+            if screen.path in SUBTITLES:
+                ui.sub(SUBTITLES[screen.path])
+        if options:
+            tab = ui.tabs(screen.path, options)
+        view = VIEWS.get((screen.path, tab))
+        if view is None:
             streamlit.info(screen.empty)
+            return
+        with as_tab():  # the page modules' own titles are left out; the shell drew this one
+            view(runtime, secret)
 
     show.__name__ = f"show_{screen.path}"
     return show
@@ -76,17 +90,18 @@ def make_screen(screen: Screen, runtime: Runtime, secret: Secret) -> Callable[[]
 
 def build_navigation(  # craftsman-ignore: WARN-PY001
     runtime: Runtime, secret: Secret, pending: int = 0, needs_you: int = 0
-) -> dict[str, list]:
-    """Group the nine screens for the sidebar. Question queue and Approvals carry what waits for a person."""
-    counts = {"approvals": pending, "queue": needs_you}
-    groups: dict[str, list] = {}
+) -> list:
+    """The five pages for the sidebar. Questions and Approvals carry what waits for a person."""
+    counts = {"questions:needs": needs_you}
+    titles = {"questions": f"Questions  {needs_you}", "approvals": f"Approvals  {pending}"}
+    pages = []
     for screen in SCREENS:
-        waiting = counts.get(screen.path, 0)
         page = streamlit.Page(
-            make_screen(screen, runtime, secret),
-            title=f"{screen.title} ({waiting})" if waiting else screen.title,
+            make_screen(screen, runtime, secret, counts),
+            title=titles.get(screen.path, screen.title),
             url_path=screen.path,
             default=screen.path == "overview",
         )
-        groups.setdefault(screen.group, []).append(page)
-    return groups
+        ui.PAGES[screen.path] = page
+        pages.append(page)
+    return pages
