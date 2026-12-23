@@ -483,12 +483,11 @@ The app is one Streamlit multipage app with nine screens in four groups. The bri
 ### Frame on every screen
 
 - No sign-in: anyone with the link can open the app and use every screen.
-- Sidebar (st.navigation), five pages (changed on 2026-12-23 from nine; every screen below is kept, as a page or a tab):
-   - Home (the Overview below)
-   - Questions (the Question queue, with a "Needs you" tab for account questions; its count in the label)
-   - Approvals (pending count in the label, e.g. “Approvals (3)”)
-   - Weekly: tabs Report (the Weekly pulse), Explainers, Trends
-   - Trust: tabs How well it works (the Evals screen), Sources, AI use (Runs and cost)
+- Sidebar (st.navigation):
+   - Overview
+   - Daily work: Question queue (with a "Needs you" tab for account questions; their count in the label), Approvals (pending count in the label, e.g. “Approvals (3)”)
+   - Weekly: Weekly pulse, Trends, Explainers
+   - Trust: Sources, Evals, Runs and cost
 - Header strip: current ISO week and its dates, actions waiting for approval, today’s AI requests on the main model as a bar against its limit, and the latest weekly report’s week and state.
 - Status badges, the same everywhere: green for approved, active or pass; amber for pending, flagged or needs review; red for rejected or failed; grey for superseded or retired.
 - List and detail layout on Queue, Approvals, Explainers and Sources: a list on the left (about 40%), the selected item on the right.

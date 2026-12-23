@@ -21,8 +21,10 @@ needs review, red only for failed. One clean sans-serif family throughout, sente
 all-caps labels. Generous spacing, left-aligned content, data in simple tables with plenty of row height.
 No brand logo; the app name is "Support and product pulse".
 
-Navigation: a left sidebar with five pages: Home, Questions, Approvals, Weekly, Trust. Questions and
-Approvals show a small count badge when something is waiting. A slim, single-line header strip on every page shows four items, each a small grey label over a short
+Navigation: a left sidebar with nine pages in four groups: Overview; Daily work (Question queue,
+Approvals); Weekly (Weekly pulse, Trends, Explainers); Trust (Sources, Evals, Runs and cost). Question
+queue and Approvals show a small count when something is waiting, for example "Approvals (2)".
+A slim, single-line header strip on every page shows four items, each a small grey label over a short
 value: "This week" (2026-W52, with "21 Dec - 27 Dec 2026" beside it in small text), "Waiting for approval"
 (2), "AI requests today (main model)" (31 of 100, with a thin bar under it), and "Weekly report" (W51:
 approved).
@@ -30,7 +32,7 @@ approved).
 Core idea the design must make obvious: the app drafts everything, but nothing goes out until a person
 approves it. Every draft and every outgoing action has a clear status and a clear Approve button.
 
-### Page 1: Home
+### Overview
 
 - A row of five small counts: questions this week (8), drafts waiting for review (6), actions waiting
   for approval (2), active explainers (1), questions asked 5 or more times this week (1).
@@ -40,7 +42,7 @@ approves it. Every draft and every outgoing action has a clear status and a clea
   reply", "Source 'Common Equity KIM' changed: 1 explainer needs review". When empty: "Nothing needs
   attention."
 
-### Page 2: Questions
+### Question queue
 
 - At the top, a single text box "Ask a question about the five HDFC funds or the Groww app" with a Submit
   button, and a smaller "Upload a CSV of questions" link.
@@ -65,7 +67,7 @@ approves it. Every draft and every outgoing action has a clear status and a clea
      search round 1, draft, review, each with a one-line result) and "Version history".
 - An approved reply shows a "Copy reply" button. The app never sends replies itself.
 
-### Page 3: Approvals
+### Approvals
 
 - Two tabs: "Waiting (2)" and "Done".
 - Each item is a card-like row: a title ("Add weekly report 2026-W51 to the Google Doc", "Create an email
@@ -75,11 +77,9 @@ approves it. Every draft and every outgoing action has a clear status and a clea
   Retry button.
 - A short line at the top: "Each item runs only when you approve that item."
 
-### Page 4: Weekly
+### Weekly pulse, Explainers and Trends (three pages in the Weekly group)
 
-Three tabs: Report, Explainers, Trends.
-
-- Report: the weekly report for the chosen week (week picker), as a readable document: title "Groww Review
+- Weekly pulse: the weekly report for the chosen week (week picker), as a readable document: title "Groww Review
   Pulse, week of 14 Dec 2026", a line with "10,518 reviews, 28 Sep to 20 Dec, Play Store and App Store,
   average 4.4 stars", then three sections: "Top themes" (3 themes, each with its share of reviews and one
   sentence), "What users said" (3 real review quotes with star rating and month), "Action ideas" (3 short
@@ -93,14 +93,12 @@ Three tabs: Report, Explainers, Trends.
 - Trends: choose weeks or months and 2 or 3 periods, then Compare. Results as a list of issues, each with a
   status chip (new, growing, steady, fading, fixed), a one-line reason and its evidence.
 
-### Page 5: Trust
+### Sources, Evals, and Runs and cost (three pages in the Trust group)
 
-Three tabs: How well it works, Sources, AI use.
-
-- How well it works: a short summary and a link to the full evals page (designed separately).
+- Evals: a short summary and a link to the full evals page (designed separately).
 - Sources: a table of the 52 official documents the app may use: name, publisher, topics, last checked date,
   status (ok, changed, check failed, downloaded by hand). Selecting one shows its text passages.
-- AI use: today's requests per AI model against a limit of 100 each, as horizontal bars; a table of
+- Runs and cost: today's requests per AI model against a limit of 100 each, as horizontal bars; a table of
   automatic jobs (daily reviews, weekly report, source check) with when each last ran and its result.
 
 Empty states should invite the next step, for example: "No questions yet. Ask one above or upload a CSV."

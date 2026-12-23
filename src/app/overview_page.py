@@ -109,14 +109,14 @@ def attention(
     for source_id, name, status in rows(
         pipe, "sources", f"SELECT id, name, status FROM sources WHERE status IN ({marks})", ATTENTION_SOURCES
     ):
-        items.append((f"Source #{source_id} {name}: {status.replace('_', ' ')}", "trust"))
+        items.append((f"Source #{source_id} {name}: {status.replace('_', ' ')}", "sources"))
     if has_table(app, "drafts"):
         replies = queue.count_needs_you(app)
         if replies:
             items.append((f"{replies} account question(s) need your reply", "queue"))
     waiting = scalar(app, "explainers", "SELECT COUNT(*) FROM explainers WHERE status = 'needs_review'")
     if waiting:
-        items.append((f"{waiting} explainer(s) need review: a source behind them changed", "weekly"))
+        items.append((f"{waiting} explainer(s) need review: a source behind them changed", "explainers"))
     for usage in cost_page.usage_now(runtime.folder):
         if usage.level in ("warning", "full"):
             items.append(
@@ -131,7 +131,7 @@ def attention(
         (since,),
     ):
         what = run_state("FAILED", summary).replace("FAILED", "failed")
-        items.append((f"Job {run_id} {what} ({created_at[:16].replace('T', ' ')})", "trust"))
+        items.append((f"Job {run_id} {what} ({created_at[:16].replace('T', ' ')})", "runs"))
     return items
 
 
@@ -148,7 +148,7 @@ def with_connections(
 
 
 def show(runtime: Runtime) -> None:
-    page_title("Home")
+    page_title("Overview")
     week, _ = current_week()
 
     def body(app: sqlite3.Connection, pipe: sqlite3.Connection | None) -> None:
@@ -163,7 +163,7 @@ def show(runtime: Runtime) -> None:
             streamlit.markdown(f"Report for week **{pulse['week']}**: {badge(status)}")
             if pulse["themes"]:
                 streamlit.markdown("Top themes: " + ", ".join(pulse["themes"]))
-            streamlit.markdown("[Open the weekly report](/weekly)")
+            streamlit.markdown("[Open the weekly pulse](/pulse)")
         streamlit.subheader("Needs attention")
         items = attention(runtime, app, pipe)
         if not items:

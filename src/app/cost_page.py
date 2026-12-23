@@ -170,7 +170,7 @@ def show_table(title: str, rows: list[dict], empty: str) -> None:
 
 
 def show(runtime: Runtime) -> None:
-    page_title("AI use and jobs")
+    page_title("Runs and cost")
     show_usage(usage_now(runtime.folder))
     show_table(
         "Jobs", jobs_table(runtime.folder), "No jobs have run yet. Each scheduled job adds a row here."

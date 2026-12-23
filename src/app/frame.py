@@ -37,19 +37,34 @@ class Screen:
     empty: str
 
 
-SCREENS = (  # five pages: daily work first, then the week and the evidence
+SCREENS = (  # nine pages in four groups; the app restored this division on 2026-12-23
     Screen(
-        "", "Home", "overview", "Nothing to show yet. Counts appear here once questions and reviews arrive."
+        "", "Overview", "overview", "Nothing to show yet. Counts appear once questions and reviews arrive."
     ),
-    Screen("", "Questions", "queue", "No questions yet. Ask one above or upload a CSV."),
+    Screen("Daily work", "Question queue", "queue", "No questions yet. Ask one above or upload a CSV."),
     Screen(
-        "", "Approvals", "approvals", "Nothing is waiting. An item appears here when a report is approved."
+        "Daily work",
+        "Approvals",
+        "approvals",
+        "Nothing is waiting. An item appears when a report is approved.",
     ),
-    Screen("", "Weekly", "weekly", "No report yet. The weekly job writes one every Monday."),
-    Screen("", "Trust", "trust", "Nothing to show yet. Test runs, sources and AI use appear here."),
+    Screen("Weekly", "Weekly pulse", "pulse", "No report yet. The weekly job writes one every Monday."),
+    Screen("Weekly", "Trends", "trends", "No comparison yet. Pick two or three periods and compare them."),
+    Screen(
+        "Weekly",
+        "Explainers",
+        "explainers",
+        "No explainers yet. The weekly job drafts one for the main confusion.",
+    ),
+    Screen(
+        "Trust",
+        "Sources",
+        "sources",
+        "The source index has not been built yet. The documents appear once it is.",
+    ),
+    Screen("Trust", "Evals", "evals", "No test has been run yet. Each run adds a section here."),
+    Screen("Trust", "Runs and cost", "runs", "No jobs have run yet. Each scheduled job adds a row here."),
 )
-WEEKLY_TABS = ("Report", "Explainers", "Trends")
-TRUST_TABS = ("How well it works", "Sources", "AI use")
 IN_TAB: contextvars.ContextVar[bool] = contextvars.ContextVar("in_tab", default=False)
 
 

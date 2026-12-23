@@ -201,7 +201,7 @@ def list_table(found: list[dict], key: str = "all") -> int | None:
 
 
 def show(runtime: Runtime) -> None:
-    page_title("Questions")
+    page_title("Question queue")
     ask_box(runtime)
     bulk_box(runtime)
     resume_unfinished(runtime)
