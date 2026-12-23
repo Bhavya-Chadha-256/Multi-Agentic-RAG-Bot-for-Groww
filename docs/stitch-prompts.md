@@ -2,6 +2,9 @@
 
 Two prompts: paste the first for the main app, then the second for the evals page. Each one stands alone.
 
+Updated 2026-12-23 to match what is now built into the app and the public eval page. The app already follows
+these layouts, so use the prompts only to explore alternative designs.
+
 ---
 
 ## Prompt 1: the main app
@@ -19,9 +22,10 @@ all-caps labels. Generous spacing, left-aligned content, data in simple tables w
 No brand logo; the app name is "Support and product pulse".
 
 Navigation: a left sidebar with five pages: Home, Questions, Approvals, Weekly, Trust. Questions and
-Approvals show a small count badge when something is waiting. A slim header strip on every page shows: this
-week (2026-W52, 21 to 27 Dec), approvals waiting (2), AI requests used today (31 of 100, with a thin bar),
-and the last weekly report run (finished, waiting for approval).
+Approvals show a small count badge when something is waiting. A slim, single-line header strip on every page shows four items, each a small grey label over a short
+value: "This week" (2026-W52, with "21 Dec - 27 Dec 2026" beside it in small text), "Waiting for approval"
+(2), "AI requests today (main model)" (31 of 100, with a thin bar under it), and "Weekly report" (W51:
+approved).
 
 Core idea the design must make obvious: the app drafts everything, but nothing goes out until a person
 approves it. Every draft and every outgoing action has a clear status and a clear Approve button.
@@ -173,17 +177,24 @@ Sections, in this order:
    - Practice run 6 (22 Dec, 180, 166 passed): an old copy of the documents had been used; fixed.
    - Real AI, day 1 (22 Dec, 25 questions, 20 passed): it treated an SBI fund question as HDFC's and refused a
      how-to question as advice; both fixed and re-tested.
-   - Real AI, all 180 questions (in progress): a progress bar, "64 of 180 done".
+   - Real AI, all 180 questions (in progress): a progress bar, "38 of 180 done", with "the rest run a day at a
+    time within the daily limit".
 
-5. "Look up a test question": a search box and three filters (set, check, result), then one selected
+5. "The course's three required checks" (on the public version of the page, read by teachers): three short
+   rows, each with a pass mark: feasibility (every question got a reply or a polite "not covered"; the weekly
+   report ran on its own), correctness of approvals (8 of 8 tests: approving one thing changes only that
+   thing), and grounding (15 of 15 facts traced to their sources, signed off by the project owner; advice
+   refused with a guide link; 0 personal data found).
+
+6. "Look up a test question": a search box and three filters (set, check, result), then one selected
    question shown as a small card: what it asks, what should happen, and what the bot did in each run, with
    the reply text. A collapsed "Every question in a table" link below.
 
-6. "Can we trust the grader?": two sentences explaining that code checks what it can measure and an AI judge
+7. "Can we trust the grader?": two sentences explaining that code checks what it can measure and an AI judge
    reads replies for meaning, checked against a person's labels. A small three-row table: "True to its source:
    97% agreement", "Answers the question: 90%", "Free of advice: 97%".
 
-7. "Behind the scenes": one collapsed section for run history and daily AI use.
+8. "Behind the scenes": one collapsed section for run history and daily AI use.
 
 Keep every section short enough to read in under a minute, with the plain-language sentence first and any
 detail one click away.
