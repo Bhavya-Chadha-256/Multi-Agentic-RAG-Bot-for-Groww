@@ -59,3 +59,21 @@ def test_the_evals_screen_opens_and_shows_the_scoreboard(
         assert heading in headings, heading
     assert "(#calibration)" in test.sidebar.markdown[0].value
     assert any("questions shown" in item.value for item in test.caption)
+
+
+def test_a_live_run_still_in_progress_is_not_taken_as_the_latest_result() -> None:
+    import sys
+
+    sys.path.insert(0, "src")
+    from app import evals_page
+
+    finished = {"run_id": "day-1", "mode": "live", "finished_at": "2026-12-22", "rows": {},
+                "evals": {"E04": {"passed": 9, "total": 10, "judge_missing": 0}}}  # fmt: skip
+    asking = {"run_id": "full", "mode": "live", "finished_at": "2026-12-23", "rows": {},
+              "waiting_rows": ["E01-01"], "evals": {}}  # fmt: skip
+    ungraded = {"run_id": "full-2", "mode": "live", "finished_at": "2026-12-24", "rows": {},
+                "evals": {"E04": {"passed": 0, "total": 13, "judge_missing": 16}}}  # fmt: skip
+    runs = [ungraded, asking, finished]
+    assert evals_page.in_progress(asking) and evals_page.in_progress(ungraded)
+    assert not evals_page.in_progress(finished)
+    assert evals_page.latest_full(runs, "live") is finished

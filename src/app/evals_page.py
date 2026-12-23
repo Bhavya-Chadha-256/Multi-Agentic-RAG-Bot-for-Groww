@@ -112,9 +112,17 @@ STYLE = """<style>
 </style>"""
 
 
+def in_progress(run: dict) -> bool:
+    """A run still asking its questions over several days, or not yet graded, has no result yet."""
+    return bool(run.get("waiting_rows")) or any(
+        (result or {}).get("judge_missing") for result in (run.get("evals") or {}).values()
+    )
+
+
 def latest_full(runs: list[dict], mode: str) -> dict | None:
-    """The newest run of a mode over a whole set; a re-check of a few questions is not a score."""
-    return next((run for run in runs if run.get("mode") == mode and not run.get("only")), None)
+    """The newest finished run of a mode over a whole set; a re-check of a few questions is not a score."""
+    wanted = (run for run in runs if run.get("mode") == mode and not run.get("only"))
+    return next((run for run in wanted if not in_progress(run)), None)
 
 
 def row_results(run: dict | None, runs: list[dict]) -> dict[str, dict]:
@@ -307,6 +315,17 @@ def show_runs(runs: list[dict]) -> None:
         if run.get("mode") == "live" and not run.get("only") and entry is None:
             heading = "Real AI, all 180 questions (in progress)"
         story = story_of(entry)
+        if in_progress(run):
+            rows = run.get("rows") or {}
+            done = sum(row.get("status") not in ("waiting", "not_run") for row in rows.values())
+            streamlit.html(
+                f'{STYLE}<div class="ev"><div class="ev-run is-live"><h4>{escape(heading)}</h4>'
+                f'<p class="ev-when">{escape(run.get("finished_at", "")[:10])} · {done} of '
+                f"{len(rows)} questions done so far</p><p>The real AI answers the questions a day at a "
+                "time, inside the daily limit. The grading starts when every question is done, so "
+                "this run has no score yet.</p></div></div>"
+            )
+            continue
         misses = below_target(run) if not run.get("only") else []
         below = (
             f'<p class="ev-below">{len(misses)} of 25 checks below target: {escape(", ".join(misses))}.</p>'
