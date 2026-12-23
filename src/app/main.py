@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import functools
 import os
+import sqlite3
 import time
 from pathlib import Path
 
 import streamlit
 
+from agents import queue
 from app.cost_page import main_usage
-from app.data import count_waiting_actions, last_weekly_run
+from app.data import app_conn, count_waiting_actions, pipeline_conn
 from app.explainers_page import copy_new_drafts
 from app.frame import show_header
 from app.runtime import Runtime, build_runtime
@@ -67,6 +69,34 @@ def refresh_pipeline(runtime: Runtime, *, force: bool = False) -> None:
         streamlit.warning(f"Could not refresh data from the data repo: {type(error).__name__}")
 
 
+def report_state(folder: Path) -> str:
+    """The latest weekly report's week and state, as the header shows it ("W51: approved")."""
+    from app.overview_page import latest_pulse, pulse_status
+
+    app, pipe = app_conn(folder), pipeline_conn(folder)
+    try:
+        pulse = latest_pulse(pipe)
+        if pulse is None:
+            return "none yet"
+        status = pulse_status(app, pulse["id"], pulse["passed"])
+        return f"{pulse['week'][-3:]}: {'waiting for approval' if status == 'pending' else status}"
+    finally:
+        app.close()
+        if pipe is not None:
+            pipe.close()
+
+
+def count_needs_you(folder: Path) -> int:
+    """Account questions waiting for a person's reply, for the Questions page's label."""
+    conn = app_conn(folder)
+    try:
+        return queue.count_needs_you(conn)
+    except sqlite3.OperationalError:
+        return 0
+    finally:
+        conn.close()
+
+
 def run() -> None:
     streamlit.set_page_config(page_title="Groww support and product pulse", layout="wide")
     folder = secret("DATA_DIR") or ".data"
@@ -84,7 +114,7 @@ def run() -> None:
         runtime.notes,
         unsynced=runtime.unsynced,
         pending=pending,
-        last_run=last_weekly_run(runtime.folder),
+        last_run=report_state(runtime.folder),
         usage=(main.requests, main.request_limit),
     )
-    streamlit.navigation(build_navigation(runtime, secret, pending)).run()
+    streamlit.navigation(build_navigation(runtime, secret, pending, count_needs_you(runtime.folder))).run()

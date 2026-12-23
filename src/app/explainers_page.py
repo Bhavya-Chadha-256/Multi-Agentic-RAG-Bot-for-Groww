@@ -14,7 +14,7 @@ import streamlit
 
 from agents.runtime import embed_query
 from app.data import app_conn, delivery_target, pipeline_conn
-from app.frame import badge
+from app.frame import badge, page_title
 from app.queue_page import RuntimeStore
 from app.runtime import Runtime
 from approvals.explainers import ExplainerForApproval, approve_explainer
@@ -63,7 +63,7 @@ def source_hashes(runtime: Runtime) -> dict[int, str]:
 
 
 def show(runtime: Runtime, secret: Secret) -> None:
-    streamlit.title("Explainers")
+    page_title("Explainers")
     hashes = source_hashes(runtime)
     conn = app_conn(runtime.folder)
     try:

@@ -16,6 +16,7 @@ import streamlit
 
 from agents.usage import MAIN_MODEL, Usage, estimated_cost, usage_today
 from app.data import app_conn, pipeline_conn
+from app.frame import page_title
 from app.runtime import Runtime
 from pulse.config import load_settings
 
@@ -169,7 +170,7 @@ def show_table(title: str, rows: list[dict], empty: str) -> None:
 
 
 def show(runtime: Runtime) -> None:
-    streamlit.title("Runs and cost")
+    page_title("AI use and jobs")
     show_usage(usage_now(runtime.folder))
     show_table(
         "Jobs", jobs_table(runtime.folder), "No jobs have run yet. Each scheduled job adds a row here."

@@ -29,15 +29,14 @@ def test_the_overview_opens_with_no_sign_in(app: AppTest) -> None:  # UI-01, UI-
     app.run()
     assert not app.exception
     text = page_text(app)
-    assert "Overview" in text and "No pulse yet" in text  # the Overview screen (task 7.1), empty data
+    assert "Home" in text and "No pulse yet" in text  # the Home page (task 7.1), empty data
     assert "Data sync is not set up" in text and not app.text_input
 
 
 def test_nine_screens_in_four_groups_each_with_an_empty_state() -> None:  # UI-03
-    assert len(SCREENS) == 9
-    assert {screen.group for screen in SCREENS} == {"", "Daily work", "Weekly", "Trust"}
+    assert [screen.title for screen in SCREENS] == ["Home", "Questions", "Approvals", "Weekly", "Trust"]
     assert all(len(screen.empty) > 20 for screen in SCREENS)
-    assert len({screen.path for screen in SCREENS}) == 9
+    assert len({screen.path for screen in SCREENS}) == 5
 
 
 def test_badges() -> None:

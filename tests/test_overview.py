@@ -27,7 +27,7 @@ def test_cards_count_this_weeks_questions_and_waiting_drafts(tmp_path: Path) -> 
         "VALUES (1, 1, 'b', 'rag', 'needs_review', '2026-12-21')"
     )
     found = cards(conn, None, "2026-W52")
-    assert found["Questions this week"] == 2 and found["Drafts awaiting review"] == 1
+    assert found["Questions this week"] == 2 and found["Drafts waiting for review"] == 1
     assert found["Repeated questions this week"] == 0  # no pipeline.db yet: 0, not an error
 
 

@@ -15,7 +15,7 @@ import streamlit
 
 from agents.runtime import build_llm
 from app.data import pipeline_conn
-from app.frame import badge
+from app.frame import badge, page_title
 from app.queue_page import RuntimeStore
 from app.runtime import Runtime
 from guard.redact import redact
@@ -130,7 +130,7 @@ def show_change_log(runtime: Runtime, names: dict[str, str]) -> None:
 
 
 def show(runtime: Runtime) -> None:
-    streamlit.title("Trends")
+    page_title("Trends")
     names = themes(runtime)
     left, middle, right = streamlit.columns(3)
     kind = left.radio("Period", ["weeks", "months"], horizontal=True)

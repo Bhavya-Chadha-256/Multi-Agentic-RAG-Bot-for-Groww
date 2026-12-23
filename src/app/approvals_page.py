@@ -7,7 +7,7 @@ from collections.abc import Callable
 import streamlit
 
 from app.data import app_conn
-from app.frame import badge
+from app.frame import badge, page_title
 from app.runtime import Runtime
 from approvals.executor import NotSynced, run_action
 from approvals.model import DecisionRefused, decide_action, list_actions, resolve_unknown
@@ -18,7 +18,7 @@ FINISHED = ("done", "failed", "rejected", "superseded")
 
 
 def show(runtime: Runtime, gateway_factory: Callable | None) -> None:
-    streamlit.title("Approvals")
+    page_title("Approvals")
     conn = app_conn(runtime.folder)
     waiting, finished = list_actions(conn, WAITING), list_actions(conn, FINISHED)
     conn.close()

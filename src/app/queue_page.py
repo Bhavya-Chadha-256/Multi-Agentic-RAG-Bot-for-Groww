@@ -22,7 +22,7 @@ from agents.pipeline import QuestionRejected, process, submit
 from agents.records import unfinished
 from agents.runtime import ACTIVITY, build_services
 from app.data import app_conn, pipeline_conn
-from app.frame import badge
+from app.frame import badge, page_title
 from app.runtime import Runtime
 from app.sources_page import loaded_index
 from approvals.drafts import Edit, approve_draft, draft_history, edit_and_approve, reject_draft
@@ -201,7 +201,7 @@ def list_table(found: list[dict], key: str = "all") -> int | None:
 
 
 def show(runtime: Runtime) -> None:
-    streamlit.title("Question queue")
+    page_title("Questions")
     ask_box(runtime)
     bulk_box(runtime)
     resume_unfinished(runtime)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 
 import streamlit
@@ -17,7 +18,7 @@ from app.data import (
     theme_reviews,
 )
 from app.dispatch import start_workflow
-from app.frame import badge
+from app.frame import badge, page_title
 from app.runtime import Runtime
 from approvals.model import (
     DecisionRefused,
@@ -33,7 +34,7 @@ Secret = Callable[[str], str | None]
 
 
 def show(runtime: Runtime, secret: Secret) -> None:
-    streamlit.title("Weekly pulse")
+    page_title("Weekly pulse")
     conn = pipeline_conn(runtime.folder)
     weeks = pulse_weeks(conn) if conn else []
     if not weeks:
@@ -112,9 +113,14 @@ def show_generate(secret: Secret, week: str | None) -> None:
             streamlit.success("The weekly job has started. Its pulse appears here when it finishes.")
 
 
+def smaller_headings(body: str) -> str:
+    """The pulse's own headings, two levels down, so the report reads as a document inside the page."""
+    return re.sub(r"^(#{1,4}) ", lambda found: "#" * min(len(found.group(1)) + 2, 6) + " ", body, flags=re.M)
+
+
 def show_pulse(pulse: PulseRow) -> None:
     with streamlit.container(border=True):
-        streamlit.markdown(pulse.body)
+        streamlit.markdown(smaller_headings(pulse.body))
     streamlit.caption(f"{pulse.word_count} words of 250")
     if pulse.passed:
         streamlit.markdown(":green[✓] Every check passed: word count, quotes, numbers, structure, privacy.")

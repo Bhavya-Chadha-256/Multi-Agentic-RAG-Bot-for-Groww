@@ -24,6 +24,7 @@ import yaml
 from agents.style import weekly_edit_rate
 from app.cost_page import usage_now
 from app.data import app_conn
+from app.frame import page_title
 from app.queue_page import RuntimeStore
 from app.runtime import Runtime
 from evalrun.calibration import CRITERIA, accepted, agreement, sample_rows
@@ -649,7 +650,7 @@ def show_contents() -> None:
 
 
 def show(runtime: Runtime) -> None:
-    streamlit.title("How well the bot works")
+    page_title("How well the bot works")
     show_contents()
     runs = load_runs()
     show_summary(runs)

@@ -15,7 +15,7 @@ import streamlit
 from agents.queue import cited_by
 from agents.style import wrong_fact_edits
 from app.data import app_conn, has_table, pipeline_conn
-from app.frame import badge
+from app.frame import badge, page_title
 from app.runtime import Runtime
 from rag.retriever import ChunkIndex, flagged_chunks
 
@@ -85,7 +85,7 @@ def approved_citations(runtime: Runtime) -> dict[int, int]:
 
 
 def show(runtime: Runtime) -> None:
-    streamlit.title("Sources")
+    page_title("Sources")
     conn = pipeline_conn(runtime.folder)
     if conn is None or not has_table(conn, "sources") or not conn.execute("SELECT 1 FROM sources").fetchone():
         streamlit.info(

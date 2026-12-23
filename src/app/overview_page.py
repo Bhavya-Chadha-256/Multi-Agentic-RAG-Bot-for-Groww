@@ -18,7 +18,7 @@ import streamlit
 from agents import queue
 from app import cost_page
 from app.data import app_conn, has_table, pipeline_conn, run_state
-from app.frame import badge, current_week
+from app.frame import badge, current_week, page_title
 from app.runtime import Runtime
 
 ATTENTION_SOURCES = ("changed", "check_failed", "noisy", "removed")
@@ -47,10 +47,10 @@ def cards(app: sqlite3.Connection, pipe: sqlite3.Connection | None, week: str) -
         "Questions this week": scalar(
             app, "questions", "SELECT COUNT(*) FROM questions WHERE week = ?", (week,)
         ),
-        "Drafts awaiting review": scalar(
+        "Drafts waiting for review": scalar(
             app, "drafts", "SELECT COUNT(*) FROM drafts WHERE status = 'needs_review'"
         ),
-        "Pending external actions": scalar(
+        "Actions waiting for approval": scalar(
             app, "actions", "SELECT COUNT(*) FROM actions WHERE status IN ('pending', 'approved')"
         ),
         "Active explainers": scalar(
@@ -109,14 +109,14 @@ def attention(
     for source_id, name, status in rows(
         pipe, "sources", f"SELECT id, name, status FROM sources WHERE status IN ({marks})", ATTENTION_SOURCES
     ):
-        items.append((f"Source #{source_id} {name}: {status.replace('_', ' ')}", "sources"))
+        items.append((f"Source #{source_id} {name}: {status.replace('_', ' ')}", "trust"))
     if has_table(app, "drafts"):
         replies = queue.count_needs_you(app)
         if replies:
             items.append((f"{replies} account question(s) need your reply", "queue"))
     waiting = scalar(app, "explainers", "SELECT COUNT(*) FROM explainers WHERE status = 'needs_review'")
     if waiting:
-        items.append((f"{waiting} explainer(s) need review: a source behind them changed", "explainers"))
+        items.append((f"{waiting} explainer(s) need review: a source behind them changed", "weekly"))
     for usage in cost_page.usage_now(runtime.folder):
         if usage.level in ("warning", "full"):
             items.append(
@@ -131,7 +131,7 @@ def attention(
         (since,),
     ):
         what = run_state("FAILED", summary).replace("FAILED", "failed")
-        items.append((f"Job {run_id} {what} ({created_at[:16].replace('T', ' ')})", "runs"))
+        items.append((f"Job {run_id} {what} ({created_at[:16].replace('T', ' ')})", "trust"))
     return items
 
 
@@ -148,7 +148,7 @@ def with_connections(
 
 
 def show(runtime: Runtime) -> None:
-    streamlit.title("Overview")
+    page_title("Home")
     week, _ = current_week()
 
     def body(app: sqlite3.Connection, pipe: sqlite3.Connection | None) -> None:
@@ -160,10 +160,10 @@ def show(runtime: Runtime) -> None:
             streamlit.info("No pulse yet. The weekly job writes one every Monday.")
         else:
             status = pulse_status(app, pulse["id"], pulse["passed"])
-            streamlit.markdown(f"Pulse for **{pulse['week']}** {badge(status)}")
+            streamlit.markdown(f"Report for week **{pulse['week']}**: {badge(status)}")
             if pulse["themes"]:
                 streamlit.markdown("Top themes: " + ", ".join(pulse["themes"]))
-            streamlit.markdown("[Open Weekly pulse](/pulse)")
+            streamlit.markdown("[Open the weekly report](/weekly)")
         streamlit.subheader("Needs attention")
         items = attention(runtime, app, pipe)
         if not items:
